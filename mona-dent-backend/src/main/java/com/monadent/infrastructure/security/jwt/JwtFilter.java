@@ -1,7 +1,7 @@
 package com.monadent.infrastructure.security.jwt;
 
 import com.monadent.domain.models.security.CustomUserDetails;
-import com.monadent.domain.service.security.CustomUserDetailsService;
+import com.monadent.infrastructure.security.CustomUserDetailsService;
 import com.monadent.shared.JwtUtils;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;

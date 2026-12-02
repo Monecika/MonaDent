@@ -2,8 +2,8 @@ import { Component, inject, input, OnInit, output, signal } from '@angular/core'
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize } from 'rxjs';
 
-import { Branch } from '../../../../core/models/Branch';
-import { UserRequest, UserResponse, UserRole, UserStatus } from '../../../../core/models/User';
+import { Branch } from '../../../../core/models/branch';
+import { UserRequest, UserResponse, UserRole, UserStatus } from '../../../../core/models/user';
 import { BranchService } from '../../../../core/services/branch-service';
 import { UserService } from '../../../../core/services/user-service';
 

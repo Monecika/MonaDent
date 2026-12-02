@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiClient } from './api-client';
-import { PatientFile } from '../models/PatientFile';
+import { PatientFile } from '../models/patient-file';
 
 @Injectable({ providedIn: 'root' })
 export class PatientFileService {

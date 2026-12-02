@@ -1,4 +1,4 @@
-package com.monadent.domain.service;
+package com.monadent.application.service;
 
 import com.monadent.contracts.ipaddresses.CreateIpAddressRequest;
 import com.monadent.contracts.ipaddresses.IpAddressResponse;

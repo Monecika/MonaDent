@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiClient } from './api-client';
-import { Branch, CreateBranchRequest, UpdateBranchRequest } from '../models/Branch';
+import { Branch, CreateBranchRequest, UpdateBranchRequest } from '../models/branch';
 
 @Injectable({
   providedIn: 'root',

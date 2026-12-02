@@ -9,16 +9,16 @@ import { Button } from '../../components/custom-inputs/button/button';
 import { LucidePencil, LucideDownload, LucidePlus, LucideUpload } from '@lucide/angular';
 import { PatientForm } from './components/patient-form/patient-form';
 import { PatientService } from '../../core/services/patient-service';
-import { PatientResponse } from '../../core/models/Patient';
-import { AppointmentResponse } from '../../core/models/Appointment';
+import { PatientResponse } from '../../core/models/patient';
+import { AppointmentResponse } from '../../core/models/appointment';
 import { AppointmentService } from '../../core/services/appointment-service';
-import { VisitResponse } from '../../core/models/Visit';
+import { VisitResponse } from '../../core/models/visit';
 import { VisitService } from '../../core/services/visit-service';
 import { LocalizedDatePipe } from '../../core/pipes/localized-date-pipe';
 import { HttpErrorService } from '../../core/services/http-error-service';
 import { PatientDataExportEntry, PatientDataExportService } from '../../core/services/patient-data-export-service';
 import { PatientDataImportService } from '../../core/services/patient-data-import-service';
-import { PatientDataImportResult } from '../../core/services/patient-data-import-service';
+import { PatientDataImportResult } from '../../core/services/patient-data-import.models';
 
 interface PatientSummary {
   lastVisit: VisitResponse | null;

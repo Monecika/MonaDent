@@ -1,0 +1,149 @@
+<app-container classes="mt-4">
+  <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h2 class="font-semibold">{{ 'Istoricul dintelui' }}</h2>
+      <p class="mt-1 text-xs text-secondary">
+        @if (toothFilter() !== null) {
+          {{ 'Se afișează istoricul dintelui' }} #{{ toothFilter() }}
+        } @else {
+          {{ 'Adăugări, înlocuiri și actualizări clinice — cele mai recente primele.' }}
+        }
+      </p>
+    </div>
+    <div class="flex items-center gap-2">
+      @if (toothFilter() !== null) {
+        <button type="button" class="rounded-lg border border-border px-3 py-2 text-xs font-medium text-secondary transition hover:text-primary" (click)="showAll.emit()">
+          {{ 'Afișează tot istoricul' }}
+        </button>
+      }
+      @if (loading()) {
+        <span class="text-xs text-secondary">{{ 'Se actualizează istoricul...' }}</span>
+      } @else {
+        <span class="rounded-full bg-accent-bg px-3 py-1 text-xs font-medium text-accent">
+          @if (toothFilter() !== null) {
+            {{ filteredHistory().length }} / {{ history().length }}
+          } @else {
+            {{ history().length }}
+          }
+          {{ filteredHistory().length === 1 ? 'modificare' : 'modificări' }}
+        </span>
+      }
+    </div>
+  </div>
+
+  @if (error()) {
+    <p class="rounded-lg bg-error-bg px-4 py-3 text-sm text-error" role="alert">
+      {{ error() }}
+    </p>
+  } @else if (filteredHistory().length) {
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-[680px] text-left text-sm">
+        <thead class="border-b border-border text-xs uppercase tracking-wide text-secondary">
+          <tr>
+            <th scope="col" class="px-3 py-3 font-medium">{{ 'Când' }}</th>
+            <th scope="col" class="px-3 py-3 font-medium">{{ 'Dinte' }}</th>
+            <th scope="col" class="px-3 py-3 font-medium">{{ 'Modificare' }}</th>
+            <th scope="col" class="px-3 py-3 font-medium">{{ 'Detalii' }}</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-border">
+          @for (event of visibleHistory(); track event.historyId) {
+            <tr class="align-top">
+              <td class="whitespace-nowrap px-3 py-4 text-xs text-secondary">
+                {{ event.changedAt | localizedDate: 'd MMM y' }}<br />
+                <span class="mt-1 inline-block">{{ event.changedAt | localizedDate: 'HH:mm' }}</span>
+              </td>
+              <td class="whitespace-nowrap px-3 py-4">
+                <span class="font-semibold">#{{ event.toothNumber }}</span>
+                <span class="mt-1 block text-xs text-secondary">
+                  {{ historyToothTypeLabel(event.toothType) }}
+                </span>
+                @if (event.eventType === 'TOOTH_REPLACED' && event.previousToothNumber) {
+                  <span class="mt-1 block text-xs text-secondary">
+                    {{ 'Înlocuit' }} #{{ event.previousToothNumber }} ({{
+                      historyToothTypeLabel(event.previousToothType)
+                    }})
+                  </span>
+                }
+              </td>
+              <td class="whitespace-nowrap px-3 py-4">
+                <span
+                  class="rounded-full bg-background px-2.5 py-1 text-xs font-medium text-primary"
+                >
+                  {{ historyEventLabel(event.eventType) }}
+                </span>
+              </td>
+              <td class="px-3 py-4">
+                <p [innerHTML]="historyEventDescriptionHtml(event)"></p>
+                @if (event.notes) {
+                  <p
+                    class="mt-2 whitespace-pre-wrap rounded-md bg-background px-3 py-2 text-xs text-secondary"
+                  >
+                    {{ event.notes }}
+                  </p>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (pageCount() > 1) {
+      <nav
+        class="mt-4 flex items-center justify-between gap-2 border-t border-border pt-3"
+        [attr.aria-label]="'Pagini istoric dinte'"
+      >
+        <button
+          type="button"
+          class="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border text-secondary transition hover:border-border-hover hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
+          [disabled]="page() === 0"
+          [attr.aria-label]="'Prima pagină'"
+          (click)="firstPage()"
+        >
+          <svg lucideChevronsLeft class="size-4"></svg>
+        </button>
+        <button
+          type="button"
+          class="flex items-center gap-1 rounded-lg border border-border px-2 py-2 text-sm text-secondary transition hover:border-border-hover hover:text-primary disabled:cursor-not-allowed disabled:opacity-40 sm:px-3"
+          [disabled]="page() === 0"
+          [attr.aria-label]="'Pagina anterioară'"
+          (click)="previousPage()"
+        >
+          <svg lucideChevronLeft class="size-4"></svg>
+          <span class="hidden sm:inline">{{ 'Anterior' }}</span>
+        </button>
+        <span class="whitespace-nowrap text-xs text-secondary">
+          {{ 'Pagina' }} {{ page() + 1 }} {{ 'din' }}
+          {{ pageCount() }}
+        </span>
+        <button
+          type="button"
+          class="flex items-center gap-1 rounded-lg border border-border px-2 py-2 text-sm text-secondary transition hover:border-border-hover hover:text-primary disabled:cursor-not-allowed disabled:opacity-40 sm:px-3"
+          [disabled]="page() >= pageCount() - 1"
+          [attr.aria-label]="'Pagina următoare'"
+          (click)="nextPage()"
+        >
+          <span class="hidden sm:inline">{{ 'Următorul' }}</span>
+          <svg lucideChevronRight class="size-4"></svg>
+        </button>
+        <button
+          type="button"
+          class="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border text-secondary transition hover:border-border-hover hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
+          [disabled]="page() >= pageCount() - 1"
+          [attr.aria-label]="'Ultima pagină'"
+          (click)="lastPage()"
+        >
+          <svg lucideChevronsRight class="size-4"></svg>
+        </button>
+      </nav>
+    }
+  } @else if (history().length) {
+    <p class="rounded-lg bg-background px-4 py-6 text-center text-sm text-secondary">
+      {{ 'Nu există modificări înregistrate pentru acest dinte.' }}
+    </p>
+  } @else {
+    <p class="rounded-lg bg-background px-4 py-6 text-center text-sm text-secondary">
+      {{ 'Nu au fost înregistrate modificări ale dinților.' }}
+    </p>
+  }
+</app-container>

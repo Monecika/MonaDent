@@ -10,7 +10,7 @@ import { LucideShieldCheck, LucideUser } from '@lucide/angular';
 import { Loader } from '../../components/loader/loader';
 import { CustomCalendar } from '../../components/custom-inputs/custom-calendar/custom-calendar';
 import { UserStore } from '../../core/stores/user-store';
-import { UpdateMeRequest } from '../../core/models/User';
+import { UpdateMeRequest } from '../../core/models/user';
 import { AuthService } from '../../core/services/auth-service';
 import { UserService } from '../../core/services/user-service';
 import { HttpErrorService } from '../../core/services/http-error-service';

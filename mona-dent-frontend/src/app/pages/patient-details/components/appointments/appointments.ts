@@ -1,6 +1,6 @@
 import { Component, computed, input, output } from '@angular/core';
 import { LucideCalendarDays, LucidePencil, LucidePlus } from '@lucide/angular';
-import { AppointmentResponse, AppointmentStatus } from '../../../../core/models/Appointment';
+import { AppointmentResponse, AppointmentStatus } from '../../../../core/models/appointment';
 import { Container } from '../../../../components/container/container';
 import { Button } from '../../../../components/custom-inputs/button/button';
 import { LocalizedDatePipe } from '../../../../core/pipes/localized-date-pipe';

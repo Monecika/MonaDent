@@ -4,7 +4,7 @@ import {
   CreateAppointmentRequest,
   AppointmentResponse,
   UpdateAppointmentRequest,
-} from '../models/Appointment';
+} from '../models/appointment';
 import { ApiClient } from './api-client';
 
 @Injectable({

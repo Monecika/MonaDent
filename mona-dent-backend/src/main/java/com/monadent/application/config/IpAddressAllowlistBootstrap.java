@@ -1,7 +1,7 @@
 package com.monadent.application.config;
 
 import com.monadent.contracts.ipaddresses.CreateIpAddressRequest;
-import com.monadent.domain.service.IpAddressService;
+import com.monadent.application.service.IpAddressService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;

@@ -2,7 +2,7 @@ package com.monadent.application.controller;
 
 import com.monadent.contracts.organization.OrganizationResponse;
 import com.monadent.contracts.organization.UpdateOrganizationRequest;
-import com.monadent.domain.service.OrganizationService;
+import com.monadent.application.service.OrganizationService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

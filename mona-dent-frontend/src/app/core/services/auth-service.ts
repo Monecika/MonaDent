@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiClient } from './api-client';
-import { AuthRequest, AuthResponse, UpdatePasswordRequest } from '../models/User';
+import { AuthRequest, AuthResponse, UpdatePasswordRequest } from '../models/user';
 
 @Injectable({
   providedIn: 'root',

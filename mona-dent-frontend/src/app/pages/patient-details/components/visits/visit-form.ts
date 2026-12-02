@@ -8,7 +8,7 @@ import {
   CustomSelectInput,
   SelectOption,
 } from '../../../../components/custom-inputs/custom-select-input/custom-select-input';
-import { CreateVisitRequest, VisitResponse } from '../../../../core/models/Visit';
+import { CreateVisitRequest, VisitResponse } from '../../../../core/models/visit';
 import { UserService } from '../../../../core/services/user-service';
 import { VisitService } from '../../../../core/services/visit-service';
 import { BranchStore } from '../../../../core/stores/branch-store';

@@ -1,6 +1,6 @@
 import { Component, computed, input, output } from '@angular/core';
 import { LucidePlus, LucideStethoscope } from '@lucide/angular';
-import { VisitResponse } from '../../../../core/models/Visit';
+import { VisitResponse } from '../../../../core/models/visit';
 import { Container } from '../../../../components/container/container';
 import { Button } from '../../../../components/custom-inputs/button/button';
 import { LocalizedDatePipe } from '../../../../core/pipes/localized-date-pipe';

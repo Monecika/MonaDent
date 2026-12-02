@@ -7,7 +7,7 @@ import {
   UpdateMeRequest,
   UserRequest,
   UserResponse,
-} from '../models/User';
+} from '../models/user';
 
 @Injectable({
   providedIn: 'root',

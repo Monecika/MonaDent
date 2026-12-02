@@ -1,4 +1,4 @@
-package com.monadent.domain.service;
+package com.monadent.application.service;
 
 import com.monadent.application.port.BranchManagement;
 import com.monadent.contracts.branches.BranchResponse;

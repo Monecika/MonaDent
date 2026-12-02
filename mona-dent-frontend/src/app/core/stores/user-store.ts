@@ -1,6 +1,6 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { finalize } from 'rxjs';
-import { UserResponse } from '../models/User';
+import { UserResponse } from '../models/user';
 import { UserService } from '../services/user-service';
 import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';

@@ -14,7 +14,7 @@ import {
   PatientGender,
   PatientResponse,
   UpdatePatientRequest,
-} from '../../../../core/models/Patient';
+} from '../../../../core/models/patient';
 import { PatientService } from '../../../../core/services/patient-service';
 import { HttpErrorService } from '../../../../core/services/http-error-service';
 

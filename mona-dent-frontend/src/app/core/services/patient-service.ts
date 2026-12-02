@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiClient } from './api-client';
-import { CreatePatientRequest, PatientResponse, UpdatePatientRequest } from '../models/Patient';
+import { CreatePatientRequest, PatientResponse, UpdatePatientRequest } from '../models/patient';
 
 @Injectable({
   providedIn: 'root',
@@ -12,6 +12,10 @@ export class PatientService {
 
   getPatients(): Observable<PatientResponse[]> {
     return this.api.get<PatientResponse[]>(this.endpoint);
+  }
+
+  getPatient(patientId: string): Observable<PatientResponse> {
+    return this.api.get<PatientResponse>(`${this.endpoint}/${patientId}`);
   }
 
   createPatient(request: CreatePatientRequest): Observable<PatientResponse> {

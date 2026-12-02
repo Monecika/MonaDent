@@ -1,4 +1,4 @@
-package com.monadent.domain.service;
+package com.monadent.application.service;
 
 import com.monadent.application.port.PatientToothManagement;
 import com.monadent.application.security.AuthenticatedUserProvider;
@@ -12,6 +12,7 @@ import com.monadent.domain.exception.BaseException;
 import com.monadent.domain.exception.ErrorCode;
 import com.monadent.domain.models.entity.PatientTooth;
 import com.monadent.domain.models.entity.ToothHistory;
+import com.monadent.domain.rules.ToothClinicalRules;
 import com.monadent.infrastructure.mapper.PatientToothMapper;
 import com.monadent.infrastructure.persistence.PatientJpaRepository;
 import com.monadent.infrastructure.persistence.PatientToothJpaRepository;
@@ -25,8 +26,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
-
-import static com.monadent.contracts.teeth.ToothType.valueOf;
 
 @Service
 @RequiredArgsConstructor
@@ -69,15 +68,15 @@ public class PatientToothService implements PatientToothManagement {
     public PatientToothResponse addPatientTooth(UUID patientId, CreatePatientToothRequest request) {
         ensurePatientExists(patientId);
         var tooth = patientToothMapper.toPatientTooth(request);
-        validateToothNumberAndType(tooth.getToothNumber(), tooth.getToothType());
-        tooth.setFindings(normalizeFindings(tooth.getFindings()));
-        validateMobilityGrade(tooth.getMobilityGrade());
-        validateMobilityCompatibleWithFindings(tooth.getFindings(), tooth.getMobilityGrade());
+        ToothClinicalRules.validateToothNumber(tooth.getToothNumber(), tooth.getToothType());
+        tooth.setFindings(ToothClinicalRules.normalizeFindings(tooth.getFindings()));
+        ToothClinicalRules.validateMobility(tooth.getFindings(), tooth.getMobilityGrade());
         var updatedBy = authenticatedUserProvider.requireUserDetails().getId();
         var currentTeeth = patientToothJpaRepository
                 .findAllByPatientIdAndCurrentTrueOrderByToothNumber(patientId);
         var toothInPosition = currentTeeth.stream()
-                .filter(existing -> samePosition(existing.getToothNumber(), tooth.getToothNumber()))
+                .filter(existing -> ToothClinicalRules.samePosition(
+                        existing.getToothNumber(), tooth.getToothNumber()))
                 .findFirst();
         var replacedTooth = toothInPosition.orElse(null);
         if (replacedTooth != null) {
@@ -132,11 +131,10 @@ public class PatientToothService implements PatientToothManagement {
         var oldNotes = tooth.getNotes();
         patientToothMapper.updatePatientTooth(request, tooth);
         if (request.getFindings() != null) {
-            tooth.setFindings(normalizeFindings(tooth.getFindings()));
+            tooth.setFindings(ToothClinicalRules.normalizeFindings(tooth.getFindings()));
         }
         tooth.setMobilityGrade(request.getMobilityGrade());
-        validateMobilityGrade(tooth.getMobilityGrade());
-        validateMobilityCompatibleWithFindings(tooth.getFindings(), tooth.getMobilityGrade());
+        ToothClinicalRules.validateMobility(tooth.getFindings(), tooth.getMobilityGrade());
         var updatedBy = authenticatedUserProvider.requireUserDetails().getId();
         tooth.setUpdatedBy(updatedBy);
         var savedTooth = patientToothJpaRepository.saveAndFlush(tooth);
@@ -201,11 +199,11 @@ public class PatientToothService implements PatientToothManagement {
                 .historyId(history.getId())
                 .patientToothId(history.getPatientToothId())
                 .toothNumber(history.getNewToothNumber())
-                .toothType(valueOf(history.getNewToothType().name()))
+                .toothType(com.monadent.contracts.teeth.ToothType.valueOf(history.getNewToothType().name()))
                 .previousToothNumber(history.getOldToothNumber())
                 .previousToothType(history.getOldToothType() == null
                         ? null
-                        : valueOf(history.getOldToothType().name()))
+                        : com.monadent.contracts.teeth.ToothType.valueOf(history.getOldToothType().name()))
                 .eventType(history.getEventType())
                 .oldFindings(history.getOldFindings().stream()
                         .map(finding -> com.monadent.contracts.teeth.ToothFinding.valueOf(finding.name()))
@@ -219,39 +217,6 @@ public class PatientToothService implements PatientToothManagement {
                 .notes(history.getNotes())
                 .changedBy(history.getChangedBy())
                 .changedAt(history.getChangedAt());
-    }
-
-    private List<ToothFinding> normalizeFindings(List<ToothFinding> rawFindings) {
-        var findings = rawFindings == null || rawFindings.isEmpty()
-                ? new ArrayList<>(List.of(ToothFinding.NOT_ASSESSED))
-                : new ArrayList<>(rawFindings.stream().distinct().toList());
-        boolean absent = findings.contains(ToothFinding.MISSING);
-        boolean hasNaturalToothDisease = findings.stream().anyMatch(finding -> switch (finding) {
-            case CARIES, PULPITIS, PERIODONTITIS, PERIODONTAL_DISEASE, ROOT_PROBLEM -> true;
-            default -> false;
-        });
-        if ((findings.contains(ToothFinding.NOT_ASSESSED) && findings.size() > 1)
-                || (absent && findings.size() > 1)
-                || (findings.contains(ToothFinding.HEALTHY) && hasNaturalToothDisease)
-                || (findings.contains(ToothFinding.IMPLANT)
-                        && (hasNaturalToothDisease || findings.contains(ToothFinding.FILLING)
-                                || findings.contains(ToothFinding.CROWN)))) {
-            throw new BaseException(HttpStatus.BAD_REQUEST.value(), ErrorCode.INVALID_TOOTH_FINDINGS);
-        }
-        findings.sort(ToothFinding::compareTo);
-        return findings;
-    }
-
-    private void validateMobilityCompatibleWithFindings(List<ToothFinding> findings, Integer grade) {
-        if (grade != null && findings.contains(ToothFinding.MISSING)) {
-            throw new BaseException(HttpStatus.BAD_REQUEST.value(), ErrorCode.INVALID_TOOTH_FINDINGS);
-        }
-    }
-
-    private void validateMobilityGrade(Integer grade) {
-        if (grade != null && (grade < 1 || grade > 3)) {
-            throw new BaseException(HttpStatus.BAD_REQUEST.value(), ErrorCode.INVALID_TOOTH_FINDINGS);
-        }
     }
 
     private String labelFindings(List<ToothFinding> findings) {
@@ -274,30 +239,4 @@ public class PatientToothService implements PatientToothManagement {
         }
     }
 
-    private void validateToothNumberAndType(int toothNumber, ToothType toothType) {
-        int quadrant = toothNumber / 10;
-        int position = toothNumber % 10;
-        boolean validPrimary = quadrant >= 5 && quadrant <= 8 && position >= 1 && position <= 5;
-        boolean validPermanent = quadrant >= 1 && quadrant <= 4 && position >= 1 && position <= 8;
-        if (toothType == null
-                || (toothType == ToothType.PRIMARY && !validPrimary)
-                || (toothType == ToothType.PERMANENT && !validPermanent)) {
-            throw new BaseException(
-                    HttpStatus.BAD_REQUEST.value(),
-                    ErrorCode.INVALID_TOOTH_NUMBER);
-        }
-    }
-
-    private boolean samePosition(int firstToothNumber, int secondToothNumber) {
-        int firstQuadrant = firstToothNumber / 10;
-        int secondQuadrant = secondToothNumber / 10;
-        int firstPosition = firstToothNumber % 10;
-        int secondPosition = secondToothNumber % 10;
-
-        int firstPermanentQuadrant = firstQuadrant >= 5 ? firstQuadrant - 4 : firstQuadrant;
-        int secondPermanentQuadrant = secondQuadrant >= 5 ? secondQuadrant - 4 : secondQuadrant;
-
-        return firstPermanentQuadrant == secondPermanentQuadrant
-                && firstPosition == secondPosition;
-    }
 }

@@ -1,7 +1,7 @@
 import { Component, inject, input, output } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
-import { Branch, CreateBranchRequest, UpdateBranchRequest } from '../../../../core/models/Branch';
+import { Branch, CreateBranchRequest, UpdateBranchRequest } from '../../../../core/models/branch';
 import { BranchService } from '../../../../core/services/branch-service';
 import { BaseForm } from '../../../../components/base-form/base-form';
 import { HttpErrorService } from '../../../../core/services/http-error-service';

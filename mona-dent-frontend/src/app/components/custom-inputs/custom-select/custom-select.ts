@@ -2,7 +2,7 @@ import { Component, effect, ElementRef, inject, OnInit } from '@angular/core';
 import { LucideBuildingComplex, LucideChevronDown } from '@lucide/angular';
 import { Loader } from '../../loader/loader';
 import { BranchStore } from '../../../core/stores/branch-store';
-import { Branch } from '../../../core/models/Branch';
+import { Branch } from '../../../core/models/branch';
 import { UserStore } from '../../../core/stores/user-store';
 
 @Component({

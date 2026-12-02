@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { inject, Injectable, signal } from '@angular/core';
 import { finalize } from 'rxjs';
-import { Branch } from '../models/Branch';
+import { Branch } from '../models/branch';
 import { BranchService } from '../services/branch-service';
 import { HttpErrorService } from '../services/http-error-service';
 import { UserStore } from './user-store';

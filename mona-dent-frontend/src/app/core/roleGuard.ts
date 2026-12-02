@@ -2,7 +2,7 @@ import { CanActivateFn, Router } from '@angular/router';
 import { inject } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { filter, map, take } from 'rxjs';
-import { UserRole } from './models/User';
+import { UserRole } from './models/user';
 import { UserStore } from './stores/user-store';
 
 export const roleGuard = (...allowedRoles: UserRole[]): CanActivateFn => {
