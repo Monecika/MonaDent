@@ -1,4 +1,5 @@
 <app-base-form
+  formWidth="wide"
   (close)="closeForm()"
   (submit)="submitForm()"
   [formTitle]="(isEditing ? 'Editează pacientul' : 'Pacient nou')"
@@ -115,35 +116,42 @@
       <textarea id="patient-diseases" rows="2" formControlName="diseases"></textarea>
     </div>
 
-    <div>
-      <label for="patient-diagnosis">{{ 'Diagnosticul' }} <span class="text-secondary">({{ 'Opțional' }})</span></label>
-      <textarea id="patient-diagnosis" rows="2" formControlName="diagnosis"></textarea>
-    </div>
+    <section class="col-span-full grid grid-cols-1 gap-3 border-t border-border pt-4 sm:grid-cols-2">
+      <div class="col-span-full">
+        <h4 class="text-sm font-semibold text-primary">{{ 'Informații medicale' }}</h4>
+        <p class="mt-1 text-xs text-secondary">{{ 'Completează informațiile cunoscute. Pot fi actualizate ulterior.' }}</p>
+      </div>
 
-    <div>
-      <label for="patient-complaints">{{ 'Acuze' }} <span class="text-secondary">({{ 'Opțional' }})</span></label>
-      <textarea id="patient-complaints" rows="2" formControlName="complaints"></textarea>
-    </div>
+      <div>
+        <label for="patient-diagnosis">{{ 'Diagnosticul' }} <span class="text-secondary">({{ 'Opțional' }})</span></label>
+        <textarea id="patient-diagnosis" rows="2" class="min-h-20 resize-y" formControlName="diagnosis"></textarea>
+      </div>
 
-    <div class="col-span-full">
-      <label for="patient-medical-history">{{ 'Boli antecedente și concomitente' }} <span class="text-secondary">({{ 'Opțional' }})</span></label>
-      <textarea id="patient-medical-history" rows="3" formControlName="medicalHistory"></textarea>
-    </div>
+      <div>
+        <label for="patient-complaints">{{ 'Acuze' }} <span class="text-secondary">({{ 'Opțional' }})</span></label>
+        <textarea id="patient-complaints" rows="2" class="min-h-20 resize-y" formControlName="complaints"></textarea>
+      </div>
 
-    <div class="col-span-full">
-      <label for="patient-current-illness">{{ 'Evaluarea bolii actuale' }} <span class="text-secondary">({{ 'Opțional' }})</span></label>
-      <textarea id="patient-current-illness" rows="3" formControlName="currentIllness"></textarea>
-    </div>
+      <div>
+        <label for="patient-medical-history">{{ 'Boli antecedente și concomitente' }} <span class="text-secondary">({{ 'Opțional' }})</span></label>
+        <textarea id="patient-medical-history" rows="2" class="min-h-20 resize-y" formControlName="medicalHistory"></textarea>
+      </div>
 
-    <div class="col-span-full">
-      <label for="patient-objective-exam">{{ 'Date obiective / examen exterior' }} <span class="text-secondary">({{ 'Opțional' }})</span></label>
-      <textarea id="patient-objective-exam" rows="3" formControlName="objectiveExam"></textarea>
-    </div>
+      <div>
+        <label for="patient-current-illness">{{ 'Evaluarea bolii actuale' }} <span class="text-secondary">({{ 'Opțional' }})</span></label>
+        <textarea id="patient-current-illness" rows="2" class="min-h-20 resize-y" formControlName="currentIllness"></textarea>
+      </div>
 
-    <div class="col-span-full">
-      <label for="patient-oral-cavity-exam">{{ 'Examinarea cavității bucale / starea dinților' }} <span class="text-secondary">({{ 'Opțional' }})</span></label>
-      <textarea id="patient-oral-cavity-exam" rows="3" formControlName="oralCavityExam"></textarea>
-    </div>
+      <div>
+        <label for="patient-objective-exam">{{ 'Date obiective / examen exterior' }} <span class="text-secondary">({{ 'Opțional' }})</span></label>
+        <textarea id="patient-objective-exam" rows="2" class="min-h-20 resize-y" formControlName="objectiveExam"></textarea>
+      </div>
+
+      <div>
+        <label for="patient-oral-cavity-exam">{{ 'Examinarea cavității bucale / starea dinților' }} <span class="text-secondary">({{ 'Opțional' }})</span></label>
+        <textarea id="patient-oral-cavity-exam" rows="2" class="min-h-20 resize-y" formControlName="oralCavityExam"></textarea>
+      </div>
+    </section>
 
     @if (validationError) {
       <p class="col-span-full text-sm text-error">

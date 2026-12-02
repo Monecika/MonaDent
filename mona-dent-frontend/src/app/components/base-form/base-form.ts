@@ -12,6 +12,7 @@ export class BaseForm {
   formTitle = input<string>('');
   submitButton = input<string>('');
   submitDisabled = input<boolean>(false);
+  formWidth = input<'compact' | 'wide'>('compact');
 
   close = output<void>();
   submit = output<void>();

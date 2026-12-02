@@ -1,14 +1,15 @@
 <div
-  class="fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto bg-black/50 p-3 sm:p-5"
+  class="fixed inset-0 z-[70] flex items-center justify-center overflow-hidden bg-black/50 p-3 sm:p-5"
 >
-  <app-container classes="">
-    <div class="w-full flex justify-between items-center">
-      <span class="justify-self-start uppercase text-xs text-accent font-medium">Monecify dent</span>
+  <app-container classes="flex max-h-[calc(100dvh-2rem)] w-fit max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden !p-0 sm:max-w-[calc(100vw-2.5rem)]">
+    <div class="flex shrink-0 items-center justify-end border-b border-border px-4 py-2 sm:px-6">
       <app-button variant="basic" (click)="closePopup()">
-        <svg lucideX class="size-5 justify-self-end"></svg>
+        <svg lucideX class="size-5"></svg>
       </app-button>
     </div>
 
-    <ng-content />
+    <div class="min-h-0 flex-1 overflow-y-auto px-4 pb-4 sm:px-6 sm:pb-6">
+      <ng-content />
+    </div>
   </app-container>
 </div>
