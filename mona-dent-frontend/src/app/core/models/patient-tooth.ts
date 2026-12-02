@@ -55,5 +55,6 @@ export interface PatientToothHistoryResponse {
   description: string;
   notes?: string;
   changedBy: string;
+  changedByName: string;
   changedAt: string;
 }
