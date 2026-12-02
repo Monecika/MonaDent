@@ -12,6 +12,7 @@ import com.monadent.domain.exception.BaseException;
 import com.monadent.domain.exception.ErrorCode;
 import com.monadent.domain.models.entity.PatientTooth;
 import com.monadent.domain.models.entity.ToothHistory;
+import com.monadent.domain.rules.ToothClinicalRules;
 import com.monadent.infrastructure.mapper.PatientToothMapper;
 import com.monadent.infrastructure.persistence.PatientJpaRepository;
 import com.monadent.infrastructure.persistence.PatientToothJpaRepository;
@@ -25,12 +26,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
-
-import static com.monadent.contracts.teeth.ToothType.valueOf;
-import static com.monadent.domain.rules.ToothClinicalRules.normalizeFindings;
-import static com.monadent.domain.rules.ToothClinicalRules.samePosition;
-import static com.monadent.domain.rules.ToothClinicalRules.validateMobility;
-import static com.monadent.domain.rules.ToothClinicalRules.validateToothNumber;
 
 @Service
 @RequiredArgsConstructor
@@ -73,14 +68,15 @@ public class PatientToothService implements PatientToothManagement {
     public PatientToothResponse addPatientTooth(UUID patientId, CreatePatientToothRequest request) {
         ensurePatientExists(patientId);
         var tooth = patientToothMapper.toPatientTooth(request);
-        validateToothNumber(tooth.getToothNumber(), tooth.getToothType());
-        tooth.setFindings(normalizeFindings(tooth.getFindings()));
-        validateMobility(tooth.getFindings(), tooth.getMobilityGrade());
+        ToothClinicalRules.validateToothNumber(tooth.getToothNumber(), tooth.getToothType());
+        tooth.setFindings(ToothClinicalRules.normalizeFindings(tooth.getFindings()));
+        ToothClinicalRules.validateMobility(tooth.getFindings(), tooth.getMobilityGrade());
         var updatedBy = authenticatedUserProvider.requireUserDetails().getId();
         var currentTeeth = patientToothJpaRepository
                 .findAllByPatientIdAndCurrentTrueOrderByToothNumber(patientId);
         var toothInPosition = currentTeeth.stream()
-                .filter(existing -> samePosition(existing.getToothNumber(), tooth.getToothNumber()))
+                .filter(existing -> ToothClinicalRules.samePosition(
+                        existing.getToothNumber(), tooth.getToothNumber()))
                 .findFirst();
         var replacedTooth = toothInPosition.orElse(null);
         if (replacedTooth != null) {
@@ -135,10 +131,10 @@ public class PatientToothService implements PatientToothManagement {
         var oldNotes = tooth.getNotes();
         patientToothMapper.updatePatientTooth(request, tooth);
         if (request.getFindings() != null) {
-            tooth.setFindings(normalizeFindings(tooth.getFindings()));
+            tooth.setFindings(ToothClinicalRules.normalizeFindings(tooth.getFindings()));
         }
         tooth.setMobilityGrade(request.getMobilityGrade());
-        validateMobility(tooth.getFindings(), tooth.getMobilityGrade());
+        ToothClinicalRules.validateMobility(tooth.getFindings(), tooth.getMobilityGrade());
         var updatedBy = authenticatedUserProvider.requireUserDetails().getId();
         tooth.setUpdatedBy(updatedBy);
         var savedTooth = patientToothJpaRepository.saveAndFlush(tooth);
@@ -203,11 +199,11 @@ public class PatientToothService implements PatientToothManagement {
                 .historyId(history.getId())
                 .patientToothId(history.getPatientToothId())
                 .toothNumber(history.getNewToothNumber())
-                .toothType(valueOf(history.getNewToothType().name()))
+                .toothType(com.monadent.contracts.teeth.ToothType.valueOf(history.getNewToothType().name()))
                 .previousToothNumber(history.getOldToothNumber())
                 .previousToothType(history.getOldToothType() == null
                         ? null
-                        : valueOf(history.getOldToothType().name()))
+                        : com.monadent.contracts.teeth.ToothType.valueOf(history.getOldToothType().name()))
                 .eventType(history.getEventType())
                 .oldFindings(history.getOldFindings().stream()
                         .map(finding -> com.monadent.contracts.teeth.ToothFinding.valueOf(finding.name()))

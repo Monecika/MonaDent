@@ -20,8 +20,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-import static com.monadent.contracts.users.Role.ADMIN;
-
 @Component("userAuthorization")
 @RequiredArgsConstructor
 public class UserAuthorization {
@@ -40,7 +38,7 @@ public class UserAuthorization {
         }
         return isManager(actor)
                 && actor.getBranchIds().containsAll(requestedBranchIds)
-                && request.getRole() != ADMIN;
+                && request.getRole() != com.monadent.contracts.users.Role.ADMIN;
     }
 
     @Transactional(readOnly = true)
@@ -71,7 +69,7 @@ public class UserAuthorization {
         if (newBranchIds != null && !actor.getBranchIds().containsAll(new HashSet<>(newBranchIds))) {
             return false;
         }
-        return request.getRole() != ADMIN;
+        return request.getRole() != com.monadent.contracts.users.Role.ADMIN;
     }
 
     private CustomUserDetails currentUser() {
