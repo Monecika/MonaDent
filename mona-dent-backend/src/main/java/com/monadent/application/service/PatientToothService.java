@@ -12,11 +12,13 @@ import com.monadent.domain.exception.BaseException;
 import com.monadent.domain.exception.ErrorCode;
 import com.monadent.domain.models.entity.PatientTooth;
 import com.monadent.domain.models.entity.ToothHistory;
+import com.monadent.domain.models.entity.User;
 import com.monadent.domain.rules.ToothClinicalRules;
 import com.monadent.infrastructure.mapper.PatientToothMapper;
 import com.monadent.infrastructure.persistence.PatientJpaRepository;
 import com.monadent.infrastructure.persistence.PatientToothJpaRepository;
 import com.monadent.infrastructure.persistence.ToothHistoryJpaRepository;
+import com.monadent.infrastructure.persistence.UserJpaRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -26,6 +28,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -34,6 +37,7 @@ public class PatientToothService implements PatientToothManagement {
     private final PatientJpaRepository patientJpaRepository;
     private final PatientToothJpaRepository patientToothJpaRepository;
     private final ToothHistoryJpaRepository toothHistoryJpaRepository;
+    private final UserJpaRepository userJpaRepository;
     private final AuthenticatedUserProvider authenticatedUserProvider;
     private final PatientToothMapper patientToothMapper;
 
@@ -58,9 +62,17 @@ public class PatientToothService implements PatientToothManagement {
         if (toothIds.isEmpty()) {
             return List.of();
         }
-        return toothHistoryJpaRepository.findAllByPatientToothIdInOrderByChangedAtDesc(toothIds)
-                .stream()
-                .map(this::toHistoryResponse)
+        var history = toothHistoryJpaRepository.findAllByPatientToothIdInOrderByChangedAtDesc(toothIds);
+        var userIds = history.stream()
+                .map(ToothHistory::getChangedBy)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+        var userNamesById = userJpaRepository.findAllById(userIds).stream()
+                .collect(Collectors.toMap(User::getId, this::userDisplayName));
+
+        return history.stream()
+                .map(event -> toHistoryResponse(event, userNamesById.get(event.getChangedBy())))
                 .toList();
     }
 
@@ -194,7 +206,7 @@ public class PatientToothService implements PatientToothManagement {
         toothHistoryJpaRepository.save(history);
     }
 
-    private PatientToothHistoryResponse toHistoryResponse(ToothHistory history) {
+    private PatientToothHistoryResponse toHistoryResponse(ToothHistory history, String changedByName) {
         return new PatientToothHistoryResponse()
                 .historyId(history.getId())
                 .patientToothId(history.getPatientToothId())
@@ -216,7 +228,12 @@ public class PatientToothService implements PatientToothManagement {
                 .description(history.getDescription())
                 .notes(history.getNotes())
                 .changedBy(history.getChangedBy())
+                .changedByName(changedByName == null ? "Utilizator necunoscut" : changedByName)
                 .changedAt(history.getChangedAt());
+    }
+
+    private String userDisplayName(User user) {
+        return (user.getName() + " " + user.getSurname()).trim();
     }
 
     private String labelFindings(List<ToothFinding> findings) {
