@@ -244,7 +244,7 @@ export class PatientMedicalRecordPdfService {
     }).join('')}</div>` : empty('—');
     const historyHtml = historyList.length ? historyList.map((item) => `
       <article class="record">
-        <div class="record-heading"><strong>${safe(t('tooth'))} ${item.toothNumber} · ${safe(statusLabel(item.toothType))}</strong><span>${safe(item.changedAt ? date(item.changedAt) : '')}</span></div>
+        <div class="record-heading"><strong>${safe(t('tooth'))} ${item.toothNumber} · ${safe(statusLabel(item.toothType))}</strong><span>${safe(item.changedAt ? date(item.changedAt) : '')} · ${safe(item.changedByName)}</span></div>
         <p>${historyDescriptionHtml(item)}</p>
         ${item.notes ? `<p><b>${safe(t('notes'))}:</b> ${safe(item.notes)}</p>` : ''}
       </article>`).join('') : empty(t('noHistory'));

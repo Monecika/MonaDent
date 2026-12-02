@@ -233,6 +233,7 @@ components:
         - newFindings
         - description
         - changedBy
+        - changedByName
         - changedAt
       properties:
         historyId:
@@ -270,6 +271,8 @@ components:
         changedBy:
           type: string
           format: uuid
+        changedByName:
+          type: string
         changedAt:
           type: string
           format: date-time
