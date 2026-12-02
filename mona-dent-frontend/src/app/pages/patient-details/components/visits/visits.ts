@@ -3,12 +3,11 @@ import { LucidePlus, LucideStethoscope } from '@lucide/angular';
 import { VisitResponse } from '../../../../core/models/Visit';
 import { Container } from '../../../../components/container/container';
 import { Button } from '../../../../components/custom-inputs/button/button';
-import { TranslatePipe } from '../../../../core/pipes/translate-pipe';
 import { LocalizedDatePipe } from '../../../../core/pipes/localized-date-pipe';
 
 @Component({
   selector: 'app-visits',
-  imports: [Container, LocalizedDatePipe, LucideStethoscope, Button, LucidePlus, TranslatePipe],
+  imports: [Container, LocalizedDatePipe, LucideStethoscope, Button, LucidePlus],
   templateUrl: './visits.html',
   styleUrl: './visits.css',
 })
@@ -23,6 +22,6 @@ export class Visits {
   );
 
   visitStatusLabel(status: VisitResponse['status']): string {
-    return status === 'IN_PROGRESS' ? 'In progress' : 'Completed';
+    return status === 'IN_PROGRESS' ? 'În desfășurare' : 'Finalizată';
   }
 }

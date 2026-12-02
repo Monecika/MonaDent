@@ -33,7 +33,7 @@
           class="whitespace-nowrap px-3 text-xs"
           (click)="goToday()"
         >
-          {{ 'Today' | translate }}
+          {{ 'Astăzi' }}
         </button>
 
         <button
@@ -61,7 +61,7 @@
         [class.w-full]="isCompactToolbar()"
       >
         <app-custom-select-input
-          [placeholder]="'All doctors' | translate"
+          [placeholder]="'Toți medicii'"
           [options]="doctorOptions"
           [widePanel]="true"
           [(value)]="selectedDoctor"
@@ -75,7 +75,7 @@
 
   @if (changeError()) {
     <p class="mb-3 rounded-lg bg-error-bg p-3 text-sm text-error">
-      {{ changeError() | translate }}
+      {{ changeError() }}
     </p>
   }
 
@@ -91,8 +91,8 @@
       {{
         branchStore.loadError() ||
           (branchStore.branches() === null
-            ? ('Unable to load branches.' | translate)
-            : ('No branches are assigned to your account.' | translate))
+            ? ('Nu s-au putut încărca filialele.')
+            : ('Contului tău nu îi sunt atribuite filiale.'))
       }}
     </p>
   </app-container>
@@ -100,10 +100,10 @@
 
 @if (isConfirmPopupOpen) {
   <app-confirmation-dialog
-    title="Confirm appointment change"
-    message="Are you sure you want to change this appointment?"
-    confirmLabel="Yes"
-    cancelLabel="No"
+    title="Confirmă modificarea programării"
+    message="Sigur dorești să modifici această programare?"
+    confirmLabel="Da"
+    cancelLabel="Nu"
     (confirmed)="confirmChange()"
     (cancelled)="cancelChange()"
   />

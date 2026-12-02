@@ -1,11 +1,10 @@
 import { Component, input, output } from '@angular/core';
 import { Popup } from '../popup/popup';
 import { Button } from '../custom-inputs/button/button';
-import { TranslatePipe } from '../../core/pipes/translate-pipe';
 
 @Component({
   selector: 'app-base-form',
-  imports: [Popup, Button, TranslatePipe],
+  imports: [Popup, Button],
   templateUrl: './base-form.html',
   styleUrl: './base-form.css',
 })

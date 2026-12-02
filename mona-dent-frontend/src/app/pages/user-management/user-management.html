@@ -8,14 +8,14 @@
 
 <section class="flex flex-wrap items-center justify-between gap-3">
   <app-page-header
-    [title]="'ADMINISTRATION' | translate"
-    [page]="'User management' | translate"
-    [note]="'Control access and team permissions.' | translate"
+    [title]="'ADMINISTRARE'"
+    [page]="'Gestionarea utilizatorilor'"
+    [note]="'Gestionează accesul și permisiunile echipei.'"
   />
 
   <app-button (click)="openUserPopup()">
     <svg lucideUserRoundPlus class="size-5"></svg>
-    {{ 'Add User' | translate }}
+    {{ 'Adaugă utilizator' }}
   </app-button>
 </section>
 
@@ -28,10 +28,10 @@
   <table class="w-full min-w-[680px] text-left">
     <thead>
     <tr class="text-secondary text-xs *:pb-2">
-      <th>{{ 'User' | translate }}</th>
-      <th>{{ 'Job Title' | translate }}</th>
-      <th>{{ 'Access Role' | translate }}</th>
-      <th>{{ 'Status' | translate }}</th>
+      <th>{{ 'Utilizator' }}</th>
+      <th>{{ 'Funcție' }}</th>
+      <th>{{ 'Rol de acces' }}</th>
+      <th>{{ 'Stare' }}</th>
       <th></th>
     </tr>
     </thead>
@@ -59,12 +59,12 @@
             </td>
 
             <td class="text-xs text-secondary">
-              {{ user.role === 'ADMIN' ? ('Clinic Administrator' | translate) : (user.role | translate) }}
+              {{ roleLabel(user.role) }}
             </td>
 
             <td class="text-accent text-sm">
               <span class="rounded-full bg-accent-bg p-2">
-                {{ user.role | translate }}
+                {{ roleLabel(user.role) }}
               </span>
             </td>
 
@@ -80,7 +80,7 @@
                   [class.text-success]="user.status === 'ACTIVE'"
                   [class.text-error]="user.status === 'INACTIVE'"
                 >
-                  {{ (user.status === 'ACTIVE' ? 'Active' : 'Inactive') | translate }}
+                  {{ statusLabel(user.status) }}
                 </span>
               </div>
             </td>
@@ -95,7 +95,7 @@
         @if (!errorMessage()) {
           <tr>
             <td colspan="5" class="py-6 text-center text-sm text-secondary">
-              {{ 'No users found.' | translate }}
+              {{ 'Nu s-au găsit utilizatori.' }}
             </td>
           </tr>
         }
@@ -113,7 +113,7 @@
         <div class="min-w-0 flex-1">
           <p class="truncate text-sm font-medium">{{ user.name }} {{ user.surname }}</p>
           <p class="truncate text-xs text-secondary">{{ user.email }}</p>
-          <p class="mt-1 text-xs text-secondary">{{ user.role === 'ADMIN' ? ('Clinic Administrator' | translate) : (user.role | translate) }} · {{ (user.status === 'ACTIVE' ? 'Active' : 'Inactive') | translate }}</p>
+          <p class="mt-1 text-xs text-secondary">{{ roleLabel(user.role) }} · {{ statusLabel(user.status) }}</p>
         </div>
         <app-button variant="basic" (click)="editUser(user)">
           <svg lucidePencil class="size-5"></svg>
@@ -121,7 +121,7 @@
       </article>
     } @empty {
       @if (!errorMessage()) {
-        <p class="py-6 text-center text-sm text-secondary">{{ 'No users found.' | translate }}</p>
+        <p class="py-6 text-center text-sm text-secondary">{{ 'Nu s-au găsit utilizatori.' }}</p>
       }
     }
   </div>

@@ -1,21 +1,21 @@
 <app-base-form
   (close)="close.emit()"
   (submit)="submitForm()"
-  [formTitle]="'Create Visit' | translate"
-  [submitButton]="(isSubmitting() ? 'Saving...' : 'Create Visit') | translate"
+  [formTitle]="'Creează vizită'"
+  [submitButton]="(isSubmitting() ? 'Se salvează...' : 'Creează vizită')"
   [submitDisabled]="isSubmitting()"
 >
   <ng-container [formGroup]="form">
     @if (validationError) {
-      <p class="col-span-full text-sm text-error">{{ validationError | translate }}</p>
+      <p class="col-span-full text-sm text-error">{{ validationError }}</p>
     }
 
     @if (errorMessage()) {
-      <p class="col-span-full text-sm text-error">{{ errorMessage() | translate }}</p>
+      <p class="col-span-full text-sm text-error">{{ errorMessage() }}</p>
     }
 
     <div>
-      <label>{{ 'Date' | translate }}</label>
+      <label>{{ 'Data' }}</label>
       <app-custom-calendar
         [selectedDate]="form.controls.selectedDate.value"
         [maxYear]="currentYear + 5"
@@ -24,9 +24,9 @@
     </div>
 
     <div>
-      <label>{{ 'Time' | translate }}</label>
+      <label>{{ 'Ora' }}</label>
       <app-custom-select-input
-        [placeholder]="'Select time' | translate"
+        [placeholder]="'Selectează ora'"
         [options]="timeOptions"
         [value]="form.controls.time.value"
         (valueChange)="form.controls.time.setValue($event)"
@@ -34,9 +34,9 @@
     </div>
 
     <div>
-      <label>{{ 'Duration' | translate }}</label>
+      <label>{{ 'Durata' }}</label>
       <app-custom-select-input
-        [placeholder]="'Select duration' | translate"
+        [placeholder]="'Selectează durata'"
         [options]="durationOptions"
         [value]="form.controls.duration.value"
         (valueChange)="form.controls.duration.setValue($event)"
@@ -44,9 +44,9 @@
     </div>
 
     <div>
-      <label>{{ 'Doctor' | translate }}</label>
+      <label>{{ 'Medic' }}</label>
       <app-custom-select-input
-        [placeholder]="'Select doctor' | translate"
+        [placeholder]="'Selectează medicul'"
         [options]="doctorOptions"
         [value]="form.controls.doctorId.value"
         (valueChange)="form.controls.doctorId.setValue($event)"
@@ -54,12 +54,12 @@
     </div>
 
     <div>
-      <label for="visit-description">{{ 'Description' | translate }}</label>
+      <label for="visit-description">{{ 'Descriere' }}</label>
       <input id="visit-description" type="text" formControlName="description" />
     </div>
 
     <div>
-      <label for="visit-notes">{{ 'Notes' | translate }}</label>
+      <label for="visit-notes">{{ 'Note' }}</label>
       <input id="visit-notes" type="text" formControlName="notes" />
     </div>
   </ng-container>

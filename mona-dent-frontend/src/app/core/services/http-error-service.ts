@@ -1,6 +1,5 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { LanguageService } from './language-service';
 
 interface ApiErrorResponse {
   errorType?: unknown;
@@ -13,7 +12,6 @@ interface ApiErrorResponse {
   providedIn: 'root',
 })
 export class HttpErrorService {
-  private readonly languageService = inject(LanguageService);
 
   message(error: unknown, fallback: string): string {
     if (error instanceof HttpErrorResponse) {
@@ -31,13 +29,13 @@ export class HttpErrorService {
       }
 
       if (error.status === 0) {
-        return this.languageService.translate('Unable to connect to the server. Please try again.');
+        return 'Nu se poate realiza conexiunea cu serverul. Încearcă din nou.';
       }
       if (error.status === 409) {
-        return this.languageService.translate('A value you entered is already in use.');
+        return 'Una dintre valorile introduse este deja utilizată.';
       }
     }
 
-    return this.languageService.translate(fallback);
+    return fallback;
   }
 }

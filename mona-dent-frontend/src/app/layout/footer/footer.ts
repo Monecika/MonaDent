@@ -1,9 +1,8 @@
 import { Component } from '@angular/core';
-import { TranslatePipe } from '../../core/pipes/translate-pipe';
 
 @Component({
   selector: 'app-footer',
-  imports: [TranslatePipe],
+  imports: [],
   templateUrl: './footer.html',
   styleUrl: './footer.css',
 })

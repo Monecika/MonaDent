@@ -4,12 +4,11 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Branch, CreateBranchRequest, UpdateBranchRequest } from '../../../../core/models/Branch';
 import { BranchService } from '../../../../core/services/branch-service';
 import { BaseForm } from '../../../../components/base-form/base-form';
-import { TranslatePipe } from '../../../../core/pipes/translate-pipe';
 import { HttpErrorService } from '../../../../core/services/http-error-service';
 
 @Component({
   selector: 'app-branch-form',
-  imports: [ReactiveFormsModule, BaseForm, TranslatePipe],
+  imports: [ReactiveFormsModule, BaseForm],
   templateUrl: './branch-form.html',
 })
 export class BranchForm {
@@ -51,12 +50,12 @@ export class BranchForm {
     const trimmedAddress = address.trim();
 
     if (!trimmedName && !trimmedAddress) {
-      this.errorMessage = 'Enter a branch name or address.';
+      this.errorMessage = 'Introdu numele sau adresa filialei.';
       return;
     }
 
     if (!this.isEditing && !trimmedName) {
-      this.errorMessage = 'Enter a branch name to create the branch.';
+      this.errorMessage = 'Introdu numele filialei pentru a o crea.';
       return;
     }
 
@@ -81,7 +80,7 @@ export class BranchForm {
         console.error(error);
         this.errorMessage = this.httpErrorService.message(
           error,
-          'Could not save the branch. Please check the details and try again.',
+          'Filiala nu a putut fi salvată. Verifică detaliile și încearcă din nou.',
         );
         this.isSubmitting = false;
       },

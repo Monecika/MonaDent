@@ -9,7 +9,7 @@ public class BaseException extends RuntimeException {
     private final ErrorCode errorCode;
 
     public BaseException(int status, ErrorCode errorCode) {
-        super(errorCode.getMessageKey());
+        super(errorCode.getMessage());
         this.status = status;
         this.errorCode = errorCode;
     }

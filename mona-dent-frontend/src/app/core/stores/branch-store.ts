@@ -65,7 +65,7 @@ export class BranchStore {
           if (requestId !== this.requestId) return;
           console.error(error);
           this.loadError.set(
-            this.httpErrorService.message(error, 'Could not load branches. Please try again.'),
+            this.httpErrorService.message(error, 'Filialele nu s-au putut încărca. Încearcă din nou.'),
           );
         },
       });

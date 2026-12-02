@@ -75,15 +75,7 @@ Create user body:
 For `PUT /users/{userId}`, omitting `branchIds` keeps existing assignments; an empty array clears them.
 
 Allowed roles: `ADMIN`, `DOCTOR`, `RECEPTIONIST`, `ASSISTANT`, `MANAGER`.
-User status values are `ACTIVE` and `INACTIVE`. The profile response includes
-`preferredLanguage` (`ro`, `ru`, or `en`); it defaults to Romanian (`ro`). To change it,
-send `{"preferredLanguage":"ru"}` to `PUT /users/me`. For that endpoint, profile fields
-such as name, surname, email, phone, date of birth, and calendar color can also change.
-Role, status, and branch assignments are rejected.
-
-Send `Accept-Language: ro`, `Accept-Language: ru`, or `Accept-Language: en` with API
-requests to receive localized error responses. Error responses include the backend's
-specific message and error type; known errors are localized to the requested language.
+User status values are `ACTIVE` and `INACTIVE`. API error messages are returned in Romanian.
 
 ## IP address allowlist
 

@@ -1,53 +1,52 @@
 package com.monadent.domain.exception;
 
 public enum ErrorCode {
-    INVALID_CREDENTIALS("error.type.authentication_failed", "error.authentication.invalid_credentials"),
-    AUTHENTICATION_REQUIRED("error.type.authentication_failed", "error.authentication.required"),
-    ACCESS_DENIED("error.type.access_denied", "error.authorization.denied"),
-    IP_ADDRESS_NOT_ALLOWED("error.type.ip_address_not_allowed", "error.ip_address.not_allowed"),
-    INVALID_IP_ADDRESS("error.type.invalid_ip_address", "error.ip_address.invalid"),
-    IP_ADDRESS_ALREADY_EXISTS("error.type.ip_address_already_exists", "error.ip_address.already_exists"),
-    IP_ADDRESS_NOT_FOUND("error.type.not_found", "error.ip_address.not_found"),
-    LAST_IP_ADDRESS("error.type.last_ip_address", "error.ip_address.last_entry"),
-    CURRENT_PASSWORD_INCORRECT("error.type.authentication_failed", "error.authentication.current_password_incorrect"),
-    USER_NOT_FOUND("error.type.not_found", "error.user.not_found"),
-    PATIENT_NOT_FOUND("error.type.not_found", "error.patient.not_found"),
-    BRANCH_NOT_FOUND("error.type.not_found", "error.branch.not_found"),
-    APPOINTMENT_NOT_FOUND("error.type.not_found", "error.appointment.not_found"),
-    DOCTOR_NOT_FOUND("error.type.not_found", "error.doctor.not_found"),
-    ASSIGNED_USER_NOT_FOUND("error.type.not_found", "error.assigned_user.not_found"),
-    PATIENT_TOOTH_NOT_FOUND("error.type.not_found", "error.patient_tooth.not_found"),
-    INVALID_BRANCH_UPDATE("error.type.invalid_branch_update", "error.branch.update_requires_name_or_address"),
-    BRANCH_IN_USE("error.type.branch_in_use", "error.branch.cannot_delete_in_use"),
-    DATE_OF_BIRTH_IN_FUTURE("error.type.invalid_date_of_birth", "error.patient.date_of_birth_in_future"),
-    USER_ALREADY_EXISTS("error.type.user_already_exists", "error.user.email_already_exists"),
-    USER_PHONE_ALREADY_EXISTS("error.type.user_phone_already_exists", "error.user.phone_already_exists"),
-    DUPLICATE_VALUE("error.type.duplicate_value", "error.data.duplicate_value"),
-    INVALID_PREFERRED_LANGUAGE("error.type.invalid_language", "error.user.invalid_preferred_language"),
-    BRANCH_ASSIGNMENT_REQUIRED("error.type.invalid_branch", "error.branch.assignment_required"),
-    SPECIFIED_BRANCH_NOT_FOUND("error.type.invalid_branch", "error.branch.specified_not_found"),
-    ASSIGNED_USER_BRANCH_MISMATCH("error.type.invalid_user", "error.appointment.assigned_user_branch_mismatch"),
-    DUPLICATE_PATIENT_TOOTH("error.type.duplicate_patient_tooth", "error.patient_tooth.duplicate_position"),
-    INVALID_TOOTH_NUMBER("error.type.invalid_tooth", "error.patient_tooth.invalid_number_for_type"),
-    INVALID_TOOTH_FINDINGS("error.type.invalid_tooth_findings", "error.patient_tooth.invalid_findings"),
-    VALIDATION_FAILED("error.type.validation_failed", "error.validation.failed"),
-    INVALID_REQUEST("error.type.invalid_request", "error.request.invalid"),
-    METHOD_NOT_ALLOWED("error.type.method_not_allowed", "error.request.method_not_allowed"),
-    INTERNAL_SERVER_ERROR("error.type.internal_server_error", "error.internal.unexpected");
+    INVALID_CREDENTIALS("Autentificare eșuată", "Parola sau adresa de e-mail este incorectă"),
+    AUTHENTICATION_REQUIRED("Autentificare eșuată", "Autentificarea este necesară"),
+    ACCESS_DENIED("Acces interzis", "Nu ai permisiunea de a efectua această acțiune"),
+    IP_ADDRESS_NOT_ALLOWED("Adresă IP nepermisă", "Această adresă IP nu este înregistrată pentru acces la API"),
+    INVALID_IP_ADDRESS("Adresă IP invalidă", "Introdu o adresă IPv4, un wildcard sau un interval CIDR valid"),
+    IP_ADDRESS_ALREADY_EXISTS("Adresa IP există deja", "Această adresă IPv4 este deja înregistrată"),
+    IP_ADDRESS_NOT_FOUND("Nu a fost găsit", "Înregistrarea adresei IP nu a fost găsită"),
+    LAST_IP_ADDRESS("Ultima adresă IP", "Adaugă o altă adresă IP înainte de a o elimina pe ultima înregistrată"),
+    CURRENT_PASSWORD_INCORRECT("Autentificare eșuată", "Parola curentă este incorectă"),
+    USER_NOT_FOUND("Nu a fost găsit", "Utilizatorul nu a fost găsit"),
+    PATIENT_NOT_FOUND("Nu a fost găsit", "Pacientul nu a fost găsit"),
+    BRANCH_NOT_FOUND("Nu a fost găsit", "Filiala nu a fost găsită"),
+    APPOINTMENT_NOT_FOUND("Nu a fost găsit", "Programarea nu a fost găsită"),
+    DOCTOR_NOT_FOUND("Nu a fost găsit", "Medicul nu a fost găsit"),
+    ASSIGNED_USER_NOT_FOUND("Nu a fost găsit", "Utilizatorul atribuit nu a fost găsit"),
+    PATIENT_TOOTH_NOT_FOUND("Nu a fost găsit", "Dinte al pacientului nu a fost găsit"),
+    INVALID_BRANCH_UPDATE("Actualizare invalidă a filialei", "Trebuie furnizat cel puțin numele sau adresa"),
+    BRANCH_IN_USE("Filiala este în uz", "Filiala nu poate fi ștearsă cât timp are programări sau vizite"),
+    DATE_OF_BIRTH_IN_FUTURE("Dată de naștere invalidă", "Data nașterii nu poate fi în viitor"),
+    USER_ALREADY_EXISTS("Utilizatorul există deja", "Există deja un utilizator cu această adresă de e-mail"),
+    USER_PHONE_ALREADY_EXISTS("Numărul de telefon există deja", "Există deja un utilizator cu acest număr de telefon"),
+    DUPLICATE_VALUE("Valoare duplicată", "Această valoare este deja utilizată"),
+    BRANCH_ASSIGNMENT_REQUIRED("Filială invalidă", "Trebuie atribuită cel puțin o filială"),
+    SPECIFIED_BRANCH_NOT_FOUND("Filială invalidă", "Filiala specificată nu există"),
+    ASSIGNED_USER_BRANCH_MISMATCH("Utilizator invalid", "Utilizatorul atribuit trebuie să aparțină filialei programării"),
+    DUPLICATE_PATIENT_TOOTH("Dinte duplicat pentru pacient", "Există deja un dinte de acest tip în această poziție"),
+    INVALID_TOOTH_NUMBER("Dinte invalid", "Numărul dintelui nu este valid pentru tipul specificat"),
+    INVALID_TOOTH_FINDINGS("Constatări dentare invalide", "Această combinație de constatări dentare nu este validă clinic"),
+    VALIDATION_FAILED("Validare eșuată", "Validare eșuată"),
+    INVALID_REQUEST("Solicitare invalidă", "Corpul solicitării lipsește sau are un format invalid"),
+    METHOD_NOT_ALLOWED("Metodă nepermisă", "Metoda HTTP nu este acceptată"),
+    INTERNAL_SERVER_ERROR("Eroare internă a serverului", "A apărut o eroare neașteptată");
 
-    private final String errorTypeKey;
-    private final String messageKey;
+    private final String errorType;
+    private final String message;
 
-    ErrorCode(String errorTypeKey, String messageKey) {
-        this.errorTypeKey = errorTypeKey;
-        this.messageKey = messageKey;
+    ErrorCode(String errorType, String message) {
+        this.errorType = errorType;
+        this.message = message;
     }
 
-    public String getErrorTypeKey() {
-        return errorTypeKey;
+    public String getErrorType() {
+        return errorType;
     }
 
-    public String getMessageKey() {
-        return messageKey;
+    public String getMessage() {
+        return message;
     }
 }

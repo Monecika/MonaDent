@@ -44,7 +44,6 @@ public class IpAllowlistFilter extends OncePerRequestFilter {
         log.warn("Blocked request from non-allowlisted IP {} for {}",
                 request.getRemoteAddr(), request.getRequestURI());
         errorHandler.writeError(
-                request,
                 response,
                 HttpStatus.FORBIDDEN,
                 ErrorCode.IP_ADDRESS_NOT_ALLOWED);

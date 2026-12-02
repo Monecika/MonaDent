@@ -1,7 +1,5 @@
 export type UserStatus = 'ACTIVE' | 'INACTIVE';
 
-export type LanguageCode = 'ro' | 'ru' | 'en';
-
 export type UserRole = 'ADMIN' | 'MANAGER' | 'DOCTOR' | 'ASSISTANT' | 'RECEPTIONIST';
 
 export interface AuthResponse {
@@ -33,7 +31,6 @@ export interface UserResponse {
   calendarColor?: string;
   role: UserRole;
   status: UserStatus;
-  preferredLanguage: LanguageCode;
 }
 
 export interface DoctorResponse {
@@ -62,7 +59,6 @@ export interface UpdateMeRequest {
   phone?: string | null;
   dateOfBirth?: string | null;
   calendarColor?: string | null;
-  preferredLanguage?: LanguageCode | null;
 }
 
 export interface CreateUserRequest extends UserRequest {

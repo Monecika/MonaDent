@@ -12,7 +12,6 @@ import { BranchStore } from '../../core/stores/branch-store';
 import { PatientResponse } from '../../core/models/Patient';
 import { PatientService } from '../../core/services/patient-service';
 import { UserStore } from '../../core/stores/user-store';
-import { TranslatePipe } from '../../core/pipes/translate-pipe';
 import { LocalizedDatePipe } from '../../core/pipes/localized-date-pipe';
 import { HttpErrorService } from '../../core/services/http-error-service';
 
@@ -28,7 +27,6 @@ import { HttpErrorService } from '../../core/services/http-error-service';
     Button,
     AppointmentForm,
     PatientForm,
-    TranslatePipe,
     LocalizedDatePipe,
   ],
   templateUrl: './dashboard.html',
@@ -79,7 +77,7 @@ export class Dashboard implements OnInit {
               console.error(error);
               this.appointments.set([]);
               this.appointmentsError.set(
-                this.httpErrorService.message(error, "Could not load today's appointments."),
+                this.httpErrorService.message(error, "Programările de astăzi nu au putut fi încărcate."),
               );
             },
           });
@@ -94,6 +92,14 @@ export class Dashboard implements OnInit {
     });
   }
 
+  appointmentStatusLabel(status: AppointmentStatus): string {
+    const labels: Record<AppointmentStatus, string> = {
+      SCHEDULED: 'Programată', IN_PROGRESS: 'În desfășurare', COMPLETED: 'Finalizată',
+      CANCELLED: 'Anulată', NO_SHOW: 'Neprezentare',
+    };
+    return labels[status];
+  }
+
   ngOnInit(): void {
     this.branchStore.loadBranches();
     this.userStore.loadUser();
@@ -106,7 +112,7 @@ export class Dashboard implements OnInit {
           console.error(error);
           this.patients.set([]);
           this.patientsError.set(
-            this.httpErrorService.message(error, 'Could not load patients.'),
+            this.httpErrorService.message(error, 'Pacienții nu au putut fi încărcați.'),
           );
         },
       });

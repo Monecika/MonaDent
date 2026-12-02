@@ -8,9 +8,9 @@
 
 @if (branchToDelete(); as branch) {
   <app-confirmation-dialog
-    [title]="'Delete branch' | translate"
-    [message]="'Delete this branch? This action cannot be undone.'"
-    [confirmLabel]="'Delete' | translate"
+    [title]="'Șterge filiala'"
+    [message]="'Ștergi această filială? Acțiunea nu poate fi anulată.'"
+    [confirmLabel]="'Șterge'"
     confirmVariant="danger"
     (confirmed)="confirmDeleteBranch()"
     (cancelled)="branchToDelete.set(null)"
@@ -19,21 +19,21 @@
 
 <section class="flex flex-wrap items-center justify-between gap-3">
   <app-page-header
-    [title]="'ADMINISTRATION' | translate"
-    [page]="'Branch management' | translate"
-    [note]="'Manage clinic locations and their addresses.' | translate"
+    [title]="'ADMINISTRARE'"
+    [page]="'Gestionarea filialelor'"
+    [note]="'Gestionează filialele clinicii și adresele acestora.'"
   />
 
   <app-button (click)="openCreateForm()">
     <svg lucidePlus class="size-5"></svg>
-    {{ 'Add Branch' | translate }}
+    {{ 'Adaugă filială' }}
   </app-button>
 </section>
 
 <app-container classes="mt-5">
   @if (errorMessage()) {
     <p class="mb-3 rounded-lg bg-error-bg p-3 text-sm text-error">
-      {{ errorMessage() | translate }}
+      {{ errorMessage() }}
     </p>
   }
 
@@ -41,8 +41,8 @@
     <table class="w-full text-left">
       <thead>
       <tr class="text-xs text-secondary *:pb-2">
-        <th>{{ 'Branch' | translate }}</th>
-        <th>{{ 'Address' | translate }}</th>
+        <th>{{ 'Filială' }}</th>
+        <th>{{ 'Adresă' }}</th>
         <th class="w-28"></th>
       </tr>
       </thead>
@@ -57,7 +57,7 @@
                 <span class="text-sm font-medium">{{ branch.name }}</span>
               </div>
             </td>
-            <td class="text-sm text-secondary">{{ branch.address || ('No address provided' | translate) }}</td>
+            <td class="text-sm text-secondary">{{ branch.address || ('Adresa nu este specificată') }}</td>
             <td>
               <div class="flex justify-end gap-1">
                 <app-button variant="basic" (click)="openEditForm(branch)">
@@ -77,9 +77,9 @@
           <tr>
             <td colspan="3" class="py-8 text-center text-sm text-secondary">
               @if (isLoading()) {
-                {{ 'Loading branches...' | translate }}
+                {{ 'Se încarcă filialele...' }}
               } @else {
-                {{ 'No branches found.' | translate }}
+                {{ 'Nu s-au găsit filiale.' }}
               }
             </td>
           </tr>

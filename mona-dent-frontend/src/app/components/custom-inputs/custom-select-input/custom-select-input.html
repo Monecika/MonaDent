@@ -19,7 +19,7 @@
       class="min-w-0 flex-1 whitespace-normal break-words text-left"
       [class.text-secondary]="!selectedOption"
     >
-      {{ (selectedOption?.label ?? placeholder()) | translate }}
+      {{ (selectedOption?.label ?? placeholder()) }}
     </span>
 
     <svg
@@ -36,7 +36,7 @@
           @if (option.color) {
             <span class="doctor-color-dot" [style.background-color]="option.color"></span>
           }
-          <span>{{ option.label | translate }}</span>
+          <span>{{ option.label }}</span>
           <svg lucideCheck class="size-4 shrink-0"></svg>
         </div>
       }
@@ -54,7 +54,7 @@
         type="search"
         autocomplete="off"
         class="mb-1 w-full rounded-lg border border-border px-3 py-2 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
-        [placeholder]="searchPlaceholder() | translate"
+        [placeholder]="searchPlaceholder()"
         [value]="searchTerm"
         (input)="onSearch($event)"
         (click)="$event.stopPropagation()"
@@ -74,7 +74,7 @@
             @if (option.color) {
               <span class="doctor-color-dot" [style.background-color]="option.color" aria-hidden="true"></span>
             }
-            <span class="min-w-0 flex-1 whitespace-normal break-words text-left leading-snug">{{ option.label | translate }}</span>
+            <span class="min-w-0 flex-1 whitespace-normal break-words text-left leading-snug">{{ option.label }}</span>
 
             @if (option.value === value()) {
               <svg lucideCheck class="size-4 shrink-0 text-accent"></svg>
@@ -82,7 +82,7 @@
           </button>
         } @empty {
           <div class="px-3 py-4 text-center text-sm text-secondary">
-            {{ (options().length ? 'No matching options' : 'No options available') | translate }}
+            {{ (options().length ? 'Nu există opțiuni potrivite' : 'Nu există opțiuni disponibile') }}
           </div>
         }
       </div>

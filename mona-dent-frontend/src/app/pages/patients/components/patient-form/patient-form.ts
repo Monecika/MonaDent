@@ -16,12 +16,11 @@ import {
   UpdatePatientRequest,
 } from '../../../../core/models/Patient';
 import { PatientService } from '../../../../core/services/patient-service';
-import { TranslatePipe } from '../../../../core/pipes/translate-pipe';
 import { HttpErrorService } from '../../../../core/services/http-error-service';
 
 @Component({
   selector: 'app-patient-form',
-  imports: [ReactiveFormsModule, BaseForm, CustomCalendar, CustomSelectInput, TranslatePipe],
+  imports: [ReactiveFormsModule, BaseForm, CustomCalendar, CustomSelectInput],
   templateUrl: './patient-form.html',
   styleUrl: './patient-form.css',
 })
@@ -44,8 +43,8 @@ export class PatientForm {
 
   get genderOptions(): SelectOption[] {
     return [
-      { value: 'MALE', label: 'Male' },
-      { value: 'FEMALE', label: 'Female' },
+      { value: 'MALE', label: 'Masculin' },
+      { value: 'FEMALE', label: 'Feminin' },
     ];
   }
 
@@ -114,7 +113,7 @@ export class PatientForm {
 
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.validationError = 'Complete all required fields.';
+      this.validationError = 'Completează toate câmpurile obligatorii.';
       return;
     }
 
@@ -133,12 +132,12 @@ export class PatientForm {
     };
 
     if (!request.name || !request.surname || !request.homeAddress || !request.phone || !request.gender) {
-      this.validationError = 'Complete all required fields.';
+      this.validationError = 'Completează toate câmpurile obligatorii.';
       return;
     }
 
     if (request.dateOfBirth > this.today) {
-      this.validationError = 'Date of birth cannot be in the future.';
+      this.validationError = 'Data nașterii nu poate fi în viitor.';
       return;
     }
 
@@ -177,7 +176,7 @@ export class PatientForm {
           this.errorMessage.set(
             this.httpErrorService.message(
               error,
-              `Could not ${patient ? 'update' : 'create'} patient. Check the details and try again.`,
+              `Nu s-a putut ${patient ? 'actualiza' : 'crea'} pacientul. Verifică detaliile și încearcă din nou.`,
             ),
           );
         },

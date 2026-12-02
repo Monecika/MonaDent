@@ -14,7 +14,6 @@ import { AppointmentResponse } from '../../core/models/Appointment';
 import { AppointmentService } from '../../core/services/appointment-service';
 import { VisitResponse } from '../../core/models/Visit';
 import { VisitService } from '../../core/services/visit-service';
-import { TranslatePipe } from '../../core/pipes/translate-pipe';
 import { LocalizedDatePipe } from '../../core/pipes/localized-date-pipe';
 import { HttpErrorService } from '../../core/services/http-error-service';
 import { PatientDataExportEntry, PatientDataExportService } from '../../core/services/patient-data-export-service';
@@ -43,7 +42,6 @@ interface PatientSummary {
     LucidePencil,
     PatientForm,
     RouterLink,
-    TranslatePipe,
   ],
   templateUrl: './patients.html',
   styleUrl: './patients.css',
@@ -106,7 +104,7 @@ export class Patients implements OnInit {
         },
         error: (error) => {
           console.error(error);
-          this.loadError.set(this.httpErrorService.message(error, 'Could not load patients.'));
+          this.loadError.set(this.httpErrorService.message(error, 'Pacienții nu au putut fi încărcați.'));
         },
       });
   }
@@ -219,7 +217,7 @@ export class Patients implements OnInit {
       entries = this.parseImport(data);
       if (!entries.length) throw new Error('The selected file contains no patients.');
     } catch (error) {
-      this.importError.set(error instanceof Error ? error.message : 'Could not read the selected file.');
+      this.importError.set(error instanceof Error ? error.message : 'Fișierul selectat nu a putut fi citit.');
       return;
     }
 
@@ -230,7 +228,7 @@ export class Patients implements OnInit {
       if (result.failures.length) this.importError.set(result.failures.join(' '));
       this.loadPatients();
     } catch (error) {
-      this.importError.set(error instanceof Error ? error.message : 'Could not import the selected file.');
+      this.importError.set(error instanceof Error ? error.message : 'Fișierul selectat nu a putut fi importat.');
     } finally {
       this.isImporting.set(false);
     }
@@ -273,7 +271,7 @@ export class Patients implements OnInit {
         this.patientDataExportService.download(data, `${filenamePrefix}-${date}.json`);
       },
       error: (error) => {
-        this.exportError.set(this.httpErrorService.message(error, 'Could not export patient data.'));
+        this.exportError.set(this.httpErrorService.message(error, 'Datele pacientului nu au putut fi exportate.'));
       },
     });
   }
@@ -301,7 +299,7 @@ export class Patients implements OnInit {
       lastVisit: this.visitService.getLastPatientVisit(patient.patientId).pipe(
         catchError((error) => {
           console.error(`Failed to load last visit for patient ${patient.patientId}:`, error);
-          lastVisitError = this.httpErrorService.message(error, 'Could not load previous visit.');
+          lastVisitError = this.httpErrorService.message(error, 'Vizita anterioară nu a putut fi încărcată.');
           return of(null);
         }),
       ),
@@ -310,7 +308,7 @@ export class Patients implements OnInit {
           console.error(`Failed to load next appointment for patient ${patient.patientId}:`, error);
           nextAppointmentError = this.httpErrorService.message(
             error,
-            'Could not load next appointment.',
+            'Următoarea programare nu a putut fi încărcată.',
           );
           return of(null);
         }),
