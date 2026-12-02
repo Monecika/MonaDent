@@ -5,7 +5,7 @@ import {
   PatientToothHistoryResponse,
   PatientToothResponse,
   UpdatePatientToothRequest,
-} from '../models/PatientTooth';
+} from '../models/patient-tooth';
 import { ApiClient } from './api-client';
 
 @Injectable({

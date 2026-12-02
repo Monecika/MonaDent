@@ -5,7 +5,7 @@ import { LucidePencil, LucideUserRoundPlus } from '@lucide/angular';
 import { Container } from '../../components/container/container';
 import { UserForm } from './components/user-form/user-form';
 import { UserService } from '../../core/services/user-service';
-import { UserResponse } from '../../core/models/User';
+import { UserResponse } from '../../core/models/user';
 import { finalize } from 'rxjs';
 import { HttpErrorService } from '../../core/services/http-error-service';
 

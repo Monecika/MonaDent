@@ -10,7 +10,7 @@ import {
 } from '@lucide/angular';
 import { EMPTY, Subscription, from, concatMap, catchError, finalize, map, mergeMap, tap } from 'rxjs';
 import { Container } from '../../../../components/container/container';
-import { PatientFile } from '../../../../core/models/PatientFile';
+import { PatientFile } from '../../../../core/models/patient-file';
 import { PatientFileService } from '../../../../core/services/patient-file-service';
 import { HttpErrorService } from '../../../../core/services/http-error-service';
 import { Popup } from '../../../../components/popup/popup';

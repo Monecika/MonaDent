@@ -1,4 +1,4 @@
-package com.monadent.domain.service.security;
+package com.monadent.infrastructure.security;
 
 import com.monadent.infrastructure.persistence.UserJpaRepository;
 import com.monadent.domain.models.security.CustomUserDetails;

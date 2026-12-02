@@ -7,7 +7,7 @@ import { finalize } from 'rxjs';
 import { Button } from '../../components/custom-inputs/button/button';
 import { Loader } from '../../components/loader/loader';
 import { AuthService } from '../../core/services/auth-service';
-import { AuthResponse } from '../../core/models/User';
+import { AuthResponse } from '../../core/models/user';
 import { HttpErrorService } from '../../core/services/http-error-service';
 
 @Component({

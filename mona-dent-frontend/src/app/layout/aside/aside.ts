@@ -10,7 +10,7 @@ import {
 } from '@lucide/angular';
 import { NgComponentOutlet } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { UserRole } from '../../core/models/User';
+import { UserRole } from '../../core/models/user';
 import { UserStore } from '../../core/stores/user-store';
 
 interface Page {

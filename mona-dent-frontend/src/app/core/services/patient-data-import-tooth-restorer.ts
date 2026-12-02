@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { PatientResponse } from '../models/Patient';
-import { PatientToothResponse } from '../models/PatientTooth';
+import { PatientResponse } from '../models/patient';
+import { PatientToothResponse } from '../models/patient-tooth';
 import { PatientDataExportEntry } from './patient-data-export-service';
 import { PatientDataImportResult } from './patient-data-import.models';
 import { errorText, parseToothFindings, toothHistoryKey } from './patient-data-import.utils';

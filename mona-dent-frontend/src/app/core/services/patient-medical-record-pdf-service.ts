@@ -1,24 +1,22 @@
 import { Injectable } from '@angular/core';
-import { PatientResponse } from '../models/Patient';
-import { PatientToothHistoryResponse, PatientToothResponse } from '../models/PatientTooth';
-import { VisitResponse } from '../models/Visit';
-import { OrganizationSettings } from '../models/Organization';
+import { PatientResponse } from '../models/patient';
+import { PatientToothHistoryResponse, PatientToothResponse } from '../models/patient-tooth';
+import { VisitResponse } from '../models/visit';
+import { OrganizationSettings } from '../models/organization';
 
 const labels: Record<string, string> = {
     title: 'Fișă medicală', generated: 'Generată la', patientInfo: 'Date pacient', fullName: 'Nume complet',
-    birthDate: 'Data nașterii', gender: 'Sex', homeAddress: 'Adresa la domiciliu', profession: 'Profesia',
-    allergies: 'Alergii', diseases: 'Boli / afecțiuni', phone: 'Telefon', patientId: 'Cod pacient', period: 'Perioada', allDates: 'Toată perioada',
-    appointments: 'Programări', visits: 'Vizite și tratamente', noAppointments: 'Nu există programări în această perioadă.',
+    gender: 'Sex', homeAddress: 'Adresa la domiciliu', profession: 'Profesia',
+    diseases: 'Boli / afecțiuni', phone: 'Telefon', patientId: 'Cod pacient',
+    visits: 'Vizite și tratamente',
     noVisits: 'Nu există vizite în această perioadă.', doctor: 'Medic', date: 'Data', duration: 'Durată', status: 'Stare',
     noTeeth: 'Nu sunt înregistrați dinți pentru acest pacient.',
     treatment: 'Tratament / procedură', notes: 'Note', currentTeeth: 'Starea curentă a dinților', tooth: 'Dinte',
-    type: 'Tip', history: 'Istoricul modificărilor dentare în perioadă', noHistory: 'Nu există modificări dentare în această perioadă.',
-    changedAt: 'Modificat la', change: 'Modificare', from: 'din', to: 'în', notAssessed: 'Neevaluat', healthy: 'Sănătos',
+    history: 'Istoricul modificărilor dentare în perioadă', noHistory: 'Nu există modificări dentare în această perioadă.',
+    change: 'Modificare', from: 'din', to: 'în', notAssessed: 'Neevaluat', healthy: 'Sănătos',
     caries: 'Carie', pulpitis: 'Pulpită', periodontitis: 'Periodontită', periodontalDisease: 'Parodontoză',
     rootProblem: 'Rădăcină', filling: 'Plombat', implant: 'Implant', crown: 'Coroană', missing: 'Lipsește', primary: 'Temporar', permanent: 'Permanent',
     scheduled: 'Programată', inProgress: 'În desfășurare', completed: 'Finalizată', cancelled: 'Anulată', noShow: 'Neprezentare',
-    intro: 'Prezenta fișă medicală este întocmită pentru pacientul {name} și rezumă vizitele și constatările dentare documentate de clinică.',
-    clinicalChange: 'Starea clinică s-a modificat de la {old} la {new}.',
     findingsChange: 'Constatări: {old} → {new}.', mobilityChange: 'Mobilitate: {old} → {new}.',
     toothAdded: 'A fost adăugat dintele {type} {number}.',
     toothReplaced: 'Dintele {oldNumber} ({oldType}) a fost înlocuit cu dintele {newNumber} ({newType}).',
@@ -94,14 +92,11 @@ export class PatientMedicalRecordPdfService {
     const historyList = toothHistory.filter((item) => inRange(item.changedAt)).sort((a, b) =>
       (b.changedAt ?? '').localeCompare(a.changedAt ?? ''),
     );
-    const rangeText = dateFrom || dateTo
-      ? `${dateFrom ? day(dateFrom) : '…'} – ${dateTo ? day(dateTo) : '…'}`
-      : t('allDates');
     const statusLabel = (status: string) => t(({ NOT_ASSESSED: 'notAssessed', HEALTHY: 'healthy', CARIES: 'caries',
       PULPITIS: 'pulpitis', PERIODONTITIS: 'periodontitis', PERIODONTAL_DISEASE: 'periodontalDisease',
       ROOT_PROBLEM: 'rootProblem', FILLING: 'filling', IMPLANT: 'implant', CROWN: 'crown',
       MISSING: 'missing',
-      PRIMARY: 'primary', PERMANENT: 'permanent', SCHEDULED: 'programate', IN_PROGRESS: 'inProgress', COMPLETED: 'completed',
+      PRIMARY: 'primary', PERMANENT: 'permanent', SCHEDULED: 'scheduled', IN_PROGRESS: 'inProgress', COMPLETED: 'completed',
       CANCELLED: 'cancelled', NO_SHOW: 'noShow',
     } as Record<string, string>)[status] ?? status);
     const fill = (key: string, values: Record<string, string>) => Object.entries(values).reduce(

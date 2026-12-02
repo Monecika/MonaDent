@@ -1,4 +1,4 @@
-package com.monadent.domain.service;
+package com.monadent.application.service;
 
 import com.monadent.application.port.VisitManagement;
 import com.monadent.contracts.visits.CreateVisitRequest;

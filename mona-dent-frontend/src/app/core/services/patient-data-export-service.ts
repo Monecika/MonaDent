@@ -1,10 +1,10 @@
 import { inject, Injectable } from '@angular/core';
 import { concatMap, forkJoin, from, map, Observable, toArray } from 'rxjs';
-import { AppointmentResponse } from '../models/Appointment';
-import { PatientResponse } from '../models/Patient';
-import { PatientFile } from '../models/PatientFile';
-import { PatientToothHistoryResponse, PatientToothResponse } from '../models/PatientTooth';
-import { VisitResponse } from '../models/Visit';
+import { AppointmentResponse } from '../models/appointment';
+import { PatientResponse } from '../models/patient';
+import { PatientFile } from '../models/patient-file';
+import { PatientToothHistoryResponse, PatientToothResponse } from '../models/patient-tooth';
+import { VisitResponse } from '../models/visit';
 import { AppointmentService } from './appointment-service';
 import { PatientFileService } from './patient-file-service';
 import { PatientToothService } from './patient-tooth-service';

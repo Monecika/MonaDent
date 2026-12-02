@@ -1,8 +1,8 @@
 package com.monadent.infrastructure.security;
 
 import com.monadent.application.advice.ApiSecurityErrorHandler;
-import com.monadent.domain.service.IpAddressService;
-import com.monadent.domain.service.security.CustomUserDetailsService;
+import com.monadent.application.service.IpAddressService;
+import com.monadent.infrastructure.security.CustomUserDetailsService;
 import com.monadent.infrastructure.security.jwt.JwtFilter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;

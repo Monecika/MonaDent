@@ -8,7 +8,7 @@ import { Container } from '../../components/container/container';
 import { PageHeader } from '../../components/page-header/page-header';
 import { HttpErrorService } from '../../core/services/http-error-service';
 import { IpAddressService } from '../../core/services/ip-address-service';
-import { IpAddress } from '../../core/models/IpAddress';
+import { IpAddress } from '../../core/models/ip-address';
 
 const IPV4_OCTET = '(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)';
 const IPV4_PATTERN = new RegExp(

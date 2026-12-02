@@ -1,4 +1,4 @@
-package com.monadent.domain.service;
+package com.monadent.application.service;
 
 import com.monadent.contracts.organization.OrganizationResponse;
 import com.monadent.contracts.organization.UpdateOrganizationRequest;

@@ -1,6 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { finalize } from 'rxjs';
-import { Branch } from '../../core/models/Branch';
+import { Branch } from '../../core/models/branch';
 import { BranchService } from '../../core/services/branch-service';
 import { Button } from '../../components/custom-inputs/button/button';
 import { Container } from '../../components/container/container';

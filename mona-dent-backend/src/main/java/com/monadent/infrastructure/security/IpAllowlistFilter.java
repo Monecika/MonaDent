@@ -2,7 +2,7 @@ package com.monadent.infrastructure.security;
 
 import com.monadent.application.advice.ApiSecurityErrorHandler;
 import com.monadent.domain.exception.ErrorCode;
-import com.monadent.domain.service.IpAddressService;
+import com.monadent.application.service.IpAddressService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

@@ -1,0 +1,59 @@
+<app-button variant="basic" (click)="open()">
+  <svg lucideDownload></svg>
+  {{ 'Descarcă fișa medicală' }}
+</app-button>
+
+@if (isOpen()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" (click)="isOpen.set(false)">
+    <section
+      class="w-full max-w-lg rounded-2xl bg-white p-5 shadow-xl"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="'Descarcă fișa medicală'"
+      (click)="$event.stopPropagation()"
+    >
+      <h2 class="text-lg font-semibold">{{ 'Descarcă fișa medicală' }}</h2>
+      <p class="mt-1 text-sm text-secondary">{{ 'Alege intervalul de date pentru raport.' }}</p>
+
+      <div class="mt-5 grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
+        <div class="input-container">
+          <label>{{ 'Data de început' }}</label>
+          <app-custom-calendar
+            [value]="dateFrom()"
+            [placeholder]="'Selectează data de început'"
+            (dateSelected)="setDateFrom($event)"
+          />
+          @if (dateFrom()) {
+            <button type="button" class="mt-1 cursor-pointer text-xs text-secondary hover:text-primary" (click)="dateFrom.set('')">
+              {{ 'Șterge data' }}
+            </button>
+          }
+        </div>
+        <div class="input-container">
+          <label>{{ 'Data de sfârșit' }}</label>
+          <app-custom-calendar
+            [value]="dateTo()"
+            [placeholder]="'Selectează data de sfârșit'"
+            (dateSelected)="setDateTo($event)"
+          />
+          @if (dateTo()) {
+            <button type="button" class="mt-1 cursor-pointer text-xs text-secondary hover:text-primary" (click)="dateTo.set('')">
+              {{ 'Șterge data' }}
+            </button>
+          }
+        </div>
+      </div>
+      <p class="mt-2 text-xs text-secondary">{{ 'Lasă ambele date necompletate pentru a include toate înregistrările.' }}</p>
+      @if (error()) {
+        <p class="mt-3 text-sm text-error" role="alert">{{ error() }}</p>
+      }
+      <div class="mt-6 flex justify-end gap-2">
+        <app-button variant="basic" (click)="isOpen.set(false)">{{ 'Anulează' }}</app-button>
+        <app-button [disabled]="isDateRangeInvalid() || isGenerating()" (click)="generate()">
+          <svg lucideDownload class="size-4"></svg>
+          {{ 'Generează PDF' }}
+        </app-button>
+      </div>
+    </section>
+  </div>
+}

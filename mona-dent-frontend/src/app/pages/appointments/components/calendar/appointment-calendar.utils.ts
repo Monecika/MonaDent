@@ -1,5 +1,5 @@
-import { AppointmentResponse, AppointmentStatus } from '../../../../core/models/Appointment';
-import { DoctorResponse } from '../../../../core/models/User';
+import { AppointmentResponse, AppointmentStatus } from '../../../../core/models/appointment';
+import { DoctorResponse } from '../../../../core/models/user';
 
 export interface CalendarEvent {
   id: string;

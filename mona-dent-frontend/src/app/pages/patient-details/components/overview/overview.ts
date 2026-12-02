@@ -12,10 +12,6 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   LucideCheck,
-  LucideChevronLeft,
-  LucideChevronRight,
-  LucideChevronsLeft,
-  LucideChevronsRight,
   LucideStethoscope,
   LucideX,
 } from '@lucide/angular';
@@ -28,15 +24,15 @@ import {
   ToothFinding,
   ToothType,
   UpdatePatientToothRequest,
-} from '../../../../core/models/PatientTooth';
+} from '../../../../core/models/patient-tooth';
 import { PatientToothService } from '../../../../core/services/patient-tooth-service';
 import {
   CustomSelectInput,
   SelectOption,
 } from '../../../../components/custom-inputs/custom-select-input/custom-select-input';
 import { Container } from '../../../../components/container/container';
-import { LocalizedDatePipe } from '../../../../core/pipes/localized-date-pipe';
 import { HttpErrorService } from '../../../../core/services/http-error-service';
+import { ToothHistoryPanel } from './tooth-history-panel';
 import {
   isMidline as toothIsMidline,
   sameToothPosition,
@@ -46,26 +42,14 @@ import {
   toothOptions,
   toToothRecord,
 } from './tooth-chart.utils';
-import {
-  historyEventDescription,
-  historyEventDescriptionHtml,
-  historyEventLabel,
-  historyToothTypeLabel,
-  historyValueLabel,
-  mobilityHistoryLabel,
-} from './tooth-history-presentation';
 
 @Component({
   selector: 'app-overview',
   imports: [
     Container,
     CustomSelectInput,
-    LocalizedDatePipe,
+    ToothHistoryPanel,
     LucideCheck,
-    LucideChevronLeft,
-    LucideChevronRight,
-    LucideChevronsLeft,
-    LucideChevronsRight,
     LucideStethoscope,
     LucideX,
   ],
@@ -85,22 +69,7 @@ export class Overview {
   private readonly changeDetector = inject(ChangeDetectorRef);
 
   readonly toothHistory = signal<PatientToothHistoryResponse[]>([]);
-  readonly toothHistoryPage = signal(0);
-  readonly toothHistoryPageSize = 10;
   readonly toothHistoryFilter = signal<number | null>(null);
-  readonly filteredToothHistory = computed(() => {
-    const selected = this.toothHistoryFilter();
-    return [...this.toothHistory()]
-      .filter((event) => selected === null || event.toothNumber === selected || event.previousToothNumber === selected)
-      .sort((a, b) => (b.changedAt ?? '').localeCompare(a.changedAt ?? ''));
-  });
-  readonly toothHistoryPageCount = computed(() =>
-    Math.max(1, Math.ceil(this.filteredToothHistory().length / this.toothHistoryPageSize)),
-  );
-  readonly visibleToothHistory = computed(() => {
-    const start = this.toothHistoryPage() * this.toothHistoryPageSize;
-    return this.filteredToothHistory().slice(start, start + this.toothHistoryPageSize);
-  });
   readonly toothHistoryError = signal('');
   readonly toothError = signal('');
 
@@ -109,7 +78,6 @@ export class Overview {
       this.patientId();
       const teeth = this.initialTeeth();
       this.toothHistory.set(this.initialToothHistory());
-      this.toothHistoryPage.set(0);
       this.toothHistoryFilter.set(null);
       this.toothError.set(this.initialToothError());
       this.toothHistoryError.set(this.initialToothHistoryError());
@@ -200,7 +168,6 @@ export class Overview {
   selectTooth(tooth: Tooth): void {
     this.selectedToothNumber.set(tooth.number);
     this.toothHistoryFilter.set(tooth.number);
-    this.toothHistoryPage.set(0);
     this.toothNotesDraft.set(this.toothRecords()[tooth.number]?.notes ?? '');
     this.toothFindingsDraft.set(null);
     this.toothMobilityDraft.set(null);
@@ -209,7 +176,6 @@ export class Overview {
 
   showAllToothHistory(): void {
     this.toothHistoryFilter.set(null);
-    this.toothHistoryPage.set(0);
   }
 
   changeNewToothType(value: string): void {
@@ -259,7 +225,6 @@ export class Overview {
           });
           this.selectedToothNumber.set(addedTooth.toothNumber);
           this.toothHistoryFilter.set(addedTooth.toothNumber);
-          this.toothHistoryPage.set(0);
           this.toothNotesDraft.set(addedTooth.notes ?? '');
           this.toothFindingsDraft.set(null);
           this.toothMobilityDraft.set(null);
@@ -395,10 +360,6 @@ export class Overview {
   mobilityBadge(tooth: Tooth): string {
     const grade = this.mobilityGradeFor(tooth);
     return grade ? ['', 'I', 'II', 'III'][grade] : '';
-  }
-
-  mobilityHistoryLabel(grade: MobilityGrade | null | undefined): string {
-    return mobilityHistoryLabel(grade);
   }
 
   isNotAssessed(tooth: Tooth): boolean {
@@ -539,44 +500,6 @@ export class Overview {
       });
   }
 
-  historyEventLabel(eventType: string): string {
-    return historyEventLabel(eventType);
-  }
-
-  historyEventDescription(event: PatientToothHistoryResponse): string {
-    return historyEventDescription(event);
-  }
-
-  historyEventDescriptionHtml(event: PatientToothHistoryResponse): string {
-    return historyEventDescriptionHtml(event);
-  }
-
-  historyValueLabel(value: string | null | undefined): string {
-    return historyValueLabel(value);
-  }
-
-  historyToothTypeLabel(type: ToothType | null | undefined): string {
-    return historyToothTypeLabel(type);
-  }
-
-  previousToothHistoryPage(): void {
-    this.toothHistoryPage.update((page) => Math.max(0, page - 1));
-  }
-
-  firstToothHistoryPage(): void {
-    this.toothHistoryPage.set(0);
-  }
-
-  nextToothHistoryPage(): void {
-    this.toothHistoryPage.update((page) =>
-      Math.min(this.toothHistoryPageCount() - 1, page + 1),
-    );
-  }
-
-  lastToothHistoryPage(): void {
-    this.toothHistoryPage.set(this.toothHistoryPageCount() - 1);
-  }
-
   private refreshToothHistory(patientId: string): void {
     this.isLoadingToothHistory.set(true);
     this.toothHistoryError.set('');
@@ -596,7 +519,6 @@ export class Overview {
       .subscribe((history) => {
         if (history) {
           this.toothHistory.set(history);
-          this.toothHistoryPage.set(0);
         }
       });
   }

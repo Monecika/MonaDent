@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { CreateVisitRequest, VisitResponse } from '../models/Visit';
+import { CreateVisitRequest, VisitResponse } from '../models/visit';
 import { ApiClient } from './api-client';
 
 @Injectable({

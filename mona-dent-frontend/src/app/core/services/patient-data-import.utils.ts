@@ -1,6 +1,6 @@
-import { Branch } from '../models/Branch';
-import { PatientResponse } from '../models/Patient';
-import { PatientToothHistoryResponse, ToothFinding } from '../models/PatientTooth';
+import { Branch } from '../models/branch';
+import { PatientResponse } from '../models/patient';
+import { PatientToothHistoryResponse, ToothFinding } from '../models/patient-tooth';
 
 export function samePatient(patient: PatientResponse, source: PatientResponse): boolean {
   return sameName(patient.name, source.name) && sameName(patient.surname, source.surname) &&

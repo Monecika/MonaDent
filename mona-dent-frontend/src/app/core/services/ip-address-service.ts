@@ -5,7 +5,7 @@ import {
   CreateIpAddressRequest,
   IpAddress,
   UpdateIpAddressRequest,
-} from '../models/IpAddress';
+} from '../models/ip-address';
 
 @Injectable({
   providedIn: 'root',

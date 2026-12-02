@@ -1,4 +1,4 @@
-import { MobilityGrade, PatientToothHistoryResponse, ToothFinding, ToothType } from '../../../../core/models/PatientTooth';
+import { MobilityGrade, PatientToothHistoryResponse, ToothFinding, ToothType } from '../../../../core/models/patient-tooth';
 
 const FINDING_LABELS: Record<ToothFinding, string> = {
   NOT_ASSESSED: 'Neevaluat',

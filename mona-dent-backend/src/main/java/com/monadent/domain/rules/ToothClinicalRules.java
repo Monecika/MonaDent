@@ -1,4 +1,4 @@
-package com.monadent.domain.service;
+package com.monadent.domain.rules;
 
 import com.monadent.domain.enums.ToothFinding;
 import com.monadent.domain.enums.ToothType;

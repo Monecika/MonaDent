@@ -1,4 +1,4 @@
-package com.monadent.domain.service;
+package com.monadent.application.service;
 
 import com.monadent.application.port.PatientToothManagement;
 import com.monadent.application.security.AuthenticatedUserProvider;
@@ -27,10 +27,10 @@ import java.util.Objects;
 import java.util.UUID;
 
 import static com.monadent.contracts.teeth.ToothType.valueOf;
-import static com.monadent.domain.service.ToothClinicalRules.normalizeFindings;
-import static com.monadent.domain.service.ToothClinicalRules.samePosition;
-import static com.monadent.domain.service.ToothClinicalRules.validateMobility;
-import static com.monadent.domain.service.ToothClinicalRules.validateToothNumber;
+import static com.monadent.domain.rules.ToothClinicalRules.normalizeFindings;
+import static com.monadent.domain.rules.ToothClinicalRules.samePosition;
+import static com.monadent.domain.rules.ToothClinicalRules.validateMobility;
+import static com.monadent.domain.rules.ToothClinicalRules.validateToothNumber;
 
 @Service
 @RequiredArgsConstructor

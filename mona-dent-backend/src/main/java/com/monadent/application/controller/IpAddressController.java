@@ -3,7 +3,7 @@ package com.monadent.application.controller;
 import com.monadent.contracts.ipaddresses.CreateIpAddressRequest;
 import com.monadent.contracts.ipaddresses.IpAddressResponse;
 import com.monadent.contracts.ipaddresses.UpdateIpAddressRequest;
-import com.monadent.domain.service.IpAddressService;
+import com.monadent.application.service.IpAddressService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

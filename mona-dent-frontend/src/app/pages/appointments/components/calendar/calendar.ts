@@ -19,9 +19,9 @@ import {
 import {
   AppointmentResponse,
   UpdateAppointmentRequest,
-} from '../../../../core/models/Appointment';
-import { Branch } from '../../../../core/models/Branch';
-import { DoctorResponse } from '../../../../core/models/User';
+} from '../../../../core/models/appointment';
+import { Branch } from '../../../../core/models/branch';
+import { DoctorResponse } from '../../../../core/models/user';
 import { AppointmentService } from '../../../../core/services/appointment-service';
 import { UserService } from '../../../../core/services/user-service';
 import { BranchStore } from '../../../../core/stores/branch-store';

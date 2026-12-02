@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiClient } from './api-client';
-import { OrganizationSettings, UpdateOrganizationRequest } from '../models/Organization';
+import { OrganizationSettings, UpdateOrganizationRequest } from '../models/organization';
 
 @Injectable({ providedIn: 'root' })
 export class OrganizationService {

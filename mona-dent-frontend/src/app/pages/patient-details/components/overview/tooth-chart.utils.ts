@@ -3,7 +3,7 @@ import {
   PatientToothResponse,
   ToothFinding,
   ToothType,
-} from '../../../../core/models/PatientTooth';
+} from '../../../../core/models/patient-tooth';
 
 export type ToothArch = 'upper' | 'lower';
 export type ToothKind = 'molar' | 'premolar' | 'canine' | 'incisor';

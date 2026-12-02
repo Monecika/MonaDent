@@ -32,10 +32,8 @@ import { BaseForm } from '../../../../components/base-form/base-form';
 import { ConfirmationDialog } from '../../../../components/confirmation-dialog/confirmation-dialog';
 import { PatientService } from '../../../../core/services/patient-service';
 import {
-  CreatePatientRequest,
-  PatientGender,
   PatientResponse,
-} from '../../../../core/models/Patient';
+} from '../../../../core/models/patient';
 import { UserService } from '../../../../core/services/user-service';
 import { BranchStore } from '../../../../core/stores/branch-store';
 import { AppointmentService } from '../../../../core/services/appointment-service';
@@ -43,8 +41,11 @@ import {
   AppointmentResponse,
   AppointmentStatus,
   CreateAppointmentRequest,
-} from '../../../../core/models/Appointment';
+} from '../../../../core/models/appointment';
 import { HttpErrorService } from '../../../../core/services/http-error-service';
+import { prepareAppointmentForm } from './appointment-form.utils';
+import { AppointmentFormGroup } from './appointment-form.models';
+import { NewPatientFields } from './new-patient-fields';
 
 export interface AppointmentFormData {
   id?: string;
@@ -62,7 +63,7 @@ export interface AppointmentFormData {
 
 @Component({
   selector: 'app-appointment-form',
-  imports: [ReactiveFormsModule, BaseForm, CustomSelectInput, CustomCalendar, ConfirmationDialog],
+  imports: [ReactiveFormsModule, BaseForm, CustomSelectInput, CustomCalendar, ConfirmationDialog, NewPatientFields],
   templateUrl: './appointment-form.html',
   styleUrl: './appointment-form.css',
 })
@@ -91,15 +92,13 @@ export class AppointmentForm implements OnInit {
   readonly isDeleteConfirmOpen = signal(false);
   readonly deleteError = signal('');
   validationError = '';
-  readonly currentYear = new Date().getFullYear();
-
-  readonly form = this.fb.nonNullable.group({
+  readonly form: AppointmentFormGroup = this.fb.nonNullable.group({
     isPatientNotRegistered: [false],
     patientId: ['', Validators.required],
     newPatientName: [''],
     newPatientSurname: [''],
     newPatientDateOfBirth: [''],
-    newPatientGender: ['' as PatientGender | ''],
+    newPatientGender: ['' as '' | 'MALE' | 'FEMALE'],
     newPatientHomeAddress: [''],
     newPatientAllergies: [''],
     newPatientDiseases: [''],
@@ -124,19 +123,6 @@ export class AppointmentForm implements OnInit {
       { label: 'Anulată', value: 'CANCELLED' },
       { label: 'Neprezentare', value: 'NO_SHOW' },
     ];
-  }
-
-  get genderOptions(): SelectOption[] {
-    return [
-      { value: 'MALE', label: 'Masculin' },
-      { value: 'FEMALE', label: 'Feminin' },
-    ];
-  }
-
-  setNewPatientGender(value: string): void {
-    if (value === 'MALE' || value === 'FEMALE') {
-      this.form.controls.newPatientGender.setValue(value);
-    }
   }
 
   durationOptions: SelectOption[] = Array.from({ length: 8 }, (_, i) => {
@@ -267,43 +253,7 @@ export class AppointmentForm implements OnInit {
 
     if (!(input instanceof HTMLInputElement)) return;
 
-    const isNotRegistered = input.checked;
-
-    this.form.controls.isPatientNotRegistered.setValue(isNotRegistered);
-
-    const newPatientControls = [
-      this.form.controls.newPatientName,
-      this.form.controls.newPatientSurname,
-      this.form.controls.newPatientDateOfBirth,
-      this.form.controls.newPatientGender,
-      this.form.controls.newPatientHomeAddress,
-      this.form.controls.newPatientPhone,
-    ];
-
-    if (isNotRegistered) {
-      this.form.controls.patientId.clearValidators();
-    } else {
-      this.form.controls.patientId.setValidators(Validators.required);
-    }
-    this.form.controls.patientId.updateValueAndValidity();
-
-    for (const control of newPatientControls) {
-      if (isNotRegistered) {
-        control.setValidators(Validators.required);
-      } else {
-        control.clearValidators();
-      }
-
-      control.updateValueAndValidity();
-    }
-  }
-
-  onNewPatientDateOfBirthChange(date: Date): void {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-
-    this.form.controls.newPatientDateOfBirth.setValue(`${year}-${month}-${day}`);
+    this.setPatientRegistrationMode(input.checked);
   }
 
   onNewPatientFieldChange(
@@ -357,59 +307,11 @@ export class AppointmentForm implements OnInit {
     }
 
     const formValue = this.form.getRawValue();
-    const appointmentDate = new Date(formValue.selectedDate);
-    const [hours, minutes] = formValue.time.split(':').map(Number);
-    if (!Number.isFinite(hours) || !Number.isFinite(minutes)) {
-      this.validationError = 'Selectează o oră validă pentru programare.';
+    const prepared = prepareAppointmentForm(formValue);
+    if (!prepared.value) {
+      this.validationError = prepared.error;
       this.cdr.markForCheck();
       return;
-    }
-    appointmentDate.setHours(hours, minutes, 0, 0);
-
-    const durationMinutes = Number(formValue.duration);
-    if (
-      Number.isNaN(appointmentDate.getTime()) ||
-      !Number.isFinite(durationMinutes) ||
-      durationMinutes <= 0
-    ) {
-      this.validationError = 'Selectează o dată și o durată valide pentru programare.';
-      this.cdr.markForCheck();
-      return;
-    }
-
-    let newPatient: CreatePatientRequest | undefined;
-    if (formValue.isPatientNotRegistered) {
-      const today = new Date();
-      const todayString = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-      const dateOfBirth = formValue.newPatientDateOfBirth;
-      if (dateOfBirth > todayString) {
-        this.validationError = 'Data nașterii nu poate fi în viitor.';
-        this.cdr.markForCheck();
-        return;
-      }
-
-      const name = formValue.newPatientName.trim();
-      const surname = formValue.newPatientSurname.trim();
-      const phone = formValue.newPatientPhone.trim();
-      const homeAddress = formValue.newPatientHomeAddress.trim();
-      const gender = formValue.newPatientGender;
-      if (!name || !surname || !phone || !homeAddress || !gender) {
-        this.validationError = 'Completează toate câmpurile obligatorii ale pacientului.';
-        this.cdr.markForCheck();
-        return;
-      }
-
-      newPatient = {
-        name,
-        surname,
-        dateOfBirth,
-        gender: gender as PatientGender,
-        homeAddress,
-        allergies: formValue.newPatientAllergies.trim(),
-        diseases: formValue.newPatientDiseases.trim(),
-        profession: formValue.newPatientProfession.trim(),
-        phone,
-      };
     }
 
     const branch = this.branchStore.selectedBranch();
@@ -419,44 +321,38 @@ export class AppointmentForm implements OnInit {
       return;
     }
 
-    const patientId$ = newPatient
-      ? this.patientService.createPatient(newPatient).pipe(
+    const patientId$ = prepared.value.newPatient
+      ? this.patientService.createPatient(prepared.value.newPatient).pipe(
           tap((patient) => this.useCreatedPatient(patient)),
           map((patient) => patient.patientId),
         )
       : of(formValue.patientId);
 
-    let saveAppointment: (patientId: string) => Observable<AppointmentResponse>;
-    if (this.appointmentId) {
-      const appointmentId = this.appointmentId;
-      saveAppointment = (patientId) =>
-        this.appointmentService.updateAppointment(appointmentId, {
+    const appointmentDate = prepared.value.appointmentDate.toISOString();
+    const { durationMinutes } = prepared.value;
+    const saveAppointment = (patientId: string): Observable<AppointmentResponse> => {
+      if (this.appointmentId) {
+        return this.appointmentService.updateAppointment(this.appointmentId, {
           patientId,
           userId: formValue.doctorId,
-          appointmentDate: appointmentDate.toISOString(),
+          appointmentDate,
           durationMinutes,
           description: formValue.reason.trim(),
           notes: formValue.notes.trim(),
           status: formValue.status,
         });
-    } else if (branch) {
-      saveAppointment = (patientId) => {
-        const request: CreateAppointmentRequest = {
-          branchId: branch.branchId,
-          patientId,
-          userId: formValue.doctorId,
-          appointmentDate: appointmentDate.toISOString(),
-          durationMinutes,
-          description: formValue.reason.trim(),
-          notes: formValue.notes.trim(),
-        };
-        return this.appointmentService.createAppointment(request);
+      }
+      const request: CreateAppointmentRequest = {
+        branchId: branch!.branchId,
+        patientId,
+        userId: formValue.doctorId,
+        appointmentDate,
+        durationMinutes,
+        description: formValue.reason.trim(),
+        notes: formValue.notes.trim(),
       };
-    } else {
-      this.errorMessage.set('Selectează o filială înainte de a crea o programare.');
-      this.cdr.markForCheck();
-      return;
-    }
+      return this.appointmentService.createAppointment(request);
+    };
 
     this.isSubmitting.set(true);
     patientId$
@@ -491,23 +387,36 @@ export class AppointmentForm implements OnInit {
       patient.patientId,
       this.patientOptionLabel(patient),
     );
-    this.form.controls.isPatientNotRegistered.setValue(false);
-    this.form.controls.patientId.setValidators(Validators.required);
+    this.setPatientRegistrationMode(false);
     this.form.controls.patientId.setValue(patient.patientId);
-    this.form.controls.patientId.updateValueAndValidity();
-    this.form.controls.newPatientName.clearValidators();
-    this.form.controls.newPatientSurname.clearValidators();
-    this.form.controls.newPatientDateOfBirth.clearValidators();
-    this.form.controls.newPatientGender.clearValidators();
-    this.form.controls.newPatientHomeAddress.clearValidators();
-    this.form.controls.newPatientPhone.clearValidators();
-    this.form.controls.newPatientName.updateValueAndValidity();
-    this.form.controls.newPatientSurname.updateValueAndValidity();
-    this.form.controls.newPatientDateOfBirth.updateValueAndValidity();
-    this.form.controls.newPatientGender.updateValueAndValidity();
-    this.form.controls.newPatientHomeAddress.updateValueAndValidity();
-    this.form.controls.newPatientPhone.updateValueAndValidity();
     this.patientCreated.emit(patient);
+  }
+
+  private setPatientRegistrationMode(isNotRegistered: boolean): void {
+    this.form.controls.isPatientNotRegistered.setValue(isNotRegistered);
+    if (isNotRegistered) {
+      this.form.controls.patientId.clearValidators();
+    } else {
+      this.form.controls.patientId.setValidators(Validators.required);
+    }
+    this.form.controls.patientId.updateValueAndValidity();
+
+    const newPatientControls = [
+      this.form.controls.newPatientName,
+      this.form.controls.newPatientSurname,
+      this.form.controls.newPatientDateOfBirth,
+      this.form.controls.newPatientGender,
+      this.form.controls.newPatientHomeAddress,
+      this.form.controls.newPatientPhone,
+    ];
+    for (const control of newPatientControls) {
+      if (isNotRegistered) {
+        control.setValidators(Validators.required);
+      } else {
+        control.clearValidators();
+      }
+      control.updateValueAndValidity();
+    }
   }
 
   private patientOptionLabel(patient: PatientResponse): string {
