@@ -54,6 +54,22 @@ public class Patient {
 
     private String diseases;
 
+    private String diagnosis;
+
+    private String complaints;
+
+    @Column(name = "medical_history")
+    private String medicalHistory;
+
+    @Column(name = "current_illness")
+    private String currentIllness;
+
+    @Column(name = "objective_exam")
+    private String objectiveExam;
+
+    @Column(name = "oral_cavity_exam")
+    private String oralCavityExam;
+
     @Size(max = 150)
     private String profession;
 

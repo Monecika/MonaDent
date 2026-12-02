@@ -10,6 +10,12 @@ export interface PatientResponse {
   homeAddress: string | null;
   allergies: string | null;
   diseases: string | null;
+  diagnosis: string | null;
+  complaints: string | null;
+  medicalHistory: string | null;
+  currentIllness: string | null;
+  objectiveExam: string | null;
+  oralCavityExam: string | null;
   profession: string | null;
   phone: string;
   createdAt: string;
@@ -23,6 +29,12 @@ export interface CreatePatientRequest {
   homeAddress: string;
   allergies?: string;
   diseases?: string;
+  diagnosis?: string;
+  complaints?: string;
+  medicalHistory?: string;
+  currentIllness?: string;
+  objectiveExam?: string;
+  oralCavityExam?: string;
   profession?: string;
   phone: string;
 }
@@ -35,6 +47,12 @@ export interface UpdatePatientRequest {
   homeAddress: string | null;
   allergies: string | null;
   diseases: string | null;
+  diagnosis: string | null;
+  complaints: string | null;
+  medicalHistory: string | null;
+  currentIllness: string | null;
+  objectiveExam: string | null;
+  oralCavityExam: string | null;
   profession: string | null;
   phone: string | null;
 }
