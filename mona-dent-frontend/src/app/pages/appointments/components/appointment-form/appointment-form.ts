@@ -16,11 +16,9 @@ import {
   EMPTY,
   filter,
   finalize,
-  map,
   Observable,
   of,
   switchMap,
-  tap,
 } from 'rxjs';
 
 import {
@@ -45,7 +43,7 @@ import {
 import { HttpErrorService } from '../../../../core/services/http-error-service';
 import { prepareAppointmentForm } from './appointment-form.utils';
 import { AppointmentFormGroup } from './appointment-form.models';
-import { NewPatientFields } from './new-patient-fields';
+import { PatientForm } from '../../../patients/components/patient-form/patient-form';
 
 export interface AppointmentFormData {
   id?: string;
@@ -63,7 +61,7 @@ export interface AppointmentFormData {
 
 @Component({
   selector: 'app-appointment-form',
-  imports: [ReactiveFormsModule, BaseForm, CustomSelectInput, CustomCalendar, ConfirmationDialog, NewPatientFields],
+  imports: [ReactiveFormsModule, BaseForm, CustomSelectInput, CustomCalendar, ConfirmationDialog, PatientForm],
   templateUrl: './appointment-form.html',
   styleUrl: './appointment-form.css',
 })
@@ -85,6 +83,7 @@ export class AppointmentForm implements OnInit {
   close = output<void>();
   saved = output<AppointmentResponse>();
   patientCreated = output<PatientResponse>();
+  readonly isPatientFormOpen = signal(false);
   delete = output<string>();
 
   appointmentId: string | null = null;
@@ -93,17 +92,7 @@ export class AppointmentForm implements OnInit {
   readonly deleteError = signal('');
   validationError = '';
   readonly form: AppointmentFormGroup = this.fb.nonNullable.group({
-    isPatientNotRegistered: [false],
     patientId: ['', Validators.required],
-    newPatientName: [''],
-    newPatientSurname: [''],
-    newPatientDateOfBirth: [''],
-    newPatientGender: ['' as '' | 'MALE' | 'FEMALE'],
-    newPatientHomeAddress: [''],
-    newPatientAllergies: [''],
-    newPatientDiseases: [''],
-    newPatientProfession: [''],
-    newPatientPhone: [''],
     selectedDate: [new Date()],
     duration: ['30', Validators.required],
     time: ['', Validators.required],
@@ -248,25 +237,6 @@ export class AppointmentForm implements OnInit {
     this.cdr.markForCheck();
   }
 
-  onPatientRegistrationChange(event: Event): void {
-    const input = event.target;
-
-    if (!(input instanceof HTMLInputElement)) return;
-
-    this.setPatientRegistrationMode(input.checked);
-  }
-
-  onNewPatientFieldChange(
-    field: 'newPatientName' | 'newPatientSurname' | 'newPatientPhone',
-    event: Event,
-  ): void {
-    const input = event.target;
-
-    if (input instanceof HTMLInputElement) {
-      this.form.controls[field].setValue(input.value);
-    }
-  }
-
   onTextFieldChange(field: 'reason' | 'notes', event: Event): void {
     const input = event.target;
 
@@ -321,12 +291,7 @@ export class AppointmentForm implements OnInit {
       return;
     }
 
-    const patientId$ = prepared.value.newPatient
-      ? this.patientService.createPatient(prepared.value.newPatient).pipe(
-          tap((patient) => this.useCreatedPatient(patient)),
-          map((patient) => patient.patientId),
-        )
-      : of(formValue.patientId);
+    const patientId$ = of(formValue.patientId);
 
     const appointmentDate = prepared.value.appointmentDate.toISOString();
     const { durationMinutes } = prepared.value;
@@ -381,42 +346,15 @@ export class AppointmentForm implements OnInit {
       });
   }
 
-  private useCreatedPatient(patient: PatientResponse): void {
+  onPatientCreated(patient: PatientResponse): void {
     this.patientOptions = this.withOption(
       this.patientOptions,
       patient.patientId,
       this.patientOptionLabel(patient),
     );
-    this.setPatientRegistrationMode(false);
     this.form.controls.patientId.setValue(patient.patientId);
     this.patientCreated.emit(patient);
-  }
-
-  private setPatientRegistrationMode(isNotRegistered: boolean): void {
-    this.form.controls.isPatientNotRegistered.setValue(isNotRegistered);
-    if (isNotRegistered) {
-      this.form.controls.patientId.clearValidators();
-    } else {
-      this.form.controls.patientId.setValidators(Validators.required);
-    }
-    this.form.controls.patientId.updateValueAndValidity();
-
-    const newPatientControls = [
-      this.form.controls.newPatientName,
-      this.form.controls.newPatientSurname,
-      this.form.controls.newPatientDateOfBirth,
-      this.form.controls.newPatientGender,
-      this.form.controls.newPatientHomeAddress,
-      this.form.controls.newPatientPhone,
-    ];
-    for (const control of newPatientControls) {
-      if (isNotRegistered) {
-        control.setValidators(Validators.required);
-      } else {
-        control.clearValidators();
-      }
-      control.updateValueAndValidity();
-    }
+    this.isPatientFormOpen.set(false);
   }
 
   private patientOptionLabel(patient: PatientResponse): string {

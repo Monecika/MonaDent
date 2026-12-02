@@ -46,6 +46,30 @@
         <p class="text-xs font-medium text-secondary">{{ 'Boli' }}</p>
         <p class="mt-1 whitespace-pre-line break-words text-sm text-primary">{{ currentPatient.diseases?.trim() || '—' }}</p>
       </div>
+      <div class="min-w-0">
+        <p class="text-xs font-medium text-secondary">{{ 'Boli antecedente și concomitente' }}</p>
+        <p class="mt-1 whitespace-pre-line break-words text-sm text-primary">{{ currentPatient.medicalHistory?.trim() || '—' }}</p>
+      </div>
+      <div class="min-w-0">
+        <p class="text-xs font-medium text-secondary">{{ 'Diagnosticul' }}</p>
+        <p class="mt-1 whitespace-pre-line break-words text-sm text-primary">{{ currentPatient.diagnosis?.trim() || '—' }}</p>
+      </div>
+      <div class="min-w-0">
+        <p class="text-xs font-medium text-secondary">{{ 'Acuze' }}</p>
+        <p class="mt-1 whitespace-pre-line break-words text-sm text-primary">{{ currentPatient.complaints?.trim() || '—' }}</p>
+      </div>
+      <div class="min-w-0">
+        <p class="text-xs font-medium text-secondary">{{ 'Evaluarea bolii actuale' }}</p>
+        <p class="mt-1 whitespace-pre-line break-words text-sm text-primary">{{ currentPatient.currentIllness?.trim() || '—' }}</p>
+      </div>
+      <div class="min-w-0">
+        <p class="text-xs font-medium text-secondary">{{ 'Date obiective / examen exterior' }}</p>
+        <p class="mt-1 whitespace-pre-line break-words text-sm text-primary">{{ currentPatient.objectiveExam?.trim() || '—' }}</p>
+      </div>
+      <div class="min-w-0">
+        <p class="text-xs font-medium text-secondary">{{ 'Examinarea cavității bucale / starea dinților' }}</p>
+        <p class="mt-1 whitespace-pre-line break-words text-sm text-primary">{{ currentPatient.oralCavityExam?.trim() || '—' }}</p>
+      </div>
     </div>
   </app-container>
 

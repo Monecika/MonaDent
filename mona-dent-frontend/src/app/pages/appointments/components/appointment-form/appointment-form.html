@@ -14,19 +14,7 @@
       <p class="col-span-full text-sm text-error">{{ errorMessage() }}</p>
     }
 
-    <div class="flex flex-row! gap-2 items-center col-span-full">
-      <input
-        id="patient-not-registered"
-        type="checkbox"
-        formControlName="isPatientNotRegistered"
-        (change)="onPatientRegistrationChange($event)"
-      />
-      <label for="patient-not-registered">{{ 'Pacientul nu este încă înregistrat' }}</label>
-    </div>
-
-    @if (form.controls.isPatientNotRegistered.value) {
-      <app-new-patient-fields [form]="form" />
-    } @else {
+    <div class="col-span-full flex flex-col gap-2">
       <div>
         <label>{{ 'Pacient' }}</label>
         <app-custom-select-input
@@ -37,7 +25,10 @@
           (valueChange)="form.controls.patientId.setValue($event)"
         />
       </div>
-    }
+      <button type="button" class="self-start text-sm font-medium text-accent hover:underline" (click)="isPatientFormOpen.set(true)">
+        {{ '+ Înregistrează pacient nou' }}
+      </button>
+    </div>
 
     <div>
       <label>{{ 'Data' }}</label>
@@ -131,6 +122,13 @@
     }
   </div>
 </app-base-form>
+
+@if (isPatientFormOpen()) {
+  <app-patient-form
+    (close)="isPatientFormOpen.set(false)"
+    (created)="onPatientCreated($event)"
+  />
+}
 
 @if (isDeleteConfirmOpen()) {
   <app-confirmation-dialog

@@ -133,6 +133,24 @@ components:
         diseases:
           type: string
           nullable: true
+        diagnosis:
+          type: string
+          nullable: true
+        complaints:
+          type: string
+          nullable: true
+        medicalHistory:
+          type: string
+          nullable: true
+        currentIllness:
+          type: string
+          nullable: true
+        objectiveExam:
+          type: string
+          nullable: true
+        oralCavityExam:
+          type: string
+          nullable: true
         profession:
           type: string
           maxLength: 150
@@ -168,6 +186,24 @@ components:
           type: string
           nullable: true
         diseases:
+          type: string
+          nullable: true
+        diagnosis:
+          type: string
+          nullable: true
+        complaints:
+          type: string
+          nullable: true
+        medicalHistory:
+          type: string
+          nullable: true
+        currentIllness:
+          type: string
+          nullable: true
+        objectiveExam:
+          type: string
+          nullable: true
+        oralCavityExam:
           type: string
           nullable: true
         profession:
@@ -213,6 +249,24 @@ components:
           type: string
           nullable: true
         diseases:
+          type: string
+          nullable: true
+        diagnosis:
+          type: string
+          nullable: true
+        complaints:
+          type: string
+          nullable: true
+        medicalHistory:
+          type: string
+          nullable: true
+        currentIllness:
+          type: string
+          nullable: true
+        objectiveExam:
+          type: string
+          nullable: true
+        oralCavityExam:
           type: string
           nullable: true
         profession:

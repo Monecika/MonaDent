@@ -6,7 +6,7 @@
     (isSubmitting()
       ? isEditing
         ? 'Se salvează...'
-        : 'Creating...'
+        : 'Se creează...'
       : isEditing
         ? 'Salvează modificările'
         : 'Creează pacientul')
@@ -113,6 +113,36 @@
     <div>
       <label for="patient-diseases">{{ 'Boli' }} <span class="text-secondary">({{ 'Opțional' }})</span></label>
       <textarea id="patient-diseases" rows="2" formControlName="diseases"></textarea>
+    </div>
+
+    <div>
+      <label for="patient-diagnosis">{{ 'Diagnosticul' }} <span class="text-secondary">({{ 'Opțional' }})</span></label>
+      <textarea id="patient-diagnosis" rows="2" formControlName="diagnosis"></textarea>
+    </div>
+
+    <div>
+      <label for="patient-complaints">{{ 'Acuze' }} <span class="text-secondary">({{ 'Opțional' }})</span></label>
+      <textarea id="patient-complaints" rows="2" formControlName="complaints"></textarea>
+    </div>
+
+    <div class="col-span-full">
+      <label for="patient-medical-history">{{ 'Boli antecedente și concomitente' }} <span class="text-secondary">({{ 'Opțional' }})</span></label>
+      <textarea id="patient-medical-history" rows="3" formControlName="medicalHistory"></textarea>
+    </div>
+
+    <div class="col-span-full">
+      <label for="patient-current-illness">{{ 'Evaluarea bolii actuale' }} <span class="text-secondary">({{ 'Opțional' }})</span></label>
+      <textarea id="patient-current-illness" rows="3" formControlName="currentIllness"></textarea>
+    </div>
+
+    <div class="col-span-full">
+      <label for="patient-objective-exam">{{ 'Date obiective / examen exterior' }} <span class="text-secondary">({{ 'Opțional' }})</span></label>
+      <textarea id="patient-objective-exam" rows="3" formControlName="objectiveExam"></textarea>
+    </div>
+
+    <div class="col-span-full">
+      <label for="patient-oral-cavity-exam">{{ 'Examinarea cavității bucale / starea dinților' }} <span class="text-secondary">({{ 'Opțional' }})</span></label>
+      <textarea id="patient-oral-cavity-exam" rows="3" formControlName="oralCavityExam"></textarea>
     </div>
 
     @if (validationError) {
