@@ -6,7 +6,6 @@ import com.monadent.domain.exception.ErrorCode;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.context.MessageSource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.AccessDeniedException;
@@ -14,32 +13,21 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.stereotype.Component;
-import org.springframework.web.servlet.LocaleResolver;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.util.Locale;
 
 @Component
 public class ApiSecurityErrorHandler implements AuthenticationEntryPoint, AccessDeniedHandler {
 
-    private final MessageSource messageSource;
-    private final LocaleResolver localeResolver;
     private final ObjectMapper objectMapper = new ObjectMapper();
-
-    public ApiSecurityErrorHandler(
-            MessageSource messageSource,
-            LocaleResolver localeResolver) {
-        this.messageSource = messageSource;
-        this.localeResolver = localeResolver;
-    }
 
     @Override
     public void commence(
             HttpServletRequest request,
             HttpServletResponse response,
             AuthenticationException authException) throws IOException, ServletException {
-        writeError(request, response, HttpStatus.UNAUTHORIZED, ErrorCode.AUTHENTICATION_REQUIRED);
+        writeError(response, HttpStatus.UNAUTHORIZED, ErrorCode.AUTHENTICATION_REQUIRED);
     }
 
     @Override
@@ -47,19 +35,17 @@ public class ApiSecurityErrorHandler implements AuthenticationEntryPoint, Access
             HttpServletRequest request,
             HttpServletResponse response,
             AccessDeniedException accessDeniedException) throws IOException, ServletException {
-        writeError(request, response, HttpStatus.FORBIDDEN, ErrorCode.ACCESS_DENIED);
+        writeError(response, HttpStatus.FORBIDDEN, ErrorCode.ACCESS_DENIED);
     }
 
     public void writeError(
-            HttpServletRequest request,
             HttpServletResponse response,
             HttpStatus status,
             ErrorCode errorCode) throws IOException {
-        Locale locale = localeResolver.resolveLocale(request);
         ErrorResponse error = new ErrorResponse()
                 .status(status.value())
-                .errorType(messageSource.getMessage(errorCode.getErrorTypeKey(), null, locale))
-                .message(messageSource.getMessage(errorCode.getMessageKey(), null, locale));
+                .errorType(errorCode.getErrorType())
+                .message(errorCode.getMessage());
 
         response.setStatus(status.value());
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
