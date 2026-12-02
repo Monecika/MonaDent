@@ -13,7 +13,6 @@ import { UserStore } from '../../core/stores/user-store';
 import { UpdateMeRequest } from '../../core/models/User';
 import { AuthService } from '../../core/services/auth-service';
 import { UserService } from '../../core/services/user-service';
-import { TranslatePipe } from '../../core/pipes/translate-pipe';
 import { HttpErrorService } from '../../core/services/http-error-service';
 import { BranchStore } from '../../core/stores/branch-store';
 
@@ -28,7 +27,6 @@ import { BranchStore } from '../../core/stores/branch-store';
     LucideShieldCheck,
     Loader,
     CustomCalendar,
-    TranslatePipe,
   ],
   templateUrl: './account-settings.html',
   styleUrl: './account-settings.css',
@@ -107,7 +105,7 @@ export class AccountSettings implements OnInit {
 
     const currentUser = this.user();
     if (!currentUser) {
-      this.profileError = 'User profile not found.';
+      this.profileError = 'Profilul utilizatorului nu a fost găsit.';
       return;
     }
 
@@ -143,13 +141,13 @@ export class AccountSettings implements OnInit {
           }
 
           this.userStore.user.set(user);
-          this.profileMessage = 'Your account details have been updated.';
+          this.profileMessage = 'Detaliile contului au fost actualizate.';
         },
         error: (error) => {
           console.error(error);
           this.profileError = this.httpErrorService.message(
             error,
-            'Could not update your account details. Please try again.',
+            'Detaliile contului nu au putut fi actualizate. Încearcă din nou.',
           );
         },
       });
@@ -182,13 +180,13 @@ export class AccountSettings implements OnInit {
       .subscribe({
         next: () => {
           this.authForm.reset();
-          this.passwordMessage = 'Your password has been updated.';
+          this.passwordMessage = 'Parola a fost actualizată.';
         },
         error: (error) => {
           console.error(error);
           this.passwordError = this.httpErrorService.message(
             error,
-            'Could not update your password. Check your current password and try again.',
+            'Parola nu a putut fi actualizată. Verifică parola curentă și încearcă din nou.',
           );
         },
       });

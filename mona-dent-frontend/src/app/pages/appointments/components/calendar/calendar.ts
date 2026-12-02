@@ -3,6 +3,7 @@ import { CalendarOptions, FullCalendarComponent, FullCalendarModule } from '@ful
 import timeGridPlugin from '@fullcalendar/angular/timegrid';
 import interactionPlugin from '@fullcalendar/angular/interaction';
 import themePlugin from '@fullcalendar/angular/themes/monarch';
+import romanianLocale from 'fullcalendar/locales/ro';
 import { LucideChevronLeft, LucideChevronRight } from '@lucide/angular';
 import {
   catchError,
@@ -31,10 +32,7 @@ import { CustomCalendar } from '../../../../components/custom-inputs/custom-cale
 import { CustomSelectInput } from '../../../../components/custom-inputs/custom-select-input/custom-select-input';
 import { AppointmentForm, AppointmentFormData } from '../appointment-form/appointment-form';
 import { Loader } from '../../../../components/loader/loader';
-import { TranslatePipe } from '../../../../core/pipes/translate-pipe';
-import { LanguageService } from '../../../../core/services/language-service';
 import { HttpErrorService } from '../../../../core/services/http-error-service';
-import { LanguageCode } from '../../../../core/services/language-service';
 import {
   ChangeDetectorRef,
   Component,
@@ -83,7 +81,6 @@ interface CalendarEvent {
     AppointmentForm,
     Loader,
     ConfirmationDialog,
-    TranslatePipe,
   ],
   templateUrl: './calendar.html',
   styleUrl: './calendar.css',
@@ -93,7 +90,6 @@ export class CalendarComponent implements OnInit, AfterViewInit {
   private readonly appointmentService = inject(AppointmentService);
   private readonly userService = inject(UserService);
   readonly branchStore = inject(BranchStore);
-  private readonly languageService = inject(LanguageService);
   private readonly httpErrorService = inject(HttpErrorService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly selectedBranch$ = toObservable(this.branchStore.selectedBranch);
@@ -103,7 +99,6 @@ export class CalendarComponent implements OnInit, AfterViewInit {
   @ViewChild(FullCalendarComponent)
   set calendarComponent(component: FullCalendarComponent | undefined) {
     this.calendar = component;
-    if (component) void this.updateCalendarLocale(this.languageService.language());
   }
 
   selectedDate = new Date();
@@ -119,7 +114,7 @@ export class CalendarComponent implements OnInit, AfterViewInit {
 
   get doctorOptions(): { label: string; value: string; color?: string }[] {
     return [
-      { label: this.languageService.translate('All doctors'), value: '' },
+      { label: 'Toți medicii', value: '' },
       ...this.doctors.map((doctor) => ({
         label: `${doctor.name} ${doctor.surname}`,
         value: doctor.doctorId,
@@ -130,14 +125,13 @@ export class CalendarComponent implements OnInit, AfterViewInit {
 
   get weekTitle(): string {
     if (!this.weekRange) return '';
-    const locale = { ro: 'ro-RO', ru: 'ru-RU', en: 'en-GB' }[this.languageService.language()];
+    const locale = 'ro-RO';
     const { start, end } = this.weekRange;
     return `${start.toLocaleDateString(locale, { day: 'numeric', month: 'short' })} – ${end.toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })}`;
   }
   selectedDoctor = '';
   isConfirmPopupOpen = false;
   private pendingCalendarChange: EventDropArg | EventResizeArg | null = null;
-  private localeLoadId = 0;
 
   private allEvents: CalendarEvent[] = [];
   private doctorColors = new Map<string, string>();
@@ -148,8 +142,6 @@ export class CalendarComponent implements OnInit, AfterViewInit {
     this.branchStore.loadBranches();
 
     effect(() => {
-      const language = this.languageService.language();
-      if (this.calendar) void this.updateCalendarLocale(language);
       if (!this.branchStore.isLoading() && !this.branchStore.selectedBranch()) {
         this.allEvents = [];
         this.applyFilter();
@@ -160,7 +152,8 @@ export class CalendarComponent implements OnInit, AfterViewInit {
 
   calendarOptions: CalendarOptions = {
     plugins: [themePlugin, timeGridPlugin, interactionPlugin],
-    locale: this.languageService.language() === 'en' ? 'en-gb' : this.languageService.language(),
+    locales: [romanianLocale],
+    locale: 'ro',
     initialView: 'timeGridWeek',
     headerToolbar: false,
     firstDay: 1,
@@ -252,7 +245,6 @@ export class CalendarComponent implements OnInit, AfterViewInit {
 
   ngAfterViewInit(): void {
     this.updateResponsiveView();
-    void this.updateCalendarLocale(this.languageService.language());
   }
 
   @HostListener('window:resize')
@@ -272,27 +264,6 @@ export class CalendarComponent implements OnInit, AfterViewInit {
     this.isMobileView.set(view === 'timeGridDay');
     if (this.calendar.getApi().view.type !== view) {
       this.calendar.getApi().changeView(view);
-    }
-  }
-
-  private async updateCalendarLocale(language: LanguageCode): Promise<void> {
-    const requestId = ++this.localeLoadId;
-    try {
-      const locale =
-        language === 'ro'
-          ? await import('fullcalendar/locales/ro')
-          : language === 'ru'
-            ? await import('fullcalendar/locales/ru')
-            : await import('fullcalendar/locales/en-gb');
-
-      if (requestId !== this.localeLoadId) return;
-      const component = this.calendar;
-      if (!component) return;
-      const calendar = component.getApi();
-      calendar.setOption('locales', [locale.default]);
-      calendar.setOption('locale', language === 'en' ? 'en-gb' : language);
-    } catch (error) {
-      console.error(`Failed to load ${language} calendar locale:`, error);
     }
   }
 
@@ -326,7 +297,7 @@ export class CalendarComponent implements OnInit, AfterViewInit {
       catchError((error) => {
         console.error(error);
         this.changeError.set(
-          this.httpErrorService.message(error, 'Could not load appointments. Please try again.'),
+          this.httpErrorService.message(error, 'Programările nu au putut fi încărcate. Încearcă din nou.'),
         );
         return EMPTY;
       }),
@@ -531,7 +502,7 @@ export class CalendarComponent implements OnInit, AfterViewInit {
           this.changeError.set(
             this.httpErrorService.message(
               error,
-              'Could not save this appointment change. The original time was restored.',
+              'Modificarea programării nu a putut fi salvată. Ora inițială a fost restabilită.',
             ),
           );
           info.revert();

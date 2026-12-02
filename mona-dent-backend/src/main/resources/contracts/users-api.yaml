@@ -360,9 +360,6 @@ components:
           type: string
           pattern: '^#[0-9A-Fa-f]{6}$'
           maxLength: 7
-        preferredLanguage:
-          type: string
-          enum: [ro, ru, en]
     UserResponse:
       type: object
       required:
@@ -375,7 +372,6 @@ components:
         - dateOfBirth
         - role
         - status
-        - preferredLanguage
       properties:
         userId:
           type: string
@@ -403,6 +399,3 @@ components:
           $ref: '#/components/schemas/Role'
         status:
           $ref: '#/components/schemas/UserStatus'
-        preferredLanguage:
-          type: string
-          enum: [ro, ru, en]

@@ -13,7 +13,6 @@ import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.NullValuePropertyMappingStrategy;
 
-import java.util.Locale;
 import java.util.UUID;
 
 @Mapper(componentModel = "spring")
@@ -21,7 +20,6 @@ public interface UserMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "branches", ignore = true)
     @Mapping(target = "passwordHash", ignore = true)
-    @Mapping(target = "preferredLanguage", ignore = true)
     @Mapping(target = "mustChangePassword", ignore = true)
     @Mapping(target = "status", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
@@ -32,7 +30,6 @@ public interface UserMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "branches", ignore = true)
     @Mapping(target = "passwordHash", ignore = true)
-    @Mapping(target = "preferredLanguage", ignore = true)
     @Mapping(target = "mustChangePassword", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
@@ -60,13 +57,4 @@ public interface UserMapper {
         return branch.getId();
     }
 
-    default String toPreferredLanguageValue(UpdateMeRequest.PreferredLanguageEnum language) {
-        return language == null ? null : language.getValue();
-    }
-
-    default UserResponse.PreferredLanguageEnum toPreferredLanguageEnum(String language) {
-        return language == null
-                ? null
-                : UserResponse.PreferredLanguageEnum.fromValue(language.toLowerCase(Locale.ROOT));
-    }
 }

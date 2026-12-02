@@ -1,12 +1,12 @@
 <app-base-form
   (close)="closeForm()"
   (submit)="submitForm()"
-  [formTitle]="(isEditing ? 'Edit Branch' : 'New Branch') | translate"
-  [submitButton]="(isSubmitting ? 'Saving...' : isEditing ? 'Save Changes' : 'Create Branch') | translate"
+  [formTitle]="(isEditing ? 'Editează filiala' : 'Filială nouă')"
+  [submitButton]="(isSubmitting ? 'Se salvează...' : isEditing ? 'Salvează modificările' : 'Creează filiala')"
 >
   <ng-container [formGroup]="form">
     <div class="col-span-full">
-      <label for="branch-name">{{ 'Branch name' | translate }}</label>
+      <label for="branch-name">{{ 'Numele filialei' }}</label>
       <input
         id="branch-name"
         type="text"
@@ -16,7 +16,7 @@
     </div>
 
     <div class="col-span-full">
-      <label for="branch-address">{{ 'Address' | translate }}</label>
+      <label for="branch-address">{{ 'Adresă' }}</label>
       <input
         id="branch-address"
         type="text"
@@ -27,6 +27,6 @@
   </ng-container>
 
   @if (errorMessage) {
-    <p class="col-span-full text-sm text-error">{{ errorMessage | translate }}</p>
+    <p class="col-span-full text-sm text-error">{{ errorMessage }}</p>
   }
 </app-base-form>

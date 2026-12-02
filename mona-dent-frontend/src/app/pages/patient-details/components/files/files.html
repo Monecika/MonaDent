@@ -4,9 +4,9 @@
       <svg lucideFileImage class="size-5"></svg>
     </span>
     <div>
-      <h2 class="font-semibold">{{ 'Files & diagnostic images' | translate }}</h2>
+      <h2 class="font-semibold">{{ 'Fișiere și imagini de diagnostic' }}</h2>
       <p class="text-xs text-secondary">
-        {{ 'X-rays, scans, photographs, referrals and consent documents' | translate }}
+        {{ 'Radiografii, scanări, fotografii, trimiteri și documente de consimțământ' }}
       </p>
     </div>
   </div>
@@ -28,21 +28,21 @@
     (drop)="onFilesDropped($event)"
   >
     <svg lucideUpload class="mb-2 size-6 text-accent"></svg>
-    <span class="text-sm font-semibold text-accent">{{ 'Upload patient files' | translate }}</span>
-    <span class="mt-1 text-xs text-secondary">{{ 'Images, PDF documents or DICOM exports' | translate }}</span>
+    <span class="text-sm font-semibold text-accent">{{ 'Încarcă fișierele pacientului' }}</span>
+    <span class="mt-1 text-xs text-secondary">{{ 'Imagini, documente PDF sau exporturi DICOM' }}</span>
   </button>
 
   @if (fileError()) {
-    <p class="mt-2 text-sm text-error" role="alert">{{ fileError() | translate }}</p>
+    <p class="mt-2 text-sm text-error" role="alert">{{ fileError() }}</p>
   }
 
   @if (selectedFiles().length) {
     <div class="mt-5">
       <div class="mb-2 flex items-center justify-between gap-3">
-        <p class="text-sm font-medium">{{ 'Selected files (not uploaded yet)' | translate }}</p>
+        <p class="text-sm font-medium">{{ 'Fișiere selectate (neîncărcate)' }}</p>
         <button type="button" class="rounded-lg bg-accent px-3 py-2 text-sm font-medium text-white disabled:opacity-50"
           [disabled]="isUploading()" (click)="uploadSelectedFiles()">
-          {{ (isUploading() ? 'Uploading...' : 'Upload files') | translate }}
+          {{ (isUploading() ? 'Se încarcă...' : 'Încarcă fișiere') }}
         </button>
       </div>
       <ul class="divide-y divide-border">
@@ -67,10 +67,10 @@
   }
 
   @if (isLoading()) {
-    <p class="mt-8 text-center text-sm text-secondary">{{ 'Loading files...' | translate }}</p>
+    <p class="mt-8 text-center text-sm text-secondary">{{ 'Se încarcă fișierele...' }}</p>
   } @else if (uploadedFiles().length) {
     <div class="mt-5">
-      <p class="mb-2 text-sm font-medium">{{ 'Uploaded files' | translate }}</p>
+      <p class="mb-2 text-sm font-medium">{{ 'Fișiere încărcate' }}</p>
       @if (imageFiles().length) {
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           @for (file of visibleImageFiles(); track file.id) {
@@ -99,7 +99,7 @@
                       <svg lucideDownload class="size-4"></svg>
                     </button>
                     <button type="button" class="rounded p-1 hover:bg-background"
-                      [attr.aria-label]="'Delete ' + file.fileName" (click)="deleteFile(file)">
+                      [attr.aria-label]="'Șterge ' + file.fileName" (click)="deleteFile(file)">
                       <svg lucideX class="size-4"></svg>
                     </button>
                   </span>
@@ -110,25 +110,25 @@
         </div>
         @if (imagePageCount() > 1) {
           <nav class="mt-4 flex flex-wrap items-center justify-center gap-2"
-            [attr.aria-label]="'Image pages' | translate">
+            [attr.aria-label]="'Pagini cu imagini'">
             <button type="button" class="rounded-lg border border-border px-3 py-2 text-sm disabled:opacity-40"
               [disabled]="imagePage() === 0" (click)="goToImagePage(0)">
-              {{ 'First' | translate }}
+              {{ 'Prima' }}
             </button>
             <button type="button" class="rounded-lg border border-border px-3 py-2 text-sm disabled:opacity-40"
               [disabled]="imagePage() === 0" (click)="goToImagePage(imagePage() - 1)">
-              {{ 'Previous' | translate }}
+              {{ 'Anterior' }}
             </button>
             <span class="px-2 text-sm text-secondary">
-              {{ 'Page' | translate }} {{ imagePage() + 1 }} {{ 'of' | translate }} {{ imagePageCount() }}
+              {{ 'Pagina' }} {{ imagePage() + 1 }} {{ 'din' }} {{ imagePageCount() }}
             </span>
             <button type="button" class="rounded-lg border border-border px-3 py-2 text-sm disabled:opacity-40"
               [disabled]="imagePage() >= imagePageCount() - 1" (click)="goToImagePage(imagePage() + 1)">
-              {{ 'Next' | translate }}
+              {{ 'Următorul' }}
             </button>
             <button type="button" class="rounded-lg border border-border px-3 py-2 text-sm disabled:opacity-40"
               [disabled]="imagePage() >= imagePageCount() - 1" (click)="goToImagePage(imagePageCount() - 1)">
-              {{ 'Last' | translate }}
+              {{ 'Ultima' }}
             </button>
           </nav>
         }
@@ -147,7 +147,7 @@
                   <svg lucideDownload class="size-4"></svg>
                 </button>
                 <button type="button" class="rounded p-1 hover:bg-background"
-                  [attr.aria-label]="'Delete ' + file.fileName" (click)="deleteFile(file)">
+                  [attr.aria-label]="'Șterge ' + file.fileName" (click)="deleteFile(file)">
                   <svg lucideX class="size-4"></svg>
                 </button>
               </span>
@@ -158,7 +158,7 @@
     </div>
   } @else if (!selectedFiles().length) {
     <p class="mt-12 text-center text-sm text-secondary">
-      {{ 'No files uploaded yet. Add a panoramic X-ray, intraoral image, CT scan, referral, or consent form.' | translate }}
+      {{ 'Nu au fost încărcate fișiere. Adaugă o radiografie panoramică, o imagine intraorală, o tomografie, o trimitere sau un formular de consimțământ.' }}
     </p>
   }
 </app-container>
@@ -170,22 +170,22 @@
         <h2 class="min-w-0 truncate font-semibold">{{ file.fileName }}</h2>
         <button type="button" class="shrink-0 rounded-lg bg-accent px-3 py-2 text-sm font-medium text-white"
           (click)="downloadFile(file)">
-          <span class="flex items-center gap-2"><svg lucideDownload class="size-4"></svg>{{ 'Download' | translate }}</span>
+          <span class="flex items-center gap-2"><svg lucideDownload class="size-4"></svg>{{ 'Descarcă' }}</span>
         </button>
       </div>
 
       @if (isPreviewLoading()) {
-        <p class="py-16 text-center text-sm text-secondary">{{ 'Loading preview...' | translate }}</p>
+        <p class="py-16 text-center text-sm text-secondary">{{ 'Se încarcă previzualizarea...' }}</p>
       } @else if (previewUrl() && isImage(file)) {
         <div class="relative flex h-[75vh] items-center justify-center overflow-hidden rounded-lg bg-black">
           @if (imageFiles().length > 1) {
-            <button type="button" [attr.aria-label]="'Previous image' | translate"
+            <button type="button" [attr.aria-label]="'Imaginea anterioară'"
               class="absolute left-3 z-10 rounded-full bg-white/90 p-3 text-primary shadow hover:bg-white"
               (click)="showPreviousImage()"><svg lucideChevronLeft class="size-5"></svg></button>
           }
           <img [src]="previewUrl()" [alt]="file.fileName" class="max-h-full max-w-full object-contain" />
           @if (imageFiles().length > 1) {
-            <button type="button" [attr.aria-label]="'Next image' | translate"
+            <button type="button" [attr.aria-label]="'Imaginea următoare'"
               class="absolute right-3 z-10 rounded-full bg-white/90 p-3 text-primary shadow hover:bg-white"
               (click)="showNextImage()"><svg lucideChevronRight class="size-5"></svg></button>
           }
@@ -200,7 +200,7 @@
           class="h-[75vh] w-full rounded-lg border border-border"></iframe>
       } @else {
         <p class="py-16 text-center text-sm text-secondary">
-          {{ 'Preview is not available for this file type. Download the file to open it.' | translate }}
+          {{ 'Previzualizarea nu este disponibilă pentru acest tip de fișier. Descarcă fișierul pentru a-l deschide.' }}
         </p>
       }
     </div>

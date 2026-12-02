@@ -44,8 +44,6 @@ import {
   AppointmentStatus,
   CreateAppointmentRequest,
 } from '../../../../core/models/Appointment';
-import { TranslatePipe } from '../../../../core/pipes/translate-pipe';
-import { LanguageService } from '../../../../core/services/language-service';
 import { HttpErrorService } from '../../../../core/services/http-error-service';
 
 export interface AppointmentFormData {
@@ -64,14 +62,13 @@ export interface AppointmentFormData {
 
 @Component({
   selector: 'app-appointment-form',
-  imports: [ReactiveFormsModule, BaseForm, CustomSelectInput, CustomCalendar, ConfirmationDialog, TranslatePipe],
+  imports: [ReactiveFormsModule, BaseForm, CustomSelectInput, CustomCalendar, ConfirmationDialog],
   templateUrl: './appointment-form.html',
   styleUrl: './appointment-form.css',
 })
 export class AppointmentForm implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly fb = inject(FormBuilder);
-  private readonly languageService = inject(LanguageService);
   private readonly patientService = inject(PatientService);
   private readonly userService = inject(UserService);
   private readonly branchStore = inject(BranchStore);
@@ -121,18 +118,18 @@ export class AppointmentForm implements OnInit {
   doctorOptions: SelectOption[] = [];
   get statusOptions(): SelectOption[] {
     return [
-      { label: this.languageService.translate('Scheduled'), value: 'SCHEDULED' },
-      { label: this.languageService.translate('In progress'), value: 'IN_PROGRESS' },
-      { label: this.languageService.translate('Completed'), value: 'COMPLETED' },
-      { label: this.languageService.translate('Cancelled'), value: 'CANCELLED' },
-      { label: this.languageService.translate('No-show'), value: 'NO_SHOW' },
+      { label: 'Programată', value: 'SCHEDULED' },
+      { label: 'În desfășurare', value: 'IN_PROGRESS' },
+      { label: 'Finalizată', value: 'COMPLETED' },
+      { label: 'Anulată', value: 'CANCELLED' },
+      { label: 'Neprezentare', value: 'NO_SHOW' },
     ];
   }
 
   get genderOptions(): SelectOption[] {
     return [
-      { value: 'MALE', label: 'Male' },
-      { value: 'FEMALE', label: 'Female' },
+      { value: 'MALE', label: 'Masculin' },
+      { value: 'FEMALE', label: 'Feminin' },
     ];
   }
 
@@ -200,7 +197,7 @@ export class AppointmentForm implements OnInit {
         error: (error) => {
           console.error('Failed to load patients for appointment form:', error);
           this.errorMessage.set(
-            this.httpErrorService.message(error, 'Could not load patients.'),
+            this.httpErrorService.message(error, 'Pacienții nu au putut fi încărcați.'),
           );
           this.cdr.markForCheck();
         },
@@ -216,7 +213,7 @@ export class AppointmentForm implements OnInit {
             catchError((error) => {
               console.error(error);
               this.errorMessage.set(
-                this.httpErrorService.message(error, 'Could not load doctors. Please try again.'),
+                this.httpErrorService.message(error, 'Medicii nu s-au putut încărca. Încearcă din nou.'),
               );
               this.cdr.markForCheck();
               return EMPTY;
@@ -354,7 +351,7 @@ export class AppointmentForm implements OnInit {
     this.form.markAllAsTouched();
 
     if (this.form.invalid) {
-      this.validationError = 'Complete all required fields.';
+      this.validationError = 'Completează toate câmpurile obligatorii.';
       this.cdr.markForCheck();
       return;
     }
@@ -363,7 +360,7 @@ export class AppointmentForm implements OnInit {
     const appointmentDate = new Date(formValue.selectedDate);
     const [hours, minutes] = formValue.time.split(':').map(Number);
     if (!Number.isFinite(hours) || !Number.isFinite(minutes)) {
-      this.validationError = 'Select a valid appointment time.';
+      this.validationError = 'Selectează o oră validă pentru programare.';
       this.cdr.markForCheck();
       return;
     }
@@ -375,7 +372,7 @@ export class AppointmentForm implements OnInit {
       !Number.isFinite(durationMinutes) ||
       durationMinutes <= 0
     ) {
-      this.validationError = 'Select a valid appointment date and duration.';
+      this.validationError = 'Selectează o dată și o durată valide pentru programare.';
       this.cdr.markForCheck();
       return;
     }
@@ -386,7 +383,7 @@ export class AppointmentForm implements OnInit {
       const todayString = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
       const dateOfBirth = formValue.newPatientDateOfBirth;
       if (dateOfBirth > todayString) {
-        this.validationError = 'Date of birth cannot be in the future.';
+        this.validationError = 'Data nașterii nu poate fi în viitor.';
         this.cdr.markForCheck();
         return;
       }
@@ -397,7 +394,7 @@ export class AppointmentForm implements OnInit {
       const homeAddress = formValue.newPatientHomeAddress.trim();
       const gender = formValue.newPatientGender;
       if (!name || !surname || !phone || !homeAddress || !gender) {
-        this.validationError = 'Complete all required patient fields.';
+        this.validationError = 'Completează toate câmpurile obligatorii ale pacientului.';
         this.cdr.markForCheck();
         return;
       }
@@ -417,7 +414,7 @@ export class AppointmentForm implements OnInit {
 
     const branch = this.branchStore.selectedBranch();
     if (!this.isEditing && !branch) {
-      this.errorMessage.set('Select a branch before creating an appointment.');
+      this.errorMessage.set('Selectează o filială înainte de a crea o programare.');
       this.cdr.markForCheck();
       return;
     }
@@ -456,7 +453,7 @@ export class AppointmentForm implements OnInit {
         return this.appointmentService.createAppointment(request);
       };
     } else {
-      this.errorMessage.set('Select a branch before creating an appointment.');
+      this.errorMessage.set('Selectează o filială înainte de a crea o programare.');
       this.cdr.markForCheck();
       return;
     }
@@ -480,7 +477,7 @@ export class AppointmentForm implements OnInit {
           this.errorMessage.set(
             this.httpErrorService.message(
               error,
-              'Could not save appointment. Check the details and try again.',
+              'Programarea nu a putut fi salvată. Verifică detaliile și încearcă din nou.',
             ),
           );
           this.cdr.markForCheck();
@@ -546,7 +543,7 @@ export class AppointmentForm implements OnInit {
           console.error('Failed to delete appointment:', error);
           this.deleteError.set(this.httpErrorService.message(
             error,
-            'Could not delete the appointment. Please try again.',
+            'Programarea nu a putut fi ștearsă. Încearcă din nou.',
           ));
           this.isDeleting.set(false);
           this.cdr.markForCheck();

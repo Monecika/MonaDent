@@ -54,7 +54,6 @@ CREATE TABLE users
     role           VARCHAR(30)  NOT NULL,
     password_hash  VARCHAR(255) NOT NULL,
     must_change_password BOOLEAN NOT NULL DEFAULT FALSE,
-    preferred_language VARCHAR(2) NOT NULL DEFAULT 'ro',
     status         VARCHAR(20)  NOT NULL DEFAULT 'ACTIVE',
     created_at     TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at     TIMESTAMPTZ,

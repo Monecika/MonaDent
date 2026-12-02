@@ -4,11 +4,10 @@ import { CalendarComponent } from './components/calendar/calendar';
 import { Button } from '../../components/custom-inputs/button/button';
 import { LucidePlus } from '@lucide/angular';
 import { AppointmentForm } from './components/appointment-form/appointment-form';
-import { TranslatePipe } from '../../core/pipes/translate-pipe';
 
 @Component({
   selector: 'app-appointments',
-  imports: [PageHeader, CalendarComponent, Button, LucidePlus, AppointmentForm, TranslatePipe],
+  imports: [PageHeader, CalendarComponent, Button, LucidePlus, AppointmentForm],
   templateUrl: './appointments.html',
   styleUrl: './appointments.css',
 })

@@ -1,12 +1,12 @@
 <app-base-form
   (close)="closeForm()"
   (submit)="submitForm()"
-  [formTitle]="(isEditing ? 'Edit User' : 'New User') | translate"
-  [submitButton]="(isSubmitting ? 'Saving...' : isEditing ? 'Save Changes' : 'Create User') | translate"
+  [formTitle]="(isEditing ? 'Editează utilizatorul' : 'Utilizator nou')"
+  [submitButton]="(isSubmitting ? 'Se salvează...' : isEditing ? 'Salvează modificările' : 'Creează utilizator')"
 >
   <ng-container [formGroup]="form">
     <div>
-      <label for="user-name">{{ 'Name' | translate }}</label>
+      <label for="user-name">{{ 'Prenume' }}</label>
       <input
         id="user-name"
         type="text"
@@ -15,7 +15,7 @@
     </div>
 
     <div>
-      <label for="user-surname">{{ 'Surname' | translate }}</label>
+      <label for="user-surname">{{ 'Nume' }}</label>
       <input
         id="user-surname"
         type="text"
@@ -24,7 +24,7 @@
     </div>
 
     <div>
-      <label for="user-phone">{{ 'Phone' | translate }}</label>
+      <label for="user-phone">{{ 'Telefon' }}</label>
       <input
         id="user-phone"
         type="tel"
@@ -33,7 +33,7 @@
     </div>
 
     <div>
-      <label for="user-email">{{ 'Email' | translate }}</label>
+      <label for="user-email">{{ 'E-mail' }}</label>
       <input
         id="user-email"
         type="email"
@@ -42,36 +42,36 @@
     </div>
 
     <div>
-      <label>{{ 'Date of birth' | translate }}</label>
+      <label>{{ 'Data nașterii' }}</label>
       <app-custom-calendar
         [value]="form.controls.dateOfBirth.value"
-        [placeholder]="'Select date of birth' | translate"
+        [placeholder]="'Selectează data nașterii'"
         (dateSelected)="onDateOfBirthChange($event)"
       />
     </div>
 
     <div>
-      <label>{{ 'Role' | translate }}</label>
+      <label>{{ 'Rol' }}</label>
       <app-custom-select-input
         [options]="roleOptions"
         [value]="form.controls.role.value"
-        [placeholder]="'Select a role' | translate"
+        [placeholder]="'Selectează un rol'"
         (valueChange)="form.controls.role.setValue($event)"
       />
     </div>
 
     <div>
-      <label>{{ 'Status' | translate }}</label>
+      <label>{{ 'Stare' }}</label>
       <app-custom-select-input
         [options]="statusOptions"
         [value]="form.controls.status.value"
-        [placeholder]="'Select a status' | translate"
+        [placeholder]="'Selectează o stare'"
         (valueChange)="onStatusChange($event)"
       />
     </div>
 
     <fieldset class="col-span-full">
-      <legend>{{ 'Branches' | translate }}</legend>
+      <legend>{{ 'Filiale' }}</legend>
 
       @if (branches().length) {
         <div class="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -88,14 +88,14 @@
         </div>
       } @else {
         <p class="mt-1 text-sm text-secondary">
-          {{ 'No branches available.' | translate }}
+          {{ 'Nu există filiale disponibile.' }}
         </p>
       }
     </fieldset>
 
     @if (!isEditing) {
       <div class="col-span-full">
-        <label for="user-password">{{ 'Temporary password' | translate }}</label>
+        <label for="user-password">{{ 'Parolă temporară' }}</label>
         <input
           id="user-password"
           type="password"
@@ -106,7 +106,7 @@
 
     @if (errorMessage()) {
       <p class="col-span-full rounded-lg bg-error-bg p-3 text-sm text-error" role="alert" aria-live="assertive">
-        {{ errorMessage() | translate }}
+        {{ errorMessage() }}
       </p>
     }
   </ng-container>

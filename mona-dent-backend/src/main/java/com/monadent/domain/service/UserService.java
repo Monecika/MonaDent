@@ -120,13 +120,6 @@ public class UserService implements UserManagement {
 
     @Override
     public UserResponse updateMe(String email, UpdateMeRequest request) {
-        if (request.getPreferredLanguage() != null
-                && !Set.of("ro", "ru", "en").contains(request.getPreferredLanguage().getValue())) {
-            throw new BaseException(
-                    HttpStatus.BAD_REQUEST.value(),
-                    ErrorCode.INVALID_PREFERRED_LANGUAGE);
-        }
-
         User user = findByEmail(email);
         userMapper.updateMe(request, user);
         normalizeUserEmail(user);

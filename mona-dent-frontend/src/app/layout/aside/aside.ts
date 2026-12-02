@@ -12,7 +12,6 @@ import { NgComponentOutlet } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { UserRole } from '../../core/models/User';
 import { UserStore } from '../../core/stores/user-store';
-import { TranslatePipe } from '../../core/pipes/translate-pipe';
 
 interface Page {
   icon: LucideIcon;
@@ -28,7 +27,7 @@ interface AsideBar {
 
 @Component({
   selector: 'app-aside',
-  imports: [NgComponentOutlet, RouterLinkActive, RouterLink, TranslatePipe],
+  imports: [NgComponentOutlet, RouterLinkActive, RouterLink],
   templateUrl: './aside.html',
   styleUrl: './aside.css',
 })
@@ -40,54 +39,54 @@ export class Aside implements OnInit {
 
   readonly asideBar: AsideBar[] = [
     {
-      section: 'WORKSPACE',
+      section: 'SPAȚIU DE LUCRU',
       pages: [
         {
           icon: LucideLayoutDashboard,
-          title: 'Dashboard',
+          title: 'Panou de control',
           route: '/',
         },
         {
           icon: LucideCalendarDays,
-          title: 'Appointments',
+          title: 'Programări',
           route: '/appointments',
         },
         {
           icon: LucideUsersRound,
-          title: 'Patients',
+          title: 'Pacienți',
           route: '/patients',
         },
       ],
     },
     {
-      section: 'ACCOUNT',
+      section: 'CONT',
       pages: [
         {
           icon: LucideSettings,
-          title: 'Account Settings',
+          title: 'Setări cont',
           route: '/account',
         },
         {
           icon: LucideShieldCheck,
-          title: 'User Management',
+          title: 'Gestionare utilizatori',
           route: '/users',
           roles: ['ADMIN', 'MANAGER'],
         },
         {
           icon: LucideBuildingComplex,
-          title: 'Branch Management',
+          title: 'Gestionare filiale',
           route: '/branches',
           roles: ['ADMIN'],
         },
         {
           icon: LucideBuildingComplex,
-          title: 'Organization management',
+          title: 'Gestionare organizație',
           route: '/organization',
           roles: ['ADMIN'],
         },
         {
           icon: LucideShieldCheck,
-          title: 'IP allowlist',
+          title: 'Listă de acces IP',
           route: '/ip-addresses',
           roles: ['ADMIN'],
         },

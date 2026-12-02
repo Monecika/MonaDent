@@ -4,7 +4,7 @@
 
 ## Overview
 
-MonaDent is designed to help clinic teams manage day-to-day work from a single application. Staff can organize appointments, keep patient histories and visit notes, and review dental charts and related files. Role-aware administration supports multiple clinic branches, while the interface is available in English, Romanian, and Russian.
+MonaDent is designed to help clinic teams manage day-to-day work from a single application. Staff can organize appointments, keep patient histories and visit notes, and review dental charts and related files. Role-aware administration supports multiple clinic branches, with a Romanian-language interface.
 
 ## Features
 
@@ -14,7 +14,7 @@ MonaDent is designed to help clinic teams manage day-to-day work from a single a
 - JSON patient data import and export
 - Encrypted scheduled database and patient-file backups to the PC and an optional removable drive
 - Branch, user, and IP allowlist administration
-- English, Romanian, and Russian interface translations
+- Romanian interface
 
 ## Tech stack
 

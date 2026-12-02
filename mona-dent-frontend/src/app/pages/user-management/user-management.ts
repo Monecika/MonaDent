@@ -7,12 +7,11 @@ import { UserForm } from './components/user-form/user-form';
 import { UserService } from '../../core/services/user-service';
 import { UserResponse } from '../../core/models/User';
 import { finalize } from 'rxjs';
-import { TranslatePipe } from '../../core/pipes/translate-pipe';
 import { HttpErrorService } from '../../core/services/http-error-service';
 
 @Component({
   selector: 'app-user-management',
-  imports: [PageHeader, Button, LucideUserRoundPlus, Container, LucidePencil, UserForm, TranslatePipe],
+  imports: [PageHeader, Button, LucideUserRoundPlus, Container, LucidePencil, UserForm],
   templateUrl: './user-management.html',
   styleUrl: './user-management.css',
 })
@@ -38,10 +37,22 @@ export class UserManagement implements OnInit {
         error: (err) => {
           console.error(err);
           this.errorMessage.set(
-            this.httpErrorService.message(err, 'Could not load users. Please try again.'),
+            this.httpErrorService.message(err, 'Utilizatorii nu au putut fi încărcați. Încearcă din nou.'),
           );
         },
       });
+  }
+
+  roleLabel(role: string): string {
+    const labels: Record<string, string> = {
+      ADMIN: 'Administrator', MANAGER: 'Manager', DOCTOR: 'Medic',
+      ASSISTANT: 'Asistent', RECEPTIONIST: 'Recepționer',
+    };
+    return labels[role] ?? role;
+  }
+
+  statusLabel(status: string): string {
+    return status === 'ACTIVE' ? 'Activ' : 'Inactiv';
   }
 
   getInitials(user: UserResponse): string {
@@ -74,7 +85,7 @@ export class UserManagement implements OnInit {
       error: (error) => {
         console.error(error);
         this.errorMessage.set(
-          this.httpErrorService.message(error, 'Could not load users. Please try again.'),
+          this.httpErrorService.message(error, 'Utilizatorii nu au putut fi încărcați. Încearcă din nou.'),
         );
       },
     });

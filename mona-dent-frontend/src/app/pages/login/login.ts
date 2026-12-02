@@ -8,13 +8,12 @@ import { Button } from '../../components/custom-inputs/button/button';
 import { Loader } from '../../components/loader/loader';
 import { AuthService } from '../../core/services/auth-service';
 import { AuthResponse } from '../../core/models/User';
-import { TranslatePipe } from '../../core/pipes/translate-pipe';
 import { HttpErrorService } from '../../core/services/http-error-service';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, Button, Loader, TranslatePipe],
+  imports: [CommonModule, ReactiveFormsModule, Button, Loader],
   templateUrl: './login.html',
 })
 export class LoginComponent {
@@ -63,7 +62,7 @@ export class LoginComponent {
         },
         error: (error) => {
           console.error(error);
-          this.error = this.httpErrorService.message(error, 'Invalid email or password.');
+          this.error = this.httpErrorService.message(error, 'E-mail sau parolă incorectă.');
         },
       });
   }

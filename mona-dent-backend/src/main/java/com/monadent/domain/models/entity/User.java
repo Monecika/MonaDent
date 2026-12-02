@@ -12,9 +12,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
-import jakarta.persistence.PostLoad;
-import jakarta.persistence.PrePersist;
-import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -83,22 +80,10 @@ public class User {
     @Enumerated(EnumType.STRING)
     private UserStatus status = UserStatus.ACTIVE;
 
-    @NotBlank
-    @Column(nullable = false, length = 2, columnDefinition = "varchar(2) not null default 'ro'")
-    private String preferredLanguage = "ro";
-
     @CreationTimestamp
     private OffsetDateTime createdAt;
 
     @UpdateTimestamp
     private OffsetDateTime updatedAt;
 
-    @PostLoad
-    @PrePersist
-    @PreUpdate
-    private void defaultPreferredLanguage() {
-        if (preferredLanguage == null || preferredLanguage.isBlank()) {
-            preferredLanguage = "ro";
-        }
-    }
 }

@@ -10,7 +10,6 @@ import {
 } from '@lucide/angular';
 import { EMPTY, Subscription, from, concatMap, catchError, finalize, map, mergeMap, tap } from 'rxjs';
 import { Container } from '../../../../components/container/container';
-import { TranslatePipe } from '../../../../core/pipes/translate-pipe';
 import { PatientFile } from '../../../../core/models/PatientFile';
 import { PatientFileService } from '../../../../core/services/patient-file-service';
 import { HttpErrorService } from '../../../../core/services/http-error-service';
@@ -27,7 +26,6 @@ import { Popup } from '../../../../components/popup/popup';
     LucideFileImage,
     LucideUpload,
     LucideX,
-    TranslatePipe,
   ],
   templateUrl: './files.html',
   styleUrl: './files.css',
@@ -64,7 +62,7 @@ export class Files implements OnChanges, OnDestroy {
     this.isLoading.set(true);
     this.patientFileService.list(this.patientId).pipe(
       catchError((error) => {
-        this.fileError.set(this.httpErrorService.message(error, 'Could not load patient files.'));
+        this.fileError.set(this.httpErrorService.message(error, 'Fișierele pacientului nu s-au putut încărca.'));
         return EMPTY;
       }),
       finalize(() => this.isLoading.set(false)),
@@ -109,7 +107,7 @@ export class Files implements OnChanges, OnDestroy {
           this.removeSelectedFile(file);
         }),
         catchError((error) => {
-          this.fileError.set(this.httpErrorService.message(error, 'Could not upload patient file.'));
+          this.fileError.set(this.httpErrorService.message(error, 'Fișierul pacientului nu a putut fi încărcat.'));
           return EMPTY;
         }),
       )),
@@ -131,7 +129,7 @@ export class Files implements OnChanges, OnDestroy {
         this.isPreviewLoading.set(false);
       },
       error: (error) => {
-        this.fileError.set(this.httpErrorService.message(error, 'Could not load file preview.'));
+        this.fileError.set(this.httpErrorService.message(error, 'Previzualizarea fișierului nu s-a putut încărca.'));
         this.isPreviewLoading.set(false);
         this.closePreview();
       },
@@ -149,7 +147,7 @@ export class Files implements OnChanges, OnDestroy {
         window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       },
       error: (error) => this.fileError.set(
-        this.httpErrorService.message(error, 'Could not download patient file.'),
+        this.httpErrorService.message(error, 'Fișierul pacientului nu a putut fi descărcat.'),
       ),
     });
   }
@@ -234,7 +232,7 @@ export class Files implements OnChanges, OnDestroy {
         if (this.previewFile()?.id === file.id) this.closePreview();
       },
       error: (error) => this.fileError.set(
-        this.httpErrorService.message(error, 'Could not delete patient file.'),
+        this.httpErrorService.message(error, 'Fișierul pacientului nu a putut fi șters.'),
       ),
     });
   }
@@ -258,7 +256,7 @@ export class Files implements OnChanges, OnDestroy {
     this.fileError.set(
       allowedFiles.length === files.length
         ? ''
-        : 'Unsupported file type. Choose images, PDF documents, or DICOM files.',
+        : 'Tip de fișier neacceptat. Alege imagini, documente PDF sau fișiere DICOM.',
     );
     this.selectedFiles.update((currentFiles) => [...currentFiles, ...allowedFiles]);
   }

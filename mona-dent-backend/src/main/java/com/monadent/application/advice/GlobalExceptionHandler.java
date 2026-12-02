@@ -101,12 +101,12 @@ public class GlobalExceptionHandler {
     }
 
     private ErrorResponse errorResponse(int status, ErrorCode errorCode, Locale locale) {
-        return errorResponse(status, errorCode, translate(errorCode.getMessageKey(), locale), locale);
+        return errorResponse(status, errorCode, resolveMessage(errorCode.getMessageKey(), locale), locale);
     }
 
     private ErrorResponse errorResponse(int status, ErrorCode errorCode, String message, Locale locale) {
         return new ErrorResponse().status(status)
-                                  .errorType(translate(errorCode.getErrorTypeKey(), locale))
+                                  .errorType(resolveMessage(errorCode.getErrorTypeKey(), locale))
                                   .message(message);
     }
 
@@ -119,10 +119,10 @@ public class GlobalExceptionHandler {
         int separator = code == null ? -1 : code.indexOf('.');
         String constraint = separator < 0 ? code : code.substring(0, separator);
         String message = switch (constraint == null ? "" : constraint) {
-            case "NotBlank" -> translate("validation.not_blank", locale);
-            case "NotNull" -> translate("validation.not_null", locale);
-            case "Email" -> translate("validation.email", locale);
-            case "Pattern" -> translate("validation.pattern", locale);
+            case "NotBlank" -> resolveMessage("validation.not_blank", locale);
+            case "NotNull" -> resolveMessage("validation.not_null", locale);
+            case "Email" -> resolveMessage("validation.email", locale);
+            case "Pattern" -> resolveMessage("validation.pattern", locale);
             case "Size" -> sizeMessage(error, locale);
             default -> error.getDefaultMessage();
         };
@@ -140,7 +140,7 @@ public class GlobalExceptionHandler {
                                         effectiveLocale(locale));
     }
 
-    private String translate(String key, Locale locale) {
+    private String resolveMessage(String key, Locale locale) {
         return messageSource.getMessage(key, null, effectiveLocale(locale));
     }
 

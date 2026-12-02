@@ -13,8 +13,6 @@ import {
 } from '../../../../components/custom-inputs/custom-select-input/custom-select-input';
 import { CustomCalendar } from '../../../../components/custom-inputs/custom-calendar/custom-calendar';
 import { BaseForm } from '../../../../components/base-form/base-form';
-import { TranslatePipe } from '../../../../core/pipes/translate-pipe';
-import { LanguageService } from '../../../../core/services/language-service';
 import { HttpErrorService } from '../../../../core/services/http-error-service';
 
 const USER_ROLES: UserRole[] = ['ADMIN', 'MANAGER', 'DOCTOR', 'ASSISTANT', 'RECEPTIONIST'];
@@ -22,7 +20,7 @@ const USER_STATUSES: UserStatus[] = ['ACTIVE', 'INACTIVE'];
 
 @Component({
   selector: 'app-user-form',
-  imports: [ReactiveFormsModule, CustomSelectInput, CustomCalendar, BaseForm, TranslatePipe],
+  imports: [ReactiveFormsModule, CustomSelectInput, CustomCalendar, BaseForm],
   templateUrl: './user-form.html',
   styleUrl: './user-form.css',
 })
@@ -30,7 +28,6 @@ export class UserForm implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly branchService = inject(BranchService);
   private readonly userService = inject(UserService);
-  private readonly languageService = inject(LanguageService);
   private readonly httpErrorService = inject(HttpErrorService);
 
   user = input<UserResponse | null>(null);
@@ -39,16 +36,14 @@ export class UserForm implements OnInit {
 
   get roleOptions(): SelectOption[] {
     return USER_ROLES.map((role) => ({
-      label: this.languageService.translate(
-        role === 'ADMIN' ? 'Administrator' : role[0] + role.slice(1).toLowerCase(),
-      ),
+      label: ({ ADMIN: 'Administrator', MANAGER: 'Manager', DOCTOR: 'Medic', ASSISTANT: 'Asistent', RECEPTIONIST: 'Recepționer' } as Record<string, string>)[role] ?? role,
       value: role,
     }));
   }
 
   get statusOptions(): SelectOption[] {
     return USER_STATUSES.map((status) => ({
-      label: this.languageService.translate(status === 'ACTIVE' ? 'Active' : 'Inactive'),
+      label: (status === 'ACTIVE' ? 'Activ' : 'Inactiv'),
       value: status,
     }));
   }
@@ -100,7 +95,7 @@ export class UserForm implements OnInit {
         console.error(error);
         this.errorMessage.set(this.httpErrorService.message(
           error,
-          'Could not load branches. Please try again.',
+          'Filialele nu s-au putut încărca. Încearcă din nou.',
         ));
       },
     });
@@ -143,7 +138,7 @@ export class UserForm implements OnInit {
 
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.errorMessage.set('Complete all required fields.');
+      this.errorMessage.set('Completează toate câmpurile obligatorii.');
       return;
     }
 
@@ -177,7 +172,7 @@ export class UserForm implements OnInit {
         console.error(error);
         this.errorMessage.set(this.httpErrorService.message(
           error,
-          'Could not save user. Please check the details and try again.',
+          'Utilizatorul nu a putut fi salvat. Verifică detaliile și încearcă din nou.',
         ));
       },
     });

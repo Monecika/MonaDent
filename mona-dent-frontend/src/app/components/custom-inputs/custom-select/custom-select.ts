@@ -4,11 +4,10 @@ import { Loader } from '../../loader/loader';
 import { BranchStore } from '../../../core/stores/branch-store';
 import { Branch } from '../../../core/models/Branch';
 import { UserStore } from '../../../core/stores/user-store';
-import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 
 @Component({
   selector: 'app-custom-select',
-  imports: [LucideBuildingComplex, LucideChevronDown, Loader, TranslatePipe],
+  imports: [LucideBuildingComplex, LucideChevronDown, Loader],
   templateUrl: './custom-select.html',
   styleUrl: './custom-select.css',
   host: {

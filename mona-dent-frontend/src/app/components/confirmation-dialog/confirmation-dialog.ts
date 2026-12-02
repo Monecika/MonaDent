@@ -1,18 +1,17 @@
 import { Component, input, output } from '@angular/core';
 import { Button } from '../custom-inputs/button/button';
 import { Popup } from '../popup/popup';
-import { TranslatePipe } from '../../core/pipes/translate-pipe';
 
 @Component({
   selector: 'app-confirmation-dialog',
-  imports: [Button, Popup, TranslatePipe],
+  imports: [Button, Popup],
   templateUrl: './confirmation-dialog.html',
 })
 export class ConfirmationDialog {
   title = input.required<string>();
   message = input.required<string>();
-  confirmLabel = input('Confirm');
-  cancelLabel = input('Cancel');
+  confirmLabel = input('Confirmă');
+  cancelLabel = input('Anulează');
   confirmDisabled = input(false);
   confirmVariant = input<'primary' | 'secondary' | 'basic' | 'danger'>('primary');
 

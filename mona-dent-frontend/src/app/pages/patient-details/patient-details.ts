@@ -33,7 +33,6 @@ import {
 } from '../appointments/components/appointment-form/appointment-form';
 import { VisitForm } from './components/visits/visit-form';
 import { PatientForm } from '../patients/components/patient-form/patient-form';
-import { TranslatePipe } from '../../core/pipes/translate-pipe';
 import { LocalizedDatePipe } from '../../core/pipes/localized-date-pipe';
 import { HttpErrorService } from '../../core/services/http-error-service';
 import { PatientMedicalRecordPdfService } from '../../core/services/patient-medical-record-pdf-service';
@@ -56,7 +55,6 @@ import { CustomCalendar } from '../../components/custom-inputs/custom-calendar/c
     AppointmentForm,
     VisitForm,
     PatientForm,
-    TranslatePipe,
   ],
   templateUrl: './patient-details.html',
   styleUrl: './patient-details.css',
@@ -73,10 +71,10 @@ export class PatientDetails {
   private readonly organizationService = inject(OrganizationService);
 
   readonly tabs = [
-    { label: 'Overview', value: 'overview' },
-    { label: 'Visits', value: 'visits' },
-    { label: 'Appointments', value: 'appointments' },
-    { label: 'Files & X-rays', value: 'files' },
+    { label: 'Prezentare generală', value: 'overview' },
+    { label: 'Vizite', value: 'visits' },
+    { label: 'Programări', value: 'appointments' },
+    { label: 'Fișiere și radiografii', value: 'files' },
   ];
 
   activeTab = 'overview';
@@ -121,7 +119,7 @@ export class PatientDetails {
               catchError((error) => {
                 console.error('Failed to load patient teeth:', error);
                 this.toothError.set(
-                  this.httpErrorService.message(error, 'Could not load the odontogram.'),
+                  this.httpErrorService.message(error, 'Odontograma nu s-a putut încărca.'),
                 );
                 return of([] as PatientToothResponse[]);
               }),
@@ -130,7 +128,7 @@ export class PatientDetails {
               catchError((error) => {
                 console.error('Failed to load patient tooth history:', error);
                 this.toothHistoryError.set(
-                  this.httpErrorService.message(error, 'Could not load tooth history.'),
+                  this.httpErrorService.message(error, 'Istoricul dinților nu s-a putut încărca.'),
                 );
                 return of([] as PatientToothHistoryResponse[]);
               }),
@@ -148,7 +146,7 @@ export class PatientDetails {
               this.errorMessage.set(
                 this.httpErrorService.message(
                   error,
-                  'Could not load patient details. Please try again.',
+                  'Detaliile pacientului nu s-au putut încărca. Încearcă din nou.',
                 ),
               );
               return EMPTY;
@@ -164,7 +162,7 @@ export class PatientDetails {
         this.visits.set(visits);
         this.toothHistory.set(toothHistory);
         this.initialTeeth.set(teeth);
-        if (!patient) this.errorMessage.set('Patient not found.');
+        if (!patient) this.errorMessage.set('Pacientul nu a fost găsit.');
       });
   }
 
@@ -234,13 +232,13 @@ export class PatientDetails {
     forkJoin({
       teeth: this.patientToothService.getPatientTeeth(patient.patientId).pipe(
         catchError((error) => {
-          this.toothError.set(this.httpErrorService.message(error, 'Could not load the odontogram.'));
+          this.toothError.set(this.httpErrorService.message(error, 'Odontograma nu s-a putut încărca.'));
           return of([] as PatientToothResponse[]);
         }),
       ),
       history: this.patientToothService.getPatientToothHistory(patient.patientId).pipe(
         catchError((error) => {
-          this.toothHistoryError.set(this.httpErrorService.message(error, 'Could not load tooth history.'));
+          this.toothHistoryError.set(this.httpErrorService.message(error, 'Istoricul dinților nu s-a putut încărca.'));
           return of([] as PatientToothHistoryResponse[]);
         }),
       ),
@@ -281,13 +279,13 @@ export class PatientDetails {
     const from = this.medicalRecordDateFrom();
     const to = this.medicalRecordDateTo();
     if (this.isMedicalRecordDateRangeInvalid() || this.isGeneratingMedicalRecord()) {
-      this.medicalRecordError.set('Start date must be before the end date.');
+      this.medicalRecordError.set('Data de început trebuie să fie înaintea datei de sfârșit.');
       return;
     }
     this.medicalRecordError.set('');
     const printWindow = window.open('', '_blank');
     if (!printWindow) {
-      this.medicalRecordError.set('Could not open the PDF print window. Allow pop-ups and try again.');
+      this.medicalRecordError.set('Fereastra de imprimare PDF nu s-a deschis. Permite ferestrele pop-up și încearcă din nou.');
       return;
     }
     this.isMedicalRecordOptionsOpen.set(false);
@@ -305,7 +303,7 @@ export class PatientDetails {
         if (printWindow.closed) return;
         if (!organization.name.trim() || !organization.idno.trim()) {
           printWindow.close();
-          this.medicalRecordError.set('Set the organization name and IDNO before generating the medical record.');
+          this.medicalRecordError.set('Completează denumirea organizației și IDNO înainte de a genera fișa medicală.');
           this.isMedicalRecordOptionsOpen.set(true);
           return;
         }
@@ -323,7 +321,7 @@ export class PatientDetails {
         } catch (error) {
           console.error('Failed to generate the patient medical record:', error);
           printWindow.close();
-          this.medicalRecordError.set('Could not generate the medical record. Please try again.');
+          this.medicalRecordError.set('Fișa medicală nu a putut fi generată. Încearcă din nou.');
           this.isMedicalRecordOptionsOpen.set(true);
         }
       },
@@ -331,7 +329,7 @@ export class PatientDetails {
         printWindow.close();
         this.medicalRecordError.set(this.httpErrorService.message(
           error,
-          'Could not load organization or patient details for the report.',
+          'Datele organizației sau ale pacientului nu au putut fi încărcate pentru raport.',
         ));
         this.isMedicalRecordOptionsOpen.set(true);
       },

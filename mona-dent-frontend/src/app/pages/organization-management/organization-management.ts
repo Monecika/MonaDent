@@ -4,13 +4,12 @@ import { finalize } from 'rxjs';
 import { Button } from '../../components/custom-inputs/button/button';
 import { Container } from '../../components/container/container';
 import { PageHeader } from '../../components/page-header/page-header';
-import { TranslatePipe } from '../../core/pipes/translate-pipe';
 import { OrganizationService } from '../../core/services/organization-service';
 import { HttpErrorService } from '../../core/services/http-error-service';
 
 @Component({
   selector: 'app-organization-management',
-  imports: [ReactiveFormsModule, Button, Container, PageHeader, TranslatePipe],
+  imports: [ReactiveFormsModule, Button, Container, PageHeader],
   templateUrl: './organization-management.html',
 })
 export class OrganizationManagement implements OnInit {
@@ -34,7 +33,7 @@ export class OrganizationManagement implements OnInit {
       .subscribe({
         next: (organization) => this.form.patchValue(organization),
         error: (error) => {
-          this.errorMessage.set(this.httpErrorService.message(error, 'Could not load organization details.'));
+          this.errorMessage.set(this.httpErrorService.message(error, 'Datele organizației nu au putut fi încărcate.'));
         },
       });
   }
@@ -45,7 +44,7 @@ export class OrganizationManagement implements OnInit {
     this.successMessage.set('');
     if (this.isSaving()) return;
     if (this.form.invalid) {
-      this.errorMessage.set('Complete all required fields.');
+      this.errorMessage.set('Completează toate câmpurile obligatorii.');
       return;
     }
 
@@ -56,7 +55,7 @@ export class OrganizationManagement implements OnInit {
     if (!request.name || !request.idno) {
       if (!request.name) this.form.controls.name.setErrors({ required: true });
       if (!request.idno) this.form.controls.idno.setErrors({ required: true });
-      this.errorMessage.set('Complete all required fields.');
+      this.errorMessage.set('Completează toate câmpurile obligatorii.');
       return;
     }
 
@@ -66,10 +65,10 @@ export class OrganizationManagement implements OnInit {
       .subscribe({
         next: (organization) => {
           this.form.patchValue(organization);
-          this.successMessage.set('Organization details saved.');
+          this.successMessage.set('Datele organizației au fost salvate.');
         },
         error: (error) => {
-          this.errorMessage.set(this.httpErrorService.message(error, 'Could not save organization details.'));
+          this.errorMessage.set(this.httpErrorService.message(error, 'Datele organizației nu au putut fi salvate.'));
         },
       });
   }

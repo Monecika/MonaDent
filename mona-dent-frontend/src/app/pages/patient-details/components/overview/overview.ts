@@ -35,9 +35,7 @@ import {
   SelectOption,
 } from '../../../../components/custom-inputs/custom-select-input/custom-select-input';
 import { Container } from '../../../../components/container/container';
-import { TranslatePipe } from '../../../../core/pipes/translate-pipe';
 import { LocalizedDatePipe } from '../../../../core/pipes/localized-date-pipe';
-import { LanguageService } from '../../../../core/services/language-service';
 import { HttpErrorService } from '../../../../core/services/http-error-service';
 
 type ToothArch = 'upper' | 'lower';
@@ -79,7 +77,6 @@ interface ToothOption {
     LucideChevronsRight,
     LucideStethoscope,
     LucideX,
-    TranslatePipe,
   ],
   templateUrl: './overview.html',
   styleUrl: './overview.css',
@@ -92,7 +89,6 @@ export class Overview {
   readonly initialToothHistoryError = input('');
 
   private readonly patientToothService = inject(PatientToothService);
-  private readonly languageService = inject(LanguageService);
   private readonly httpErrorService = inject(HttpErrorService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly changeDetector = inject(ChangeDetectorRef);
@@ -153,35 +149,32 @@ export class Overview {
   readonly addToothError = signal('');
   readonly addToothMessage = signal('');
   readonly findingGroups: { title: string; findings: ToothFinding[] }[] = [
-    { title: 'Conditions', findings: ['CARIES', 'PULPITIS', 'PERIODONTITIS', 'PERIODONTAL_DISEASE', 'ROOT_PROBLEM'] },
-    { title: 'Treatments and restorations', findings: ['FILLING', 'CROWN', 'IMPLANT'] },
+    { title: 'Afecțiuni', findings: ['CARIES', 'PULPITIS', 'PERIODONTITIS', 'PERIODONTAL_DISEASE', 'ROOT_PROBLEM'] },
+    { title: 'Tratamente și restaurări', findings: ['FILLING', 'CROWN', 'IMPLANT'] },
   ];
   readonly findingOrder: ToothFinding[] = [
     'NOT_ASSESSED', 'HEALTHY', 'CARIES', 'PULPITIS', 'PERIODONTITIS', 'PERIODONTAL_DISEASE',
     'ROOT_PROBLEM', 'FILLING', 'CROWN', 'IMPLANT', 'MISSING',
   ];
   readonly assessmentStatusOptions = computed<SelectOption[]>(() => {
-    this.languageService.language();
     return [
-      { value: 'NOT_ASSESSED', label: this.languageService.translate('Not assessed') },
-      { value: 'HEALTHY', label: this.languageService.translate('Healthy') },
-      { value: 'MISSING', label: this.languageService.translate('Missing') },
+      { value: 'NOT_ASSESSED', label: 'Neevaluat' },
+      { value: 'HEALTHY', label: 'Sănătos' },
+      { value: 'MISSING', label: 'Lipsește' },
     ];
   });
   readonly mobilityOptions = computed<SelectOption[]>(() => {
-    this.languageService.language();
     return [
-      { value: '', label: this.languageService.translate('No mobility') },
-      { value: '1', label: this.languageService.translate('Mobility — grade I') },
-      { value: '2', label: this.languageService.translate('Mobility — grade II') },
-      { value: '3', label: this.languageService.translate('Mobility — grade III') },
+      { value: '', label: 'Fără mobilitate' },
+      { value: '1', label: 'Mobilitate — gradul I' },
+      { value: '2', label: 'Mobilitate — gradul II' },
+      { value: '3', label: 'Mobilitate — gradul III' },
     ];
   });
   readonly toothTypeSelectOptions = computed<SelectOption[]>(() => {
-    this.languageService.language();
     return [
-      { value: 'PERMANENT', label: this.languageService.translate('Permanent') },
-      { value: 'PRIMARY', label: this.languageService.translate('Temporary') },
+      { value: 'PERMANENT', label: 'Permanent' },
+      { value: 'PRIMARY', label: 'Temporar' },
     ];
   });
   readonly upperTeeth = computed(() => this.teethInArch('upper'));
@@ -189,12 +182,11 @@ export class Overview {
   readonly availableToothOptions = computed(() => this.toothOptions(this.newToothType()));
   readonly availableToothSelectOptions = computed<SelectOption[]>(() =>
     this.availableToothOptions().map((option) => {
-      this.languageService.language();
-      return {
+        return {
         value: String(option.number),
-        label: `${this.languageService.translate('Tooth')} ${option.number}${
+        label: `${'Dinte'} ${option.number}${
           option.replacesToothNumber
-            ? ` (${this.languageService.translate('replaces')} ${option.replacesToothNumber})`
+            ? ` (${'înlocuiește'} ${option.replacesToothNumber})`
             : ''
         }`,
       };
@@ -286,7 +278,7 @@ export class Overview {
         error: (error) => {
           console.error('Failed to add patient tooth:', error);
           this.addToothError.set(
-            this.httpErrorService.message(error, 'Could not add the tooth. Please try again.'),
+            this.httpErrorService.message(error, 'Dintele nu a putut fi adăugat. Încearcă din nou.'),
           );
         },
       });
@@ -365,32 +357,32 @@ export class Overview {
 
   findingLabel(finding: ToothFinding): string {
     const labels: Record<ToothFinding, string> = {
-      NOT_ASSESSED: 'Not assessed', HEALTHY: 'Healthy', CARIES: 'Caries', PULPITIS: 'Pulpitis',
-      PERIODONTITIS: 'Periodontitis', PERIODONTAL_DISEASE: 'Periodontal disease', ROOT_PROBLEM: 'Root problem',
-      FILLING: 'Filling', CROWN: 'Crown', IMPLANT: 'Implant', MISSING: 'Missing',
+      NOT_ASSESSED: 'Neevaluat', HEALTHY: 'Sănătos', CARIES: 'Carie', PULPITIS: 'Pulpită',
+      PERIODONTITIS: 'Periodontită', PERIODONTAL_DISEASE: 'Parodontoză', ROOT_PROBLEM: 'Problemă la rădăcină',
+      FILLING: 'Plombă', CROWN: 'Coroană', IMPLANT: 'Implant', MISSING: 'Lipsește',
     };
     return labels[finding];
   }
 
   toothCaptionLabel(tooth: Tooth): string {
     const findings = this.findingsFor(tooth);
-    if (findings.includes('MISSING')) return 'Missing';
+    if (findings.includes('MISSING')) return 'Lipsește';
     const problem = findings.find((finding) => [
       'CARIES', 'PULPITIS', 'PERIODONTITIS', 'PERIODONTAL_DISEASE', 'ROOT_PROBLEM',
     ].includes(finding));
     if (problem) return this.findingLabel(problem);
     if (findings.includes('IMPLANT')) return 'Implant';
-    if (findings.includes('NOT_ASSESSED')) return 'Not assessed';
-    if (findings.includes('HEALTHY')) return 'Healthy';
-    if (findings.some((finding) => ['CROWN', 'FILLING'].includes(finding))) return 'Healthy';
+    if (findings.includes('NOT_ASSESSED')) return 'Neevaluat';
+    if (findings.includes('HEALTHY')) return 'Sănătos';
+    if (findings.some((finding) => ['CROWN', 'FILLING'].includes(finding))) return 'Sănătos';
     return this.findingLabel(findings[0]);
   }
 
   findingSummary(tooth: Tooth): string {
     const findings = this.findingsFor(tooth);
-    const labels = findings.map((finding) => this.languageService.translate(this.findingLabel(finding)));
+    const labels = findings.map((finding) => this.findingLabel(finding));
     const mobility = this.mobilityLabel(tooth);
-    if (mobility) labels.push(this.languageService.translate(mobility));
+    if (mobility) labels.push(mobility);
     return labels.join(', ');
   }
 
@@ -401,7 +393,7 @@ export class Overview {
 
   mobilityLabel(tooth: Tooth): string {
     const grade = this.mobilityGradeFor(tooth);
-    return grade ? `Mobility — grade ${['', 'I', 'II', 'III'][grade]}` : '';
+    return grade ? `Mobilitate — gradul ${['', 'I', 'II', 'III'][grade]}` : '';
   }
 
   mobilityBadge(tooth: Tooth): string {
@@ -411,7 +403,7 @@ export class Overview {
 
   mobilityHistoryLabel(grade: number | null | undefined): string {
     const gradeName = grade ? ['I', 'II', 'III'][grade - 1] : null;
-    return this.languageService.translate(gradeName ? `Mobility — grade ${gradeName}` : 'No mobility');
+    return gradeName ? `Mobilitate — gradul ${gradeName}` : 'Fără mobilitate';
   }
 
   isNotAssessed(tooth: Tooth): boolean {
@@ -533,7 +525,7 @@ export class Overview {
     const current = this.selectedToothRecord();
     if (this.isSavingTooth()) return;
     if (!patientId || !current) {
-      this.toothError.set('This tooth is not available for editing.');
+      this.toothError.set('Acest dinte nu este disponibil pentru editare.');
       return;
     }
 
@@ -562,7 +554,7 @@ export class Overview {
         error: (error) => {
           console.error('Failed to save patient tooth:', error);
           this.toothError.set(
-            this.httpErrorService.message(error, 'Could not save changes. Please try again.'),
+            this.httpErrorService.message(error, 'Modificările nu s-au putut salva. Încearcă din nou.'),
           );
           this.changeDetector.detectChanges();
         },
@@ -571,31 +563,31 @@ export class Overview {
 
   historyEventLabel(eventType: string): string {
     const labels: Record<string, string> = {
-      TOOTH_ADDED: 'Tooth added',
-      TOOTH_REPLACED: 'Tooth replaced',
-      TOOTH_UPDATED: 'Tooth updated',
+      TOOTH_ADDED: 'Dinte adăugat',
+      TOOTH_REPLACED: 'Dinte înlocuit',
+      TOOTH_UPDATED: 'Dinte actualizat',
     };
-    return labels[eventType] ?? 'Tooth change';
+    return labels[eventType] ?? 'Modificare a dintelui';
   }
 
   historyEventDescription(event: PatientToothHistoryResponse): string {
     const format = (template: string, values: Record<string, string>) =>
       Object.entries(values).reduce(
         (message, [key, value]) => message.replaceAll(`{${key}}`, value),
-        this.languageService.translate(template),
+        template,
       );
-    const type = this.languageService.translate(this.historyToothTypeLabel(event.toothType));
+    const type = this.historyToothTypeLabel(event.toothType);
 
     if (event.eventType === 'TOOTH_ADDED') {
-      return format('Tooth {number} ({type}) was added.', {
+      return format('A fost adăugat dintele {number} ({type}).', {
         number: String(event.toothNumber),
         type,
       });
     }
     if (event.eventType === 'TOOTH_REPLACED') {
-      return format('Tooth {previous} ({previousType}) was replaced by tooth {current} ({currentType}).', {
+      return format('Dintele {previous} ({previousType}) a fost înlocuit cu dintele {current} ({currentType}).', {
         previous: String(event.previousToothNumber ?? event.toothNumber),
-        previousType: this.languageService.translate(this.historyToothTypeLabel(event.previousToothType)),
+        previousType: this.historyToothTypeLabel(event.previousToothType),
         current: String(event.toothNumber),
         currentType: type,
       });
@@ -603,22 +595,22 @@ export class Overview {
 
     const changes: string[] = [];
     if (JSON.stringify(event.oldFindings) !== JSON.stringify(event.newFindings)) {
-      changes.push(format('Findings changed from {old} to {new}.', {
-        old: event.oldFindings.map((finding) => this.languageService.translate(this.historyValueLabel(finding))).join(', '),
-        new: event.newFindings.map((finding) => this.languageService.translate(this.historyValueLabel(finding))).join(', '),
+      changes.push(format('Constatările s-au schimbat din {old} în {new}.', {
+        old: event.oldFindings.map((finding) => this.historyValueLabel(finding)).join(', '),
+        new: event.newFindings.map((finding) => this.historyValueLabel(finding)).join(', '),
       }));
     }
     if (event.oldMobilityGrade !== event.newMobilityGrade) {
-      changes.push(format('Mobility changed from {old} to {new}.', {
+      changes.push(format('Mobilitatea s-a schimbat din {old} în {new}.', {
         old: this.mobilityHistoryLabel(event.oldMobilityGrade),
         new: this.mobilityHistoryLabel(event.newMobilityGrade),
       }));
     }
     if (changes.length) return changes.join(' ');
     if (/notes updated/i.test(event.description ?? '')) {
-      return this.languageService.translate('Notes updated.');
+      return 'Notele au fost actualizate.';
     }
-    return this.languageService.translate('Tooth record updated.');
+    return 'Fișa dintelui a fost actualizată.';
   }
 
   historyEventDescriptionHtml(event: PatientToothHistoryResponse): string {
@@ -626,21 +618,21 @@ export class Overview {
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
     })[character]!);
     const boldChange = (template: string, oldValue: string, newValue: string) =>
-      this.languageService.translate(template)
+      template
         .replace('{old}', `<strong>${escapeHtml(oldValue)}</strong>`)
         .replace('{new}', `<strong>${escapeHtml(newValue)}</strong>`);
     const changes: string[] = [];
 
     if (JSON.stringify(event.oldFindings) !== JSON.stringify(event.newFindings)) {
       changes.push(boldChange(
-        'Findings changed from {old} to {new}.',
-        event.oldFindings.map((finding) => this.languageService.translate(this.historyValueLabel(finding))).join(', '),
-        event.newFindings.map((finding) => this.languageService.translate(this.historyValueLabel(finding))).join(', '),
+        'Constatările s-au schimbat din {old} în {new}.',
+        event.oldFindings.map((finding) => this.historyValueLabel(finding)).join(', '),
+        event.newFindings.map((finding) => this.historyValueLabel(finding)).join(', '),
       ));
     }
     if (event.oldMobilityGrade !== event.newMobilityGrade) {
       changes.push(boldChange(
-        'Mobility changed from {old} to {new}.',
+        'Mobilitatea s-a schimbat din {old} în {new}.',
         this.mobilityHistoryLabel(event.oldMobilityGrade),
         this.mobilityHistoryLabel(event.newMobilityGrade),
       ));
@@ -652,9 +644,9 @@ export class Overview {
   historyValueLabel(value: string | null | undefined): string {
     if (!value) return '—';
     const labels: Record<string, string> = {
-      NOT_ASSESSED: 'Not assessed', HEALTHY: 'Healthy', CARIES: 'Caries', PULPITIS: 'Pulpitis',
-      PERIODONTITIS: 'Periodontitis', PERIODONTAL_DISEASE: 'Periodontal disease', ROOT_PROBLEM: 'Root problem',
-      FILLING: 'Filling', CROWN: 'Crown', IMPLANT: 'Implant', MISSING: 'Missing',
+      NOT_ASSESSED: 'Neevaluat', HEALTHY: 'Sănătos', CARIES: 'Carie', PULPITIS: 'Pulpită',
+      PERIODONTITIS: 'Periodontită', PERIODONTAL_DISEASE: 'Parodontoză', ROOT_PROBLEM: 'Problemă la rădăcină',
+      FILLING: 'Plombă', CROWN: 'Coroană', IMPLANT: 'Implant', MISSING: 'Lipsește',
     };
     if (labels[value]) return labels[value];
     return value
@@ -664,8 +656,8 @@ export class Overview {
   }
 
   historyToothTypeLabel(type: ToothType | null | undefined): string {
-    if (!type) return 'Previous dentition';
-    return type === 'PRIMARY' ? 'Temporary' : 'Permanent';
+    if (!type) return 'Dentiție anterioară';
+    return type === 'PRIMARY' ? 'Temporar' : 'Permanent';
   }
 
   previousToothHistoryPage(): void {
@@ -695,7 +687,7 @@ export class Overview {
         catchError((error) => {
           console.error('Failed to refresh patient tooth history:', error);
           this.toothHistoryError.set(
-            this.httpErrorService.message(error, 'Could not refresh tooth history.'),
+            this.httpErrorService.message(error, 'Istoricul dinților nu s-a putut actualiza.'),
           );
           return of(null);
         }),

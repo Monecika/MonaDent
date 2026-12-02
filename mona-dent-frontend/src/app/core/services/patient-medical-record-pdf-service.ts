@@ -4,10 +4,7 @@ import { PatientToothHistoryResponse, PatientToothResponse } from '../models/Pat
 import { VisitResponse } from '../models/Visit';
 import { OrganizationSettings } from '../models/Organization';
 
-type ReportLanguage = 'ro' | 'ru' | 'en';
-
-const labels: Record<ReportLanguage, Record<string, string>> = {
-  ro: {
+const labels: Record<string, string> = {
     title: 'Fișă medicală', generated: 'Generată la', patientInfo: 'Date pacient', fullName: 'Nume complet',
     birthDate: 'Data nașterii', gender: 'Sex', homeAddress: 'Adresa la domiciliu', profession: 'Profesia',
     allergies: 'Alergii', diseases: 'Boli / afecțiuni', phone: 'Telefon', patientId: 'Cod pacient', period: 'Perioada', allDates: 'Toată perioada',
@@ -30,56 +27,7 @@ const labels: Record<ReportLanguage, Record<string, string>> = {
     healthyMark: 'Sănătos', problemMark: 'Problemă', missingMark: 'Lipsește',
     legend: '⚠ Problemă · ✓ Sănătos · × Lipsă',
     minutes: 'min',
-  },
-  ru: {
-    title: 'Медицинская карта', generated: 'Создана', patientInfo: 'Данные пациента', fullName: 'Полное имя',
-    birthDate: 'Дата рождения', gender: 'Пол', homeAddress: 'Домашний адрес', profession: 'Профессия',
-    allergies: 'Аллергии', diseases: 'Заболевания', phone: 'Телефон', patientId: 'Код пациента', period: 'Период', allDates: 'За всё время',
-    appointments: 'Записи', visits: 'Визиты и лечение', noAppointments: 'За этот период записей нет.',
-    noVisits: 'За этот период визитов нет.', doctor: 'Врач', date: 'Дата', duration: 'Длительность', status: 'Статус',
-    noTeeth: 'У пациента нет зарегистрированных зубов.',
-    treatment: 'Лечение / процедура', notes: 'Примечания', currentTeeth: 'Текущее состояние зубов', tooth: 'Зуб',
-    type: 'Тип', history: 'Изменения зубов за период', noHistory: 'За этот период изменений зубов нет.',
-    changedAt: 'Изменено', change: 'Изменение', from: 'с', to: 'на', notAssessed: 'Не оценён', healthy: 'Здоровый',
-    caries: 'Кариес', pulpitis: 'Пульпит', periodontitis: 'Периодонтит', periodontalDisease: 'Пародонтоз',
-    rootProblem: 'Корень', filling: 'Пломба', implant: 'Имплант', crown: 'Коронка', missing: 'Отсутствует', primary: 'Молочный', permanent: 'Постоянный',
-    scheduled: 'Запланирована', inProgress: 'В процессе', completed: 'Завершена', cancelled: 'Отменена', noShow: 'Неявка',
-    intro: 'Настоящая медицинская карта составлена для пациента {name} и содержит сведения о визитах и стоматологических наблюдениях, задокументированных клиникой.',
-    clinicalChange: 'Клинический статус изменён с «{old}» на «{new}».',
-    findingsChange: 'Находки: {old} → {new}.', mobilityChange: 'Подвижность: {old} → {new}.',
-    toothAdded: 'Добавлен {type} зуб {number}.',
-    toothReplaced: '{typeOld} зуб {oldNumber} заменён на {typeNew} зуб {newNumber}.',
-    notesUpdated: 'Примечания обновлены.',
-    recordUpdated: 'Запись о зубе обновлена.',
-    healthyMark: 'Здоровый', problemMark: 'Проблема', missingMark: 'Отсутствует',
-    legend: '⚠ Проблема · ✓ Здоровый · × Отсутствует',
-    minutes: 'мин',
-  },
-  en: {
-    title: 'Medical Record', generated: 'Generated on', patientInfo: 'Patient Information', fullName: 'Full name',
-    birthDate: 'Date of birth', gender: 'Gender', homeAddress: 'Home address', profession: 'Profession',
-    allergies: 'Allergies', diseases: 'Diseases', phone: 'Phone', patientId: 'Patient ID', period: 'Date range', allDates: 'All dates',
-    appointments: 'Appointments', visits: 'Visits and Treatment', noAppointments: 'No appointments in this date range.',
-    noVisits: 'No visits in this date range.', doctor: 'Doctor', date: 'Date', duration: 'Duration', status: 'Status',
-    noTeeth: 'No teeth are recorded for this patient.',
-    treatment: 'Treatment / procedure', notes: 'Notes', currentTeeth: 'Current Tooth Status', tooth: 'Tooth',
-    type: 'Type', history: 'Tooth Changes in Date Range', noHistory: 'No tooth changes in this date range.',
-    changedAt: 'Changed on', change: 'Change', from: 'from', to: 'to', notAssessed: 'Not assessed', healthy: 'Healthy',
-    caries: 'Caries', pulpitis: 'Pulpitis', periodontitis: 'Periodontitis', periodontalDisease: 'Periodontal disease',
-    rootProblem: 'Root problem', filling: 'Filling', implant: 'Implant', crown: 'Crown', missing: 'Missing', primary: 'Primary', permanent: 'Permanent',
-    scheduled: 'Scheduled', inProgress: 'In progress', completed: 'Completed', cancelled: 'Cancelled', noShow: 'No-show',
-    intro: 'This medical record is prepared for {name} and summarizes the visits and dental findings documented by the clinic.',
-    clinicalChange: 'Clinical status changed from {old} to {new}.',
-    findingsChange: 'Findings: {old} → {new}.', mobilityChange: 'Mobility: {old} → {new}.',
-    toothAdded: 'Added {type} tooth {number}.',
-    toothReplaced: 'Tooth {oldNumber} ({oldType}) was replaced by tooth {newNumber} ({newType}).',
-    notesUpdated: 'Notes were updated.',
-    recordUpdated: 'The tooth record was updated.',
-    healthyMark: 'Healthy', problemMark: 'Problem', missingMark: 'Missing',
-    legend: '⚠ Problem · ✓ Healthy · × Missing',
-    minutes: 'min',
-  },
-};
+  };
 
 @Injectable({ providedIn: 'root' })
 export class PatientMedicalRecordPdfService {
@@ -93,9 +41,9 @@ export class PatientMedicalRecordPdfService {
     dateFrom: string,
     dateTo: string,
   ): void {
-    const lang: ReportLanguage = 'ro';
     const today = new Date();
-    const t = (key: string) => labels[lang][key] ?? key;
+    const lang = 'ro';
+    const t = (key: string) => labels[key] ?? key;
     const legacyFinding = (status?: string, presenceStatus?: string): string[] => {
       if (presenceStatus === 'EXTRACTED' || presenceStatus === 'CONGENITALLY_MISSING') return ['MISSING'];
       const mapped: Record<string, string> = {
@@ -133,11 +81,11 @@ export class PatientMedicalRecordPdfService {
     };
     const date = (value: string) => {
       const parsed = new Date(value);
-      return Number.isNaN(parsed.getTime()) ? '—' : new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' }).format(parsed);
+      return Number.isNaN(parsed.getTime()) ? '—' : new Intl.DateTimeFormat('ro-RO', { dateStyle: 'medium', timeStyle: 'short' }).format(parsed);
     };
     const day = (value: string) => {
       const parsed = new Date(`${value}T12:00:00`);
-      return Number.isNaN(parsed.getTime()) ? '—' : new Intl.DateTimeFormat(lang, { dateStyle: 'medium' }).format(parsed);
+      return Number.isNaN(parsed.getTime()) ? '—' : new Intl.DateTimeFormat('ro-RO', { dateStyle: 'medium' }).format(parsed);
     };
     const safe = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, (character) => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -153,7 +101,7 @@ export class PatientMedicalRecordPdfService {
       PULPITIS: 'pulpitis', PERIODONTITIS: 'periodontitis', PERIODONTAL_DISEASE: 'periodontalDisease',
       ROOT_PROBLEM: 'rootProblem', FILLING: 'filling', IMPLANT: 'implant', CROWN: 'crown',
       MISSING: 'missing',
-      PRIMARY: 'primary', PERMANENT: 'permanent', SCHEDULED: 'scheduled', IN_PROGRESS: 'inProgress', COMPLETED: 'completed',
+      PRIMARY: 'primary', PERMANENT: 'permanent', SCHEDULED: 'programate', IN_PROGRESS: 'inProgress', COMPLETED: 'completed',
       CANCELLED: 'cancelled', NO_SHOW: 'noShow',
     } as Record<string, string>)[status] ?? status);
     const fill = (key: string, values: Record<string, string>) => Object.entries(values).reduce(
@@ -346,7 +294,7 @@ export class PatientMedicalRecordPdfService {
       </style></head><body>
       <div class="top"><div><strong>${safe(organization.name)}</strong><div>IDNO: ${safe(organization.idno)}</div></div><div style="text-align:right">Documentație medicală<br>Formular Nr. 043/e<br>Aprobat de MS al RM nr. 828 din 31.10.2011</div></div>
       <h1>FIȘA MEDICALĂ A BOLNAVULUI STOMATOLOGIC Nr. ${safe(patient.patientNumber)}</h1>
-      <div class="date-row"><div class="date-field day">${String(today.getDate()).padStart(2, '0')}</div><div class="date-field month">${new Intl.DateTimeFormat('ro', { month: 'long' }).format(today)}</div><span>${today.getFullYear()}</span></div>
+      <div class="date-row"><div class="date-field day">${String(today.getDate()).padStart(2, '0')}</div><div class="date-field month">${new Intl.DateTimeFormat('ro-RO', { month: 'long' }).format(today)}</div><span>${today.getFullYear()}</span></div>
       <div class="row"><span class="label">Nume, prenume</span><div class="field">${safe(`${patient.name} ${patient.surname}`)}</div><span class="label">a/n</span><div class="field" style="max-width:100px">${safe(day(patient.dateOfBirth))}</div></div>
       <div class="row"><span class="label">Sex</span><div class="field">${safe(patient.gender === 'MALE' ? 'Masculin' : patient.gender === 'FEMALE' ? 'Feminin' : '')}</div><span class="label">Profesia</span><div class="field">${safe(patient.profession?.trim() ?? '')}</div><span class="label">Tel:</span><div class="field">${safe(patient.phone)}</div></div>
       <div class="row"><span class="label">Adresa la domiciliu</span><div class="field">${safe(patient.homeAddress ?? '')}</div></div>

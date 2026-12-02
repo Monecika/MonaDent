@@ -1,15 +1,9 @@
-import { Component, computed, ElementRef, inject, input, OnInit, output } from '@angular/core';
+import { Component, computed, ElementRef, inject, OnInit } from '@angular/core';
 import { LucideChevronDown, LucideLogOut, LucideSettings } from '@lucide/angular';
 import { Router, RouterLink } from '@angular/router';
 import { Loader } from '../../components/loader/loader';
-import { CustomSelect } from '../../components/custom-inputs/custom-select/custom-select';
-import {
-  CustomSelectInput,
-  SelectOption,
-} from '../../components/custom-inputs/custom-select-input/custom-select-input';
 import { UserStore } from '../../core/stores/user-store';
 import { BranchStore } from '../../core/stores/branch-store';
-import { TranslatePipe } from '../../core/pipes/translate-pipe';
 
 @Component({
   selector: 'app-user-dropdown',
@@ -19,9 +13,6 @@ import { TranslatePipe } from '../../core/pipes/translate-pipe';
     LucideSettings,
     LucideLogOut,
     Loader,
-    CustomSelect,
-    CustomSelectInput,
-    TranslatePipe,
   ],
   templateUrl: './user-dropdown.html',
   styleUrl: './user-dropdown.css',
@@ -39,10 +30,6 @@ export class UserDropdown implements OnInit {
 
   readonly user = this.userStore.user;
   readonly isLoading = this.userStore.isLoading;
-  readonly languages = input<SelectOption[]>([]);
-  readonly selectedLanguage = input('en');
-  readonly languageSaveError = input('');
-  readonly languageChange = output<SelectOption>();
 
   readonly userInitials = computed(() => {
     const user = this.user();
@@ -55,6 +42,14 @@ export class UserDropdown implements OnInit {
 
     return user ? `${user.name} ${user.surname}`.trim() : '';
   });
+
+  roleLabel(role: string): string {
+    const labels: Record<string, string> = {
+      ADMIN: 'Administrator', MANAGER: 'Manager', DOCTOR: 'Medic',
+      ASSISTANT: 'Asistent', RECEPTIONIST: 'Recepționer',
+    };
+    return labels[role] ?? role;
+  }
 
   isOpen = false;
 

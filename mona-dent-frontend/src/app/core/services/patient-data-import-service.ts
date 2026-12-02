@@ -57,7 +57,7 @@ export class PatientDataImportService {
       try {
         doctorsByBranch.set(branch.branchId, await firstValueFrom(this.userService.getDoctors(branch.branchId)));
       } catch (error) {
-        result.failures.push(`Could not load doctors for ${branch.name}: ${this.errorText(error)}`);
+        result.failures.push(`Nu s-au putut încărca medicii pentru filiala ${branch.name}: ${this.errorText(error)}`);
       }
     }));
 
@@ -69,7 +69,7 @@ export class PatientDataImportService {
       } else {
         if (!sourcePatient.gender || !sourcePatient.homeAddress?.trim()) {
           result.failures.push(
-            `Could not import ${sourcePatient.name} ${sourcePatient.surname}: this export does not contain the required gender and home address for creating a new patient.`,
+            `Nu s-a putut importa pacientul ${sourcePatient.name} ${sourcePatient.surname}: exportul nu conține sexul și adresa la domiciliu necesare pentru crearea unui pacient nou.`,
           );
           continue;
         }
@@ -90,7 +90,7 @@ export class PatientDataImportService {
           existingPatients.push(patient);
           result.profilesCreated++;
         } catch (error) {
-          result.failures.push(`Could not import ${sourcePatient.name} ${sourcePatient.surname}: ${this.errorText(error)}`);
+          result.failures.push(`Nu s-a putut importa pacientul ${sourcePatient.name} ${sourcePatient.surname}: ${this.errorText(error)}`);
           continue;
         }
       }
@@ -114,7 +114,7 @@ export class PatientDataImportService {
     try {
       existing = await firstValueFrom(this.appointmentService.getPatientAppointments(patient.patientId));
     } catch (error) {
-      result.failures.push(`${patient.name}: could not load existing appointments: ${this.errorText(error)}`);
+      result.failures.push(`${patient.name}: nu s-au putut încărca programările existente: ${this.errorText(error)}`);
     }
 
     for (const appointment of entry.appointments) {
@@ -124,7 +124,7 @@ export class PatientDataImportService {
         this.sameName(candidate.surname, appointment.employee.surname),
       );
       if (!branch || !doctor) {
-        result.failures.push(`${patient.name}: could not match appointment ${appointment.appointmentDate} to an assigned branch and doctor.`);
+        result.failures.push(`${patient.name}: programarea din ${appointment.appointmentDate} nu a putut fi asociată unei filiale și unui medic atribuit.`);
         continue;
       }
       const match = existing.find((candidate) =>
@@ -171,14 +171,14 @@ export class PatientDataImportService {
     try {
       existing = await firstValueFrom(this.visitService.getPatientVisits(patient.patientId));
     } catch (error) {
-      result.failures.push(`${patient.name}: could not load existing visits: ${this.errorText(error)}`);
+      result.failures.push(`${patient.name}: nu s-au putut încărca vizitele existente: ${this.errorText(error)}`);
       return;
     }
 
     for (const visit of entry.visits) {
       const targetAppointmentId = visit.appointmentId ? appointmentIds.get(visit.appointmentId) : undefined;
       if (visit.appointmentId && !targetAppointmentId) {
-        result.failures.push(`${patient.name}: visit ${visit.visitDate} was skipped because its appointment could not be imported.`);
+        result.failures.push(`${patient.name}: vizita din ${visit.visitDate} a fost omisă deoarece programarea nu a putut fi importată.`);
         continue;
       }
       const match = existing.find((candidate) =>
@@ -198,7 +198,7 @@ export class PatientDataImportService {
         this.sameName(candidate.surname, visit.doctorSurname),
       );
       if (!branch || !doctor) {
-        result.failures.push(`${patient.name}: could not match visit ${visit.visitDate} to an assigned branch and doctor.`);
+        result.failures.push(`${patient.name}: vizita din ${visit.visitDate} nu a putut fi asociată unei filiale și unui medic atribuit.`);
         continue;
       }
       const request: CreateVisitRequest = {
@@ -275,7 +275,7 @@ export class PatientDataImportService {
           ? sourceIdToTarget.get(sourceTooth.toothId)
           : targetByPosition.get(`${event.toothNumber}:${event.toothType}`);
         if (!target) {
-          result.failures.push(`${patient.name}: tooth history for tooth ${event.toothNumber} could not be matched.`);
+          result.failures.push(`${patient.name}: istoricul dintelui ${event.toothNumber} nu a putut fi asociat.`);
           continue;
         }
         const findings = this.toothFindings(event.newFindings);
@@ -320,7 +320,7 @@ export class PatientDataImportService {
         }
       }
     } catch (error) {
-      result.failures.push(`${patient.name}: could not restore dental chart: ${this.errorText(error)}`);
+      result.failures.push(`${patient.name}: nu s-a putut restaura odontograma: ${this.errorText(error)}`);
     }
   }
 

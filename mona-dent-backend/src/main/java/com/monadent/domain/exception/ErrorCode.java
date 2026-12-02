@@ -23,7 +23,6 @@ public enum ErrorCode {
     USER_ALREADY_EXISTS("error.type.user_already_exists", "error.user.email_already_exists"),
     USER_PHONE_ALREADY_EXISTS("error.type.user_phone_already_exists", "error.user.phone_already_exists"),
     DUPLICATE_VALUE("error.type.duplicate_value", "error.data.duplicate_value"),
-    INVALID_PREFERRED_LANGUAGE("error.type.invalid_language", "error.user.invalid_preferred_language"),
     BRANCH_ASSIGNMENT_REQUIRED("error.type.invalid_branch", "error.branch.assignment_required"),
     SPECIFIED_BRANCH_NOT_FOUND("error.type.invalid_branch", "error.branch.specified_not_found"),
     ASSIGNED_USER_BRANCH_MISMATCH("error.type.invalid_user", "error.appointment.assigned_user_branch_mismatch"),

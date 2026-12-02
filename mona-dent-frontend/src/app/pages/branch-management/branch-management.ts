@@ -8,7 +8,6 @@ import { PageHeader } from '../../components/page-header/page-header';
 import { BranchForm } from './components/branch-form/branch-form';
 import { ConfirmationDialog } from '../../components/confirmation-dialog/confirmation-dialog';
 import { LucideBuildingComplex, LucidePencil, LucidePlus, LucideTrash } from '@lucide/angular';
-import { TranslatePipe } from '../../core/pipes/translate-pipe';
 import { HttpErrorService } from '../../core/services/http-error-service';
 import { BranchStore } from '../../core/stores/branch-store';
 
@@ -24,7 +23,6 @@ import { BranchStore } from '../../core/stores/branch-store';
     LucidePencil,
     LucidePlus,
     LucideTrash,
-    TranslatePipe,
   ],
   templateUrl: './branch-management.html',
 })
@@ -56,7 +54,7 @@ export class BranchManagement implements OnInit {
         error: (error) => {
           console.error(error);
           this.errorMessage.set(
-            this.httpErrorService.message(error, 'Could not load branches. Please try again.'),
+            this.httpErrorService.message(error, 'Filialele nu s-au putut încărca. Încearcă din nou.'),
           );
         },
       });
@@ -110,7 +108,7 @@ export class BranchManagement implements OnInit {
           this.errorMessage.set(
             this.httpErrorService.message(
               error,
-              'Could not delete the branch. It may still be assigned to users.',
+              'Filiala nu a putut fi ștearsă. Este posibil să fie încă atribuită utilizatorilor.',
             ),
           );
         },

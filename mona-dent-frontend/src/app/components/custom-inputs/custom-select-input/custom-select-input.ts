@@ -1,6 +1,5 @@
 import { Component, ElementRef, input, model, output, viewChild } from '@angular/core';
 import { LucideCheck, LucideChevronDown } from '@lucide/angular';
-import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 
 export interface SelectOption {
   label: string;
@@ -11,7 +10,7 @@ export interface SelectOption {
 
 @Component({
   selector: 'app-custom-select-input',
-  imports: [LucideCheck, LucideChevronDown, TranslatePipe],
+  imports: [LucideCheck, LucideChevronDown],
   templateUrl: './custom-select-input.html',
   styleUrl: './custom-select-input.css',
   host: {
@@ -21,12 +20,12 @@ export interface SelectOption {
 })
 export class CustomSelectInput {
   options = input<SelectOption[]>([]);
-  placeholder = input<string>('Select an option');
+  placeholder = input<string>('Selectează o opțiune');
   value = model<string>('');
   disabled = input<boolean>(false);
   invalid = input<boolean>(false);
   widePanel = input<boolean>(false);
-  searchPlaceholder = input<string>('Search...');
+  searchPlaceholder = input<string>('Caută...');
   searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
   optionList = viewChild<ElementRef<HTMLElement>>('optionList');
 

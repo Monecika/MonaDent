@@ -1,21 +1,21 @@
 <app-base-form
   (close)="closeForm()"
   (submit)="submitForm()"
-  [formTitle]="(isEditing ? 'Edit Patient' : 'New Patient') | translate"
+  [formTitle]="(isEditing ? 'Editează pacientul' : 'Pacient nou')"
   [submitButton]="
     (isSubmitting()
       ? isEditing
-        ? 'Saving...'
+        ? 'Se salvează...'
         : 'Creating...'
       : isEditing
-        ? 'Save Changes'
-        : 'Create Patient') | translate
+        ? 'Salvează modificările'
+        : 'Creează pacientul')
   "
   [submitDisabled]="isSubmitting()"
 >
   <ng-container [formGroup]="form">
     <div>
-      <label for="patient-name">{{ 'Name' | translate }}</label>
+      <label for="patient-name">{{ 'Prenume' }}</label>
       <input
         id="patient-name"
         type="text"
@@ -28,7 +28,7 @@
     </div>
 
     <div>
-      <label for="patient-surname">{{ 'Surname' | translate }}</label>
+      <label for="patient-surname">{{ 'Nume' }}</label>
       <input
         id="patient-surname"
         type="text"
@@ -41,14 +41,14 @@
     </div>
 
     <div>
-      <label for="patient-date-of-birth">{{ 'Date of birth' | translate }}</label>
+      <label for="patient-date-of-birth">{{ 'Data nașterii' }}</label>
       <app-custom-calendar
         [value]="form.controls.dateOfBirth.value"
         [selectedDate]="selectedDateForCalendar()"
         [minYear]="1900"
         [maxYear]="currentYear"
         [invalid]="form.controls.dateOfBirth.invalid && form.controls.dateOfBirth.touched"
-        [placeholder]="'Select date of birth' | translate"
+        [placeholder]="'Selectează data nașterii'"
         (dateSelected)="onDateOfBirthSelected($event)"
       />
 
@@ -58,16 +58,16 @@
           class="mt-1 self-start text-xs text-secondary hover:text-primary"
           (click)="clearDateOfBirth()"
         >
-          {{ 'Clear date' | translate }}
+          {{ 'Șterge data' }}
         </button>
       }
     </div>
 
     <div>
-      <label>{{ 'Gender' | translate }}</label>
+      <label>{{ 'Sex' }}</label>
       <app-custom-select-input
         [options]="genderOptions"
-        [placeholder]="'Select gender' | translate"
+        [placeholder]="'Selectează sexul'"
         [value]="form.controls.gender.value"
         [invalid]="form.controls.gender.invalid && form.controls.gender.touched"
         (valueChange)="setGender($event)"
@@ -75,7 +75,7 @@
     </div>
 
     <div>
-      <label for="patient-phone">{{ 'Phone' | translate }}</label>
+      <label for="patient-phone">{{ 'Telefon' }}</label>
       <input
         id="patient-phone"
         type="tel"
@@ -88,12 +88,12 @@
     </div>
 
     <div>
-      <label for="patient-profession">{{ 'Profession' | translate }} <span class="text-secondary">({{ 'Optional' | translate }})</span></label>
+      <label for="patient-profession">{{ 'Profesia' }} <span class="text-secondary">({{ 'Opțional' }})</span></label>
       <input id="patient-profession" type="text" maxlength="150" formControlName="profession" />
     </div>
 
     <div class="col-span-full">
-      <label for="patient-home-address">{{ 'Home address' | translate }}</label>
+      <label for="patient-home-address">{{ 'Adresa la domiciliu' }}</label>
       <input
         id="patient-home-address"
         type="text"
@@ -106,24 +106,24 @@
     </div>
 
     <div>
-      <label for="patient-allergies">{{ 'Allergies' | translate }} <span class="text-secondary">({{ 'Optional' | translate }})</span></label>
+      <label for="patient-allergies">{{ 'Alergii' }} <span class="text-secondary">({{ 'Opțional' }})</span></label>
       <textarea id="patient-allergies" rows="2" formControlName="allergies"></textarea>
     </div>
 
     <div>
-      <label for="patient-diseases">{{ 'Diseases' | translate }} <span class="text-secondary">({{ 'Optional' | translate }})</span></label>
+      <label for="patient-diseases">{{ 'Boli' }} <span class="text-secondary">({{ 'Opțional' }})</span></label>
       <textarea id="patient-diseases" rows="2" formControlName="diseases"></textarea>
     </div>
 
     @if (validationError) {
       <p class="col-span-full text-sm text-error">
-        {{ validationError | translate }}
+        {{ validationError }}
       </p>
     }
 
     @if (errorMessage()) {
       <p class="col-span-full text-sm text-error">
-        {{ errorMessage() | translate }}
+        {{ errorMessage() }}
       </p>
     }
   </ng-container>

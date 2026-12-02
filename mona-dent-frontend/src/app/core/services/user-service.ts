@@ -24,9 +24,6 @@ export class UserService {
     return this.api.put<UserResponse, UpdateMeRequest>(`${this.endpoint}/me`, request);
   }
 
-  updatePreferredLanguage(language: UserResponse['preferredLanguage']): Observable<UserResponse> {
-    return this.updateMe({ preferredLanguage: language });
-  }
 
   getAllUsers(): Observable<UserResponse[]> {
     return this.api.get<UserResponse[]>(this.endpoint);

@@ -7,15 +7,12 @@ import {
 } from '@lucide/angular';
 import { CustomSelectInput, SelectOption } from '../custom-select-input/custom-select-input';
 import { LocalizedDatePipe } from '../../../core/pipes/localized-date-pipe';
-import { LanguageCode, LanguageService } from '../../../core/services/language-service';
-import { TranslatePipe } from '../../../core/pipes/translate-pipe';
 
 @Component({
   selector: 'app-custom-calendar',
   standalone: true,
   imports: [
     LocalizedDatePipe,
-    TranslatePipe,
     LucideCalendarDays,
     LucideChevronDown,
     LucideChevronLeft,
@@ -39,7 +36,6 @@ export class CustomCalendar {
   maxYear = input<number | null>(null);
   value = input<Date | string | null>(null);
   dateSelected = output<Date>();
-  private readonly languageService = inject(LanguageService);
 
   isOpen = false;
   hasSelectedValue = false;
@@ -48,7 +44,7 @@ export class CustomCalendar {
   viewDate = new Date();
 
   get weekdays(): string[] {
-    const locale = { ro: 'ro-RO', ru: 'ru-RU', en: 'en-GB' }[this.languageService.language()];
+    const locale = 'ro-RO';
     const monday = new Date(Date.UTC(2024, 0, 1));
     return Array.from({ length: 7 }, (_, index) => {
       const date = new Date(monday);
@@ -59,12 +55,7 @@ export class CustomCalendar {
     });
   }
   get monthOptions(): SelectOption[] {
-    const localeByLanguage: Record<LanguageCode, string> = {
-      ro: 'ro-RO',
-      ru: 'ru-RU',
-      en: 'en-GB',
-    };
-    const locale = localeByLanguage[this.languageService.language()];
+    const locale = 'ro-RO';
     return Array.from({ length: 12 }, (_, index) => ({
       label: new Intl.DateTimeFormat(locale, { month: 'long' }).format(new Date(2020, index, 1)),
       value: String(index),

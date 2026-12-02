@@ -1,8 +1,8 @@
 @if (addressToDelete(); as address) {
   <app-confirmation-dialog
-    [title]="text('Remove registered IP address')"
-    [message]="text('Remove this IP address? This computer may lose API access.')"
-    [confirmLabel]="'Delete' | translate"
+    [title]="'Elimină adresa IP înregistrată'"
+    [message]="'Elimini această adresă IP? Acest computer poate pierde accesul la API.'"
+    [confirmLabel]="'Șterge'"
     confirmVariant="danger"
     (confirmed)="confirmDelete()"
     (cancelled)="addressToDelete.set(null)"
@@ -11,25 +11,25 @@
 
 <section class="flex flex-wrap items-center justify-between gap-3">
   <app-page-header
-    [title]="'ADMINISTRATION' | translate"
-    [page]="'IP allowlist' | translate"
-    [note]="text('Register one IPv4 address or a network range to allow its devices to access the API.')"
+    [title]="'ADMINISTRARE'"
+    [page]="'Listă de acces IP'"
+    [note]="'Înregistrează o adresă IPv4 sau un interval de rețea pentru a permite accesul dispozitivelor la API.'"
   />
 </section>
 
 <app-container classes="mt-5">
   <p class="mb-5 rounded-lg bg-accent-bg p-3 text-sm text-secondary">
-    {{ text('The first allowed address must be configured when the server starts. An empty list blocks all API access.') }}
+    {{ "Prima adresă permisă trebuie configurată la pornirea serverului. O listă goală blochează tot accesul la API." }}
   </p>
 
   @if (errorMessage()) {
     <p class="mb-3 rounded-lg bg-error-bg p-3 text-sm text-error" role="alert">
-      {{ errorMessage() | translate }}
+      {{ errorMessage() }}
     </p>
   }
   @if (successMessage()) {
     <p class="mb-3 rounded-lg bg-accent-bg p-3 text-sm text-accent" role="status">
-      {{ successMessage() | translate }}
+      {{ successMessage() }}
     </p>
   }
 
@@ -40,20 +40,20 @@
     (ngSubmit)="saveAddress()"
   >
     <label class="flex flex-col gap-1 text-sm md:contents">
-      <span class="md:col-start-1 md:row-start-1">{{ text('Name / location') }}</span>
+      <span class="md:col-start-1 md:row-start-1">{{ "Nume / locație" }}</span>
       <input
         class="rounded-lg border border-border px-3 py-2 md:col-start-1 md:row-start-2"
         formControlName="name"
         maxlength="100"
-        [placeholder]="text('For example, Chișinău office')"
+        [placeholder]="'De exemplu, sediul din Chișinău'"
       />
       @if (form.controls.name.touched && form.controls.name.invalid) {
-        <span class="text-xs text-error md:col-start-1 md:row-start-3">{{ text('Enter a name (up to 100 characters).') }}</span>
+        <span class="text-xs text-error md:col-start-1 md:row-start-3">{{ "Introdu un nume (maximum 100 de caractere)." }}</span>
       }
     </label>
 
     <label class="flex flex-col gap-1 text-sm md:contents">
-      <span class="md:col-start-2 md:row-start-1">{{ text('IPv4 address or range') }}</span>
+      <span class="md:col-start-2 md:row-start-1">{{ "Adresă IPv4 sau interval" }}</span>
       <input
         class="rounded-lg border border-border px-3 py-2 md:col-start-2 md:row-start-2"
         formControlName="address"
@@ -62,7 +62,7 @@
         placeholder="217.103.33.* or 217.103.33.0/24"
       />
       @if (form.controls.address.touched && form.controls.address.invalid) {
-        <span class="text-xs text-error md:col-start-2 md:row-start-3">{{ text('Enter a valid IPv4 address, wildcard, or CIDR range.') }}</span>
+        <span class="text-xs text-error md:col-start-2 md:row-start-3">{{ "Introdu o adresă IPv4, un wildcard sau un interval CIDR valid." }}</span>
       }
     </label>
 
@@ -75,28 +75,28 @@
         }
         {{
           isSubmitting()
-            ? ('Saving...' | translate)
+            ? ('Se salvează...')
             : editingId()
-              ? ('Save changes' | translate)
-              : text('Register IP address')
+              ? ('Salvează modificările')
+              : "Înregistrează adresa IP"
         }}
       </app-button>
       @if (editingId()) {
-        <app-button variant="basic" (click)="cancelEdit()">{{ 'Cancel' | translate }}</app-button>
+        <app-button variant="basic" (click)="cancelEdit()">{{ 'Anulează' }}</app-button>
       }
     </div>
   </form>
 
   <p class="mb-3 text-xs text-secondary">
-    {{ text('Register a replacement IP before removing the old one.') }}
+    {{ "Înregistrează adresa IP nouă înainte de a o elimina pe cea veche." }}
   </p>
 
   <div class="overflow-x-auto">
     <table class="w-full text-left">
       <thead>
         <tr class="text-xs text-secondary *:pb-2">
-          <th>{{ text('Name / location') }}</th>
-          <th>{{ text('IPv4 address') }}</th>
+          <th>{{ "Nume / locație" }}</th>
+          <th>{{ 'Adresă IPv4' }}</th>
           <th class="w-20"></th>
         </tr>
       </thead>
@@ -117,7 +117,7 @@
                 <app-button
                   variant="basic"
                   [disabled]="isSubmitting() || deletingId() !== null || editingId() !== null"
-                  [attr.aria-label]="text('Edit IP address name')"
+                  [attr.aria-label]="'Editează numele adresei IP'"
                   (click)="editAddress(address)"
                 >
                   <svg lucidePencil class="size-5"></svg>
@@ -125,7 +125,7 @@
                 <app-button
                   variant="basic"
                   [disabled]="addresses().length <= 1 || deletingId() !== null || editingId() !== null"
-                  [attr.aria-label]="text('Remove registered IP address')"
+                  [attr.aria-label]="'Elimină adresa IP înregistrată'"
                   (click)="requestDelete(address)"
                 >
                   <svg lucideTrash class="size-5 text-error"></svg>
@@ -137,9 +137,9 @@
           <tr>
             <td colspan="3" class="py-8 text-center text-sm text-secondary">
               @if (isLoading()) {
-                {{ text('Loading registered IP addresses...') }}
+                {{ "Se încarcă adresele IP înregistrate..." }}
               } @else {
-                {{ text('No IP addresses are registered.') }}
+                {{ "Nu există adrese IP înregistrate." }}
               }
             </td>
           </tr>
@@ -150,7 +150,7 @@
 
   @if (addresses().length === 1) {
     <p class="mt-3 text-xs text-secondary">
-      {{ text('You cannot remove the last registered address. Register another first.') }}
+      {{ "Nu poți elimina ultima adresă înregistrată. Înregistrează mai întâi o altă adresă." }}
     </p>
   }
 </app-container>

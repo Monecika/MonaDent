@@ -12,12 +12,11 @@ import { CreateVisitRequest, VisitResponse } from '../../../../core/models/Visit
 import { UserService } from '../../../../core/services/user-service';
 import { VisitService } from '../../../../core/services/visit-service';
 import { BranchStore } from '../../../../core/stores/branch-store';
-import { TranslatePipe } from '../../../../core/pipes/translate-pipe';
 import { HttpErrorService } from '../../../../core/services/http-error-service';
 
 @Component({
   selector: 'app-visit-form',
-  imports: [ReactiveFormsModule, BaseForm, CustomCalendar, CustomSelectInput, TranslatePipe],
+  imports: [ReactiveFormsModule, BaseForm, CustomCalendar, CustomSelectInput],
   templateUrl: './visit-form.html',
 })
 export class VisitForm {
@@ -71,7 +70,7 @@ export class VisitForm {
             catchError((error) => {
               console.error('Failed to load doctors for visit form:', error);
               this.errorMessage.set(
-                this.httpErrorService.message(error, 'Could not load doctors. Please try again.'),
+                this.httpErrorService.message(error, 'Medicii nu s-au putut încărca. Încearcă din nou.'),
               );
               return EMPTY;
             }),
@@ -95,13 +94,13 @@ export class VisitForm {
     this.form.markAllAsTouched();
 
     if (this.form.invalid) {
-      this.validationError = 'Complete all required fields.';
+      this.validationError = 'Completează toate câmpurile obligatorii.';
       return;
     }
 
     const branch = this.branchStore.selectedBranch();
     if (!branch) {
-      this.errorMessage.set('Select a branch before creating a visit.');
+      this.errorMessage.set('Selectează o filială înainte de a crea o vizită.');
       return;
     }
 
@@ -117,7 +116,7 @@ export class VisitForm {
       !Number.isFinite(durationMinutes) ||
       durationMinutes <= 0
     ) {
-      this.validationError = 'Select a valid visit date, time, and duration.';
+      this.validationError = 'Selectează o dată, o oră și o durată valide pentru vizită.';
       return;
     }
 
@@ -151,7 +150,7 @@ export class VisitForm {
           this.errorMessage.set(
             this.httpErrorService.message(
               error,
-              'Could not create visit. Check the details and try again.',
+              'Vizita nu a putut fi creată. Verifică detaliile și încearcă din nou.',
             ),
           );
         },
