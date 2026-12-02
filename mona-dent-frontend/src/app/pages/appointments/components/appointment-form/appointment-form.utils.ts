@@ -1,18 +1,7 @@
-import { CreatePatientRequest, PatientGender } from '../../../../core/models/patient';
 import { AppointmentStatus } from '../../../../core/models/appointment';
 
 export interface AppointmentFormValues {
-  isPatientNotRegistered: boolean;
   patientId: string;
-  newPatientName: string;
-  newPatientSurname: string;
-  newPatientDateOfBirth: string;
-  newPatientGender: PatientGender | '';
-  newPatientHomeAddress: string;
-  newPatientAllergies: string;
-  newPatientDiseases: string;
-  newPatientProfession: string;
-  newPatientPhone: string;
   selectedDate: Date;
   duration: string;
   time: string;
@@ -25,7 +14,6 @@ export interface AppointmentFormValues {
 export interface PreparedAppointmentForm {
   appointmentDate: Date;
   durationMinutes: number;
-  newPatient?: CreatePatientRequest;
 }
 
 export type AppointmentFormPreparation =
@@ -49,35 +37,5 @@ export function prepareAppointmentForm(values: AppointmentFormValues): Appointme
     return { value: null, error: 'Selectează o dată și o durată valide pentru programare.' };
   }
 
-  let newPatient: CreatePatientRequest | undefined;
-  if (values.isPatientNotRegistered) {
-    const today = new Date();
-    const todayString = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-    if (values.newPatientDateOfBirth > todayString) {
-      return { value: null, error: 'Data nașterii nu poate fi în viitor.' };
-    }
-
-    const name = values.newPatientName.trim();
-    const surname = values.newPatientSurname.trim();
-    const phone = values.newPatientPhone.trim();
-    const homeAddress = values.newPatientHomeAddress.trim();
-    const gender = values.newPatientGender;
-    if (!name || !surname || !phone || !homeAddress || !gender) {
-      return { value: null, error: 'Completează toate câmpurile obligatorii ale pacientului.' };
-    }
-
-    newPatient = {
-      name,
-      surname,
-      dateOfBirth: values.newPatientDateOfBirth,
-      gender,
-      homeAddress,
-      allergies: values.newPatientAllergies.trim(),
-      diseases: values.newPatientDiseases.trim(),
-      profession: values.newPatientProfession.trim(),
-      phone,
-    };
-  }
-
-  return { value: { appointmentDate, durationMinutes, newPatient }, error: null };
+  return { value: { appointmentDate, durationMinutes }, error: null };
 }

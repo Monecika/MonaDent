@@ -1,15 +1,24 @@
 <app-popup (close)="closeForm()">
-  <div class="w-full max-w-xl">
-    <h3 class="mt-5 text-xl font-medium">{{ formTitle() }}</h3>
+  <div
+    class="mx-auto flex max-h-[calc(100dvh-7rem)] min-h-0 w-full flex-col"
+    [class.max-w-xl]="formWidth() === 'compact'"
+    [class.max-w-3xl]="formWidth() === 'wide'"
+  >
+    <h3 class="shrink-0 px-1 pt-3 text-xl font-semibold">{{ formTitle() }}</h3>
     <form
-      class="mt-5 grid grid-cols-1 gap-x-1 gap-y-3 sm:grid-cols-2 *:flex *:flex-col *:gap-1"
+      class="mt-4 flex min-h-0 flex-1 flex-col"
       autocomplete="off"
       (submit)="submitForm($event)"
     >
+      <div
+        class="grid min-h-0 flex-1 grid-cols-1 content-start gap-x-3 gap-y-3 overflow-y-auto px-1 pb-4 sm:grid-cols-2 [&>div]:flex [&>div]:min-w-0 [&>div]:flex-col [&>div]:gap-1"
+      >
+        <ng-content />
+      </div>
 
-      <ng-content />
-
-      <div class="col-span-full grid! grid-cols-2! items-center gap-2 w-full">
+      <div
+        class="grid shrink-0 grid-cols-2 items-center gap-2 bg-white px-1 pt-4"
+      >
         <div class="flex flex-col gap-1">
           <ng-content select=".form-actions-left" />
         </div>

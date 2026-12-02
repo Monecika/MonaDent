@@ -66,6 +66,12 @@ export class PatientDataImportService {
           homeAddress: sourcePatient.homeAddress,
           allergies: sourcePatient.allergies ?? '',
           diseases: sourcePatient.diseases ?? '',
+          diagnosis: sourcePatient.diagnosis ?? '',
+          complaints: sourcePatient.complaints ?? '',
+          medicalHistory: sourcePatient.medicalHistory ?? '',
+          currentIllness: sourcePatient.currentIllness ?? '',
+          objectiveExam: sourcePatient.objectiveExam ?? '',
+          oralCavityExam: sourcePatient.oralCavityExam ?? '',
           profession: sourcePatient.profession ?? '',
           phone: sourcePatient.phone,
         };
