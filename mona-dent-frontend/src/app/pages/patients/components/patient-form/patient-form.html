@@ -2,15 +2,15 @@
   formWidth="wide"
   (close)="closeForm()"
   (submit)="submitForm()"
-  [formTitle]="(isEditing ? 'Editează pacientul' : 'Pacient nou')"
+  [formTitle]="isEditing ? 'Editează pacientul' : 'Pacient nou'"
   [submitButton]="
-    (isSubmitting()
+    isSubmitting()
       ? isEditing
         ? 'Se salvează...'
         : 'Se creează...'
       : isEditing
         ? 'Salvează modificările'
-        : 'Creează pacientul')
+        : 'Creează pacientul'
   "
   [submitDisabled]="isSubmitting()"
 >
@@ -89,7 +89,9 @@
     </div>
 
     <div>
-      <label for="patient-profession">{{ 'Profesia' }} <span class="text-secondary">({{ 'Opțional' }})</span></label>
+      <label for="patient-profession"
+        >{{ 'Profesia' }} <span class="text-secondary">({{ 'Opțional' }})</span></label
+      >
       <input id="patient-profession" type="text" maxlength="150" formControlName="profession" />
     </div>
 
@@ -102,56 +104,129 @@
         required
         autocomplete="street-address"
         formControlName="homeAddress"
-        [class.border-error]="form.controls.homeAddress.invalid && form.controls.homeAddress.touched"
+        [class.border-error]="
+          form.controls.homeAddress.invalid && form.controls.homeAddress.touched
+        "
       />
     </div>
 
-    <div>
-      <label for="patient-allergies">{{ 'Alergii' }} <span class="text-secondary">({{ 'Opțional' }})</span></label>
-      <textarea id="patient-allergies" rows="2" formControlName="allergies"></textarea>
-    </div>
+    <details class="col-span-full rounded-xl border border-border">
+      <summary
+        class="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 [&::-webkit-details-marker]:hidden"
+      >
+        <span>
+          <span class="block text-sm font-semibold text-primary">{{
+            'Informații medicale (opțional)'
+          }}</span>
+          <span class="mt-1 block text-xs text-secondary">{{
+            'Completează ce cunoști acum. Poți actualiza ulterior.'
+          }}</span>
+        </span>
+        <span class="shrink-0 text-sm font-medium text-accent">{{ 'Afișează' }}</span>
+      </summary>
 
-    <div>
-      <label for="patient-diseases">{{ 'Boli' }} <span class="text-secondary">({{ 'Opțional' }})</span></label>
-      <textarea id="patient-diseases" rows="2" formControlName="diseases"></textarea>
-    </div>
+      <div class="grid grid-cols-1 gap-3 border-t border-border p-4 sm:grid-cols-2">
+        <div class="flex min-w-0 flex-col gap-1">
+          <label for="patient-allergies"
+            >{{ 'Alergii' }} <span class="text-secondary">({{ 'Opțional' }})</span></label
+          >
+          <textarea
+            id="patient-allergies"
+            rows="2"
+            class="w-full resize-y"
+            formControlName="allergies"
+          ></textarea>
+        </div>
 
-    <section class="col-span-full grid grid-cols-1 gap-3 border-t border-border pt-4 sm:grid-cols-2">
-      <div class="col-span-full">
-        <h4 class="text-sm font-semibold text-primary">{{ 'Informații medicale' }}</h4>
-        <p class="mt-1 text-xs text-secondary">{{ 'Completează informațiile cunoscute. Pot fi actualizate ulterior.' }}</p>
+        <div class="flex min-w-0 flex-col gap-1">
+          <label for="patient-diseases"
+            >{{ 'Boli' }} <span class="text-secondary">({{ 'Opțional' }})</span></label
+          >
+          <textarea
+            id="patient-diseases"
+            rows="2"
+            class="w-full resize-y"
+            formControlName="diseases"
+          ></textarea>
+        </div>
+
+        <div class="flex min-w-0 flex-col gap-1">
+          <label for="patient-diagnosis"
+            >{{ 'Diagnosticul' }} <span class="text-secondary">({{ 'Opțional' }})</span></label
+          >
+          <textarea
+            id="patient-diagnosis"
+            rows="2"
+            class="min-h-20 w-full resize-y"
+            formControlName="diagnosis"
+          ></textarea>
+        </div>
+
+        <div class="flex min-w-0 flex-col gap-1">
+          <label for="patient-complaints"
+            >{{ 'Acuze' }} <span class="text-secondary">({{ 'Opțional' }})</span></label
+          >
+          <textarea
+            id="patient-complaints"
+            rows="2"
+            class="min-h-20 w-full resize-y"
+            formControlName="complaints"
+          ></textarea>
+        </div>
+
+        <div class="flex min-w-0 flex-col gap-1">
+          <label for="patient-medical-history"
+            >{{ 'Boli antecedente și concomitente' }}
+            <span class="text-secondary">({{ 'Opțional' }})</span></label
+          >
+          <textarea
+            id="patient-medical-history"
+            rows="2"
+            class="min-h-20 w-full resize-y"
+            formControlName="medicalHistory"
+          ></textarea>
+        </div>
+
+        <div class="flex min-w-0 flex-col gap-1">
+          <label for="patient-current-illness"
+            >{{ 'Evaluarea bolii actuale' }}
+            <span class="text-secondary">({{ 'Opțional' }})</span></label
+          >
+          <textarea
+            id="patient-current-illness"
+            rows="2"
+            class="min-h-20 w-full resize-y"
+            formControlName="currentIllness"
+          ></textarea>
+        </div>
+
+        <div class="flex min-w-0 flex-col gap-1">
+          <label for="patient-objective-exam"
+            >{{ 'Date obiective / examen exterior' }}
+            <span class="text-secondary">({{ 'Opțional' }})</span></label
+          >
+          <textarea
+            id="patient-objective-exam"
+            rows="2"
+            class="min-h-20 w-full resize-y"
+            formControlName="objectiveExam"
+          ></textarea>
+        </div>
+
+        <div class="flex min-w-0 flex-col gap-1">
+          <label for="patient-oral-cavity-exam"
+            >{{ 'Examinarea cavității bucale / starea dinților' }}
+            <span class="text-secondary">({{ 'Opțional' }})</span></label
+          >
+          <textarea
+            id="patient-oral-cavity-exam"
+            rows="2"
+            class="min-h-20 w-full resize-y"
+            formControlName="oralCavityExam"
+          ></textarea>
+        </div>
       </div>
-
-      <div>
-        <label for="patient-diagnosis">{{ 'Diagnosticul' }} <span class="text-secondary">({{ 'Opțional' }})</span></label>
-        <textarea id="patient-diagnosis" rows="2" class="min-h-20 resize-y" formControlName="diagnosis"></textarea>
-      </div>
-
-      <div>
-        <label for="patient-complaints">{{ 'Acuze' }} <span class="text-secondary">({{ 'Opțional' }})</span></label>
-        <textarea id="patient-complaints" rows="2" class="min-h-20 resize-y" formControlName="complaints"></textarea>
-      </div>
-
-      <div>
-        <label for="patient-medical-history">{{ 'Boli antecedente și concomitente' }} <span class="text-secondary">({{ 'Opțional' }})</span></label>
-        <textarea id="patient-medical-history" rows="2" class="min-h-20 resize-y" formControlName="medicalHistory"></textarea>
-      </div>
-
-      <div>
-        <label for="patient-current-illness">{{ 'Evaluarea bolii actuale' }} <span class="text-secondary">({{ 'Opțional' }})</span></label>
-        <textarea id="patient-current-illness" rows="2" class="min-h-20 resize-y" formControlName="currentIllness"></textarea>
-      </div>
-
-      <div>
-        <label for="patient-objective-exam">{{ 'Date obiective / examen exterior' }} <span class="text-secondary">({{ 'Opțional' }})</span></label>
-        <textarea id="patient-objective-exam" rows="2" class="min-h-20 resize-y" formControlName="objectiveExam"></textarea>
-      </div>
-
-      <div>
-        <label for="patient-oral-cavity-exam">{{ 'Examinarea cavității bucale / starea dinților' }} <span class="text-secondary">({{ 'Opțional' }})</span></label>
-        <textarea id="patient-oral-cavity-exam" rows="2" class="min-h-20 resize-y" formControlName="oralCavityExam"></textarea>
-      </div>
-    </section>
+    </details>
 
     @if (validationError) {
       <p class="col-span-full text-sm text-error">
