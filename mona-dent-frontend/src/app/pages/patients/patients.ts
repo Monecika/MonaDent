@@ -18,7 +18,7 @@ import { LocalizedDatePipe } from '../../core/pipes/localized-date-pipe';
 import { HttpErrorService } from '../../core/services/http-error-service';
 import { PatientDataExportEntry, PatientDataExportService } from '../../core/services/patient-data-export-service';
 import { PatientDataImportService } from '../../core/services/patient-data-import-service';
-import { PatientDataImportResult } from '../../core/services/patient-data-import-service';
+import { PatientDataImportResult } from '../../core/services/patient-data-import.models';
 
 interface PatientSummary {
   lastVisit: VisitResponse | null;

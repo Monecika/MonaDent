@@ -18,7 +18,6 @@ import {
 } from 'rxjs';
 import {
   AppointmentResponse,
-  AppointmentStatus,
   UpdateAppointmentRequest,
 } from '../../../../core/models/Appointment';
 import { Branch } from '../../../../core/models/Branch';
@@ -33,6 +32,7 @@ import { CustomSelectInput } from '../../../../components/custom-inputs/custom-s
 import { AppointmentForm, AppointmentFormData } from '../appointment-form/appointment-form';
 import { Loader } from '../../../../components/loader/loader';
 import { HttpErrorService } from '../../../../core/services/http-error-service';
+import { CalendarEvent, toCalendarEvent } from './appointment-calendar.utils';
 import {
   ChangeDetectorRef,
   Component,
@@ -48,25 +48,6 @@ import {
 
 type EventDropArg = Parameters<NonNullable<CalendarOptions['eventDrop']>>[0];
 type EventResizeArg = Parameters<NonNullable<CalendarOptions['eventResize']>>[0];
-
-interface CalendarEvent {
-  id: string;
-  title: string;
-  start: Date;
-  end: Date;
-  color: string;
-  backgroundColor: string;
-  borderColor: string;
-  extendedProps: {
-    employeeId: string;
-    employeeName: string;
-    patientId: string;
-    patientName: string;
-    description: string;
-    notes: string;
-    status: AppointmentStatus;
-  };
-}
 
 @Component({
   selector: 'app-calendar',
@@ -277,7 +258,7 @@ export class CalendarComponent implements OnInit, AfterViewInit {
   }
 
   onAppointmentSaved(appointment: AppointmentResponse): void {
-    const event = this.toEvent(appointment, this.doctorsByName);
+    const event = toCalendarEvent(appointment, this.doctorsById, this.doctorsByName, this.doctorColors);
     if (!event) return;
 
     this.allEvents = [...this.allEvents.filter((item) => item.id !== event.id), event];
@@ -325,7 +306,9 @@ export class CalendarComponent implements OnInit, AfterViewInit {
       doctors.map((doctor) => [doctor.doctorId, doctor.calendarColor]),
     );
     this.allEvents = appointments
-      .map((appointment) => this.toEvent(appointment, this.doctorsByName))
+      .map((appointment) =>
+        toCalendarEvent(appointment, this.doctorsById, this.doctorsByName, this.doctorColors),
+      )
       .filter((event): event is CalendarEvent => event !== null);
     this.applyFilter();
   }
@@ -364,50 +347,6 @@ export class CalendarComponent implements OnInit, AfterViewInit {
 
   private doctorLabel(id: string): string {
     return this.doctorOptions.find((option) => option.value === id)?.label ?? '';
-  }
-
-  private toEvent(
-    appointment: AppointmentResponse,
-    doctorsByName: Map<string, DoctorResponse>,
-  ): CalendarEvent | null {
-    const start = new Date(appointment.appointmentDate);
-    if (
-      Number.isNaN(start.getTime()) ||
-      !Number.isFinite(appointment.durationMinutes) ||
-      appointment.durationMinutes <= 0
-    ) {
-      return null;
-    }
-
-    const patientName = appointment.patient
-      ? `${appointment.patient.name} ${appointment.patient.surname}`.trim()
-      : 'Unknown patient';
-    const doctor =
-      this.doctorsById.get(appointment.employee.employeeId) ??
-      doctorsByName.get(
-        `${appointment.employee.name} ${appointment.employee.surname}`.trim().toLowerCase(),
-      );
-    const employeeId = doctor?.doctorId ?? appointment.employee.employeeId;
-    const color = doctor?.calendarColor ?? this.doctorColors.get(employeeId) ?? '#2856d8';
-
-    return {
-      id: appointment.appointmentId,
-      title: patientName,
-      start,
-      end: new Date(start.getTime() + appointment.durationMinutes * 60_000),
-      color,
-      backgroundColor: color,
-      borderColor: color,
-      extendedProps: {
-        employeeId,
-        employeeName: `${appointment.employee.name} ${appointment.employee.surname}`.trim(),
-        patientId: appointment.patient.patientId ?? appointment.patient?.patientId ?? '',
-        patientName,
-        description: appointment.description ?? '',
-        notes: appointment.notes ?? '',
-        status: appointment.status,
-      },
-    };
   }
 
   private applyFilter(): void {

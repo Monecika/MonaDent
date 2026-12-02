@@ -37,32 +37,23 @@ import {
 import { Container } from '../../../../components/container/container';
 import { LocalizedDatePipe } from '../../../../core/pipes/localized-date-pipe';
 import { HttpErrorService } from '../../../../core/services/http-error-service';
-
-type ToothArch = 'upper' | 'lower';
-
-interface Tooth {
-  number: number;
-  arch: ToothArch;
-  type: 'PRIMARY' | 'PERMANENT';
-  kind: 'molar' | 'premolar' | 'canine' | 'incisor';
-}
-
-interface ToothRecord {
-  toothId: string;
-  number: number;
-  arch: ToothArch;
-  type: 'PRIMARY' | 'PERMANENT';
-  kind: Tooth['kind'];
-  findings: ToothFinding[];
-  mobilityGrade: MobilityGrade | null;
-  notes: string;
-}
-
-interface ToothOption {
-  number: number;
-  type: ToothType;
-  replacesToothNumber: number | null;
-}
+import {
+  isMidline as toothIsMidline,
+  sameToothPosition,
+  teethInArch,
+  Tooth,
+  ToothRecord,
+  toothOptions,
+  toToothRecord,
+} from './tooth-chart.utils';
+import {
+  historyEventDescription,
+  historyEventDescriptionHtml,
+  historyEventLabel,
+  historyToothTypeLabel,
+  historyValueLabel,
+  mobilityHistoryLabel,
+} from './tooth-history-presentation';
 
 @Component({
   selector: 'app-overview',
@@ -123,10 +114,13 @@ export class Overview {
       this.toothError.set(this.initialToothError());
       this.toothHistoryError.set(this.initialToothHistoryError());
       this.toothRecords.set(
-        Object.fromEntries(teeth.map((tooth) => [tooth.toothNumber, this.toothRecord(tooth)])),
+        Object.fromEntries(teeth.map((tooth) => [tooth.toothNumber, toToothRecord(tooth)])),
       );
       const firstTooth = untracked(
-        () => this.teethInArch('upper')[0] ?? this.teethInArch('lower')[0] ?? null,
+        () =>
+          teethInArch(Object.values(this.toothRecords()), 'upper')[0] ??
+          teethInArch(Object.values(this.toothRecords()), 'lower')[0] ??
+          null,
       );
       this.selectedToothNumber.set(firstTooth?.number ?? 0);
       this.toothNotesDraft.set(
@@ -177,9 +171,11 @@ export class Overview {
       { value: 'PRIMARY', label: 'Temporar' },
     ];
   });
-  readonly upperTeeth = computed(() => this.teethInArch('upper'));
-  readonly lowerTeeth = computed(() => this.teethInArch('lower'));
-  readonly availableToothOptions = computed(() => this.toothOptions(this.newToothType()));
+  readonly upperTeeth = computed(() => teethInArch(Object.values(this.toothRecords()), 'upper'));
+  readonly lowerTeeth = computed(() => teethInArch(Object.values(this.toothRecords()), 'lower'));
+  readonly availableToothOptions = computed(() =>
+    toothOptions(Object.values(this.toothRecords()), this.newToothType()),
+  );
   readonly availableToothSelectOptions = computed<SelectOption[]>(() =>
     this.availableToothOptions().map((option) => {
         return {
@@ -253,12 +249,12 @@ export class Overview {
           this.toothRecords.update((records) => {
             const updatedRecords = Object.fromEntries(
               Object.entries(records).filter(
-                ([, tooth]) => !this.samePosition(tooth.number, addedTooth.toothNumber),
+                ([, tooth]) => !sameToothPosition(tooth.number, addedTooth.toothNumber),
               ),
             );
             return {
               ...updatedRecords,
-              [addedTooth.toothNumber]: this.toothRecord(addedTooth),
+              [addedTooth.toothNumber]: toToothRecord(addedTooth),
             };
           });
           this.selectedToothNumber.set(addedTooth.toothNumber);
@@ -401,9 +397,8 @@ export class Overview {
     return grade ? ['', 'I', 'II', 'III'][grade] : '';
   }
 
-  mobilityHistoryLabel(grade: number | null | undefined): string {
-    const gradeName = grade ? ['I', 'II', 'III'][grade - 1] : null;
-    return gradeName ? `Mobilitate — gradul ${gradeName}` : 'Fără mobilitate';
+  mobilityHistoryLabel(grade: MobilityGrade | null | undefined): string {
+    return mobilityHistoryLabel(grade);
   }
 
   isNotAssessed(tooth: Tooth): boolean {
@@ -503,23 +498,6 @@ export class Overview {
     return this.hasFinding(tooth, 'FILLING');
   }
 
-  private toothRecord(tooth: PatientToothResponse): ToothRecord {
-    const number = tooth.toothNumber;
-    const quadrant = Math.floor(number / 10);
-    const type = tooth.toothType;
-
-    return {
-      toothId: tooth.toothId,
-      number,
-      arch: [1, 2, 5, 6].includes(quadrant) ? 'upper' : 'lower',
-      type,
-      kind: this.toothKind(number % 10, type),
-      findings: tooth.findings ?? ['NOT_ASSESSED'],
-      mobilityGrade: tooth.mobilityGrade ?? null,
-      notes: tooth.notes ?? '',
-    };
-  }
-
   private saveTooth(request: UpdatePatientToothRequest): void {
     const patientId = this.patientId();
     const current = this.selectedToothRecord();
@@ -542,7 +520,7 @@ export class Overview {
         next: (updatedTooth) => {
           this.toothRecords.update((records) => ({
             ...records,
-            [updatedTooth.toothNumber]: this.toothRecord(updatedTooth),
+          [updatedTooth.toothNumber]: toToothRecord(updatedTooth),
           }));
           this.toothFindingsDraft.set(null);
           this.toothMobilityDraft.set(null);
@@ -562,102 +540,23 @@ export class Overview {
   }
 
   historyEventLabel(eventType: string): string {
-    const labels: Record<string, string> = {
-      TOOTH_ADDED: 'Dinte adăugat',
-      TOOTH_REPLACED: 'Dinte înlocuit',
-      TOOTH_UPDATED: 'Dinte actualizat',
-    };
-    return labels[eventType] ?? 'Modificare a dintelui';
+    return historyEventLabel(eventType);
   }
 
   historyEventDescription(event: PatientToothHistoryResponse): string {
-    const format = (template: string, values: Record<string, string>) =>
-      Object.entries(values).reduce(
-        (message, [key, value]) => message.replaceAll(`{${key}}`, value),
-        template,
-      );
-    const type = this.historyToothTypeLabel(event.toothType);
-
-    if (event.eventType === 'TOOTH_ADDED') {
-      return format('A fost adăugat dintele {number} ({type}).', {
-        number: String(event.toothNumber),
-        type,
-      });
-    }
-    if (event.eventType === 'TOOTH_REPLACED') {
-      return format('Dintele {previous} ({previousType}) a fost înlocuit cu dintele {current} ({currentType}).', {
-        previous: String(event.previousToothNumber ?? event.toothNumber),
-        previousType: this.historyToothTypeLabel(event.previousToothType),
-        current: String(event.toothNumber),
-        currentType: type,
-      });
-    }
-
-    const changes: string[] = [];
-    if (JSON.stringify(event.oldFindings) !== JSON.stringify(event.newFindings)) {
-      changes.push(format('Constatările s-au schimbat din {old} în {new}.', {
-        old: event.oldFindings.map((finding) => this.historyValueLabel(finding)).join(', '),
-        new: event.newFindings.map((finding) => this.historyValueLabel(finding)).join(', '),
-      }));
-    }
-    if (event.oldMobilityGrade !== event.newMobilityGrade) {
-      changes.push(format('Mobilitatea s-a schimbat din {old} în {new}.', {
-        old: this.mobilityHistoryLabel(event.oldMobilityGrade),
-        new: this.mobilityHistoryLabel(event.newMobilityGrade),
-      }));
-    }
-    if (changes.length) return changes.join(' ');
-    if (/notes updated/i.test(event.description ?? '')) {
-      return 'Notele au fost actualizate.';
-    }
-    return 'Fișa dintelui a fost actualizată.';
+    return historyEventDescription(event);
   }
 
   historyEventDescriptionHtml(event: PatientToothHistoryResponse): string {
-    const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (character) => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-    })[character]!);
-    const boldChange = (template: string, oldValue: string, newValue: string) =>
-      template
-        .replace('{old}', `<strong>${escapeHtml(oldValue)}</strong>`)
-        .replace('{new}', `<strong>${escapeHtml(newValue)}</strong>`);
-    const changes: string[] = [];
-
-    if (JSON.stringify(event.oldFindings) !== JSON.stringify(event.newFindings)) {
-      changes.push(boldChange(
-        'Constatările s-au schimbat din {old} în {new}.',
-        event.oldFindings.map((finding) => this.historyValueLabel(finding)).join(', '),
-        event.newFindings.map((finding) => this.historyValueLabel(finding)).join(', '),
-      ));
-    }
-    if (event.oldMobilityGrade !== event.newMobilityGrade) {
-      changes.push(boldChange(
-        'Mobilitatea s-a schimbat din {old} în {new}.',
-        this.mobilityHistoryLabel(event.oldMobilityGrade),
-        this.mobilityHistoryLabel(event.newMobilityGrade),
-      ));
-    }
-
-    return changes.length ? changes.join('<br>') : escapeHtml(this.historyEventDescription(event));
+    return historyEventDescriptionHtml(event);
   }
 
   historyValueLabel(value: string | null | undefined): string {
-    if (!value) return '—';
-    const labels: Record<string, string> = {
-      NOT_ASSESSED: 'Neevaluat', HEALTHY: 'Sănătos', CARIES: 'Carie', PULPITIS: 'Pulpită',
-      PERIODONTITIS: 'Periodontită', PERIODONTAL_DISEASE: 'Parodontoză', ROOT_PROBLEM: 'Problemă la rădăcină',
-      FILLING: 'Plombă', CROWN: 'Coroană', IMPLANT: 'Implant', MISSING: 'Lipsește',
-    };
-    if (labels[value]) return labels[value];
-    return value
-      .toLowerCase()
-      .replaceAll('_', ' ')
-      .replace(/\b\w/g, (letter) => letter.toUpperCase());
+    return historyValueLabel(value);
   }
 
   historyToothTypeLabel(type: ToothType | null | undefined): string {
-    if (!type) return 'Dentiție anterioară';
-    return type === 'PRIMARY' ? 'Temporar' : 'Permanent';
+    return historyToothTypeLabel(type);
   }
 
   previousToothHistoryPage(): void {
@@ -703,68 +602,6 @@ export class Overview {
   }
 
   isMidline(tooth: Tooth, previousTooth?: Tooth): boolean {
-    if (!previousTooth) return false;
-    return this.isRightSide(tooth) !== this.isRightSide(previousTooth);
-  }
-
-  private teethInArch(arch: ToothArch): Tooth[] {
-    return Object.values(this.toothRecords())
-      .filter((tooth) => tooth.arch === arch)
-      .sort((a, b) => {
-        const sideDifference = Number(this.isRightSide(a)) - Number(this.isRightSide(b));
-        if (sideDifference !== 0) return -sideDifference;
-
-        const positionDifference = (a.number % 10) - (b.number % 10);
-        const sameOrdering = this.isRightSide(a) ? -positionDifference : positionDifference;
-        if (sameOrdering !== 0) return sameOrdering;
-
-        return a.type.localeCompare(b.type);
-      });
-  }
-
-  private isRightSide(tooth: Tooth): boolean {
-    const quadrant = Math.floor(tooth.number / 10);
-    return tooth.arch === 'upper'
-      ? quadrant === 1 || quadrant === 5
-      : quadrant === 4 || quadrant === 8;
-  }
-
-  private toothKind(position: number, type: ToothRecord['type']): Tooth['kind'] {
-    if (position <= 2) return 'incisor';
-    if (position === 3) return 'canine';
-    if (type === 'PERMANENT' && position <= 5) return 'premolar';
-    return 'molar';
-  }
-
-  private toothOptions(type: ToothType): ToothOption[] {
-    const records = Object.values(this.toothRecords());
-    const quadrants = type === 'PERMANENT' ? [1, 2, 3, 4] : [5, 6, 7, 8];
-    const lastPosition = type === 'PERMANENT' ? 8 : 5;
-
-    return quadrants.flatMap((quadrant) =>
-      Array.from({ length: lastPosition }, (_, index) => {
-        const number = quadrant * 10 + index + 1;
-        const existing = records.find((tooth) => tooth.number === number);
-        if (existing) return null;
-
-        const replacement = records.find((tooth) => this.samePosition(tooth.number, number));
-        return {
-          number,
-          type,
-          replacesToothNumber: replacement?.number ?? null,
-        };
-      }).filter((option): option is ToothOption => option !== null),
-    );
-  }
-
-  private samePosition(firstNumber: number, secondNumber: number): boolean {
-    const firstQuadrant = Math.floor(firstNumber / 10);
-    const secondQuadrant = Math.floor(secondNumber / 10);
-    const firstPermanentQuadrant = firstQuadrant >= 5 ? firstQuadrant - 4 : firstQuadrant;
-    const secondPermanentQuadrant = secondQuadrant >= 5 ? secondQuadrant - 4 : secondQuadrant;
-
-    return (
-      firstPermanentQuadrant === secondPermanentQuadrant && firstNumber % 10 === secondNumber % 10
-    );
+    return toothIsMidline(tooth, previousTooth);
   }
 }
