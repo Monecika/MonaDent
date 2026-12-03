@@ -1,27 +1,25 @@
 <app-base-form
   (close)="closeForm()"
   (submit)="submitForm()"
-  [formTitle]="(isEditing ? 'Editează filiala' : 'Filială nouă')"
-  [submitButton]="(isSubmitting ? 'Se salvează...' : isEditing ? 'Salvează modificările' : 'Creează filiala')"
+  [formTitle]="(isEditing ? 'Edit branch' : 'New branch')"
+  [submitButton]="(isSubmitting ? 'Saving...' : isEditing ? 'Save changes' : 'Create branch')"
 >
   <ng-container [formGroup]="form">
     <div class="col-span-full">
-      <label for="branch-name">{{ 'Numele filialei' }}</label>
+      <label for="branch-name">{{ 'Branch name' }}</label>
       <input
         id="branch-name"
         type="text"
         formControlName="name"
-        autocomplete="off"
       />
     </div>
 
     <div class="col-span-full">
-      <label for="branch-address">{{ 'Adresă' }}</label>
+      <label for="branch-address">{{ 'Address' }}</label>
       <input
         id="branch-address"
         type="text"
         formControlName="address"
-        autocomplete="off"
       />
     </div>
   </ng-container>

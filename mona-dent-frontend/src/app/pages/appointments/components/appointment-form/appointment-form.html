@@ -1,8 +1,8 @@
 <app-base-form
   (close)="closeForm()"
   (submit)="submitForm()"
-  [formTitle]="(isEditing ? 'Editează programarea' : 'Programare nouă')"
-  [submitButton]="(isSubmitting() ? 'Se salvează...' : isEditing ? 'Salvează modificările' : 'Creează programarea')"
+  [formTitle]="(isEditing ? 'Edit appointment' : 'New appointment')"
+  [submitButton]="(isSubmitting() ? 'Saving...' : isEditing ? 'Save changes' : 'Create appointment')"
   [submitDisabled]="isSubmitting()"
 >
   <ng-container [formGroup]="form">
@@ -16,9 +16,9 @@
 
     <div class="col-span-full flex flex-col gap-2">
       <div>
-        <label>{{ 'Pacient' }}</label>
+        <label>{{ 'Patient' }}</label>
         <app-custom-select-input
-          [placeholder]="'Selectează pacientul'"
+          [placeholder]="'Select patient'"
           [options]="patientOptions"
           [value]="form.controls.patientId.value"
           [invalid]="form.controls.patientId.invalid && form.controls.patientId.touched"
@@ -26,12 +26,12 @@
         />
       </div>
       <button type="button" class="self-start text-sm font-medium text-accent hover:underline" (click)="isPatientFormOpen.set(true)">
-        {{ '+ Înregistrează pacient nou' }}
+        {{ '+ Register new patient' }}
       </button>
     </div>
 
     <div>
-      <label>{{ 'Data' }}</label>
+      <label>{{ 'Date' }}</label>
       <app-custom-calendar
         [selectedDate]="form.controls.selectedDate.value"
         (dateSelected)="form.controls.selectedDate.setValue($event)"
@@ -39,9 +39,9 @@
     </div>
 
     <div>
-      <label>{{ 'Ora' }}</label>
+      <label>{{ 'Time' }}</label>
       <app-custom-select-input
-        [placeholder]="'Selectează ora'"
+        [placeholder]="'Select a time'"
         [options]="timeOptions"
         [value]="form.controls.time.value"
         [invalid]="form.controls.time.invalid && form.controls.time.touched"
@@ -52,7 +52,7 @@
     <div>
       <label>{{ 'Durata' }}</label>
       <app-custom-select-input
-        [placeholder]="'Selectează durata'"
+        [placeholder]="'Select a duration'"
         [options]="durationOptions"
         [value]="form.controls.duration.value"
         (valueChange)="form.controls.duration.setValue($event)"
@@ -60,9 +60,9 @@
     </div>
 
     <div>
-      <label>{{ 'Medic' }}</label>
+      <label>{{ 'Doctor' }}</label>
       <app-custom-select-input
-        [placeholder]="'Selectează medicul'"
+        [placeholder]="'Select a doctor'"
         [options]="doctorOptions"
         [value]="form.controls.doctorId.value"
         [invalid]="form.controls.doctorId.invalid && form.controls.doctorId.touched"
@@ -72,9 +72,9 @@
 
     @if (isEditing) {
       <div>
-        <label>{{ 'Starea programării' }}</label>
+        <label>{{ 'Appointment status' }}</label>
         <app-custom-select-input
-          [placeholder]="'Selectează starea'"
+          [placeholder]="'Select a status'"
           [options]="statusOptions"
           [value]="form.controls.status.value"
           (valueChange)="changeStatus($event)"
@@ -88,7 +88,7 @@
         </div>
 
         <div class="flex flex-col gap-1">
-          <label for="notes">{{ 'Note' }}</label>
+          <label for="notes">{{ 'Notes' }}</label>
           <input id="notes" type="text" formControlName="notes" />
         </div>
       </div>
@@ -99,7 +99,7 @@
       </div>
 
       <div>
-        <label for="notes">{{ 'Note' }}</label>
+        <label for="notes">{{ 'Notes' }}</label>
         <input id="notes" type="text" formControlName="notes" />
       </div>
     }
@@ -108,7 +108,7 @@
   <div class="form-actions-left">
     @if (isEditing) {
       @if (deleteError()) {
-        <p class="mb-2 text-sm text-error" role="alert">{{ deleteError() }}</p>
+        <p class="mb-2 text-sm text-error">{{ deleteError() }}</p>
       }
 
       <button
@@ -117,7 +117,7 @@
         [disabled]="isDeleting()"
         (click)="deleteAppointment()"
       >
-        {{ (isDeleting() ? 'Se șterge...' : 'Șterge programarea') }}
+        {{ (isDeleting() ? 'Deleting...' : 'Delete appointment') }}
       </button>
     }
   </div>
@@ -132,9 +132,9 @@
 
 @if (isDeleteConfirmOpen()) {
   <app-confirmation-dialog
-    [title]="'Șterge programarea'"
-    [message]="'Ștergi această programare? Acțiunea nu poate fi anulată.'"
-    [confirmLabel]="'Șterge'"
+    [title]="'Delete appointment'"
+    [message]="'Delete this appointment? This action cannot be undone.'"
+    [confirmLabel]="'Delete'"
     confirmVariant="danger"
     (confirmed)="confirmDeleteAppointment()"
     (cancelled)="cancelDeleteAppointment()"

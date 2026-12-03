@@ -11,14 +11,14 @@
         <div class="flex flex-wrap items-center gap-2">
           <h1 class="text-2xl font-semibold text-primary">{{ currentPatient.name }} {{ currentPatient.surname }}</h1>
           @if (currentPatient.gender === 'MALE') {
-            <span class="rounded-full bg-accent-bg px-2 py-0.5 text-xs font-medium text-accent">{{ 'Masculin' }}</span>
+            <span class="rounded-full bg-accent-bg px-2 py-0.5 text-xs font-medium text-accent">{{ 'Male' }}</span>
           } @else if (currentPatient.gender === 'FEMALE') {
-            <span class="rounded-full bg-accent-bg px-2 py-0.5 text-xs font-medium text-accent">{{ 'Feminin' }}</span>
+            <span class="rounded-full bg-accent-bg px-2 py-0.5 text-xs font-medium text-accent">{{ 'Female' }}</span>
           }
         </div>
         <div class="text-sm text-secondary">
-          <p>{{ currentPatient.phone }} · {{ 'Născut(ă)' }} {{ currentPatient.dateOfBirth | localizedDate: 'd MMM yyyy' }}</p>
-          <p class="mt-1 break-words">{{ 'Adresa la domiciliu' }}: {{ currentPatient.homeAddress || '—' }}</p>
+          <p>{{ currentPatient.phone }} · {{ 'Born' }} {{ currentPatient.dateOfBirth | date: 'd MMM yyyy' }}</p>
+          <p class="mt-1 break-words">{{ 'Home address' }}: {{ currentPatient.homeAddress || '—' }}</p>
         </div>
       </div>
     </div>
@@ -26,48 +26,47 @@
     <div class="flex flex-wrap items-center gap-2">
       <app-button variant="basic" (click)="isPatientFormOpen.set(true)">
         <svg lucidePencil class="size-4"></svg>
-        {{ 'Editează pacientul' }}
+        {{ 'Edit patient' }}
       </app-button>
-      <app-medical-record-export [patient]="currentPatient" [visits]="visits()" />
     </div>
   </app-container>
 
   <app-container classes="mt-3">
     <div class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
       <div class="min-w-0">
-        <p class="text-xs font-medium text-secondary">{{ 'Profesia' }}</p>
+        <p class="text-xs font-medium text-secondary">{{ 'Profession' }}</p>
         <p class="mt-1 break-words text-sm text-primary">{{ currentPatient.profession || '—' }}</p>
       </div>
       <div class="min-w-0">
-        <p class="text-xs font-medium text-secondary">{{ 'Alergii' }}</p>
+        <p class="text-xs font-medium text-secondary">{{ 'Allergies' }}</p>
         <p class="mt-1 whitespace-pre-line break-words text-sm text-primary">{{ currentPatient.allergies?.trim() || '—' }}</p>
       </div>
       <div class="min-w-0">
-        <p class="text-xs font-medium text-secondary">{{ 'Boli' }}</p>
+        <p class="text-xs font-medium text-secondary">{{ 'Conditions' }}</p>
         <p class="mt-1 whitespace-pre-line break-words text-sm text-primary">{{ currentPatient.diseases?.trim() || '—' }}</p>
       </div>
       <div class="min-w-0">
-        <p class="text-xs font-medium text-secondary">{{ 'Boli antecedente și concomitente' }}</p>
+        <p class="text-xs font-medium text-secondary">{{ 'Past and current conditions' }}</p>
         <p class="mt-1 whitespace-pre-line break-words text-sm text-primary">{{ currentPatient.medicalHistory?.trim() || '—' }}</p>
       </div>
       <div class="min-w-0">
-        <p class="text-xs font-medium text-secondary">{{ 'Diagnosticul' }}</p>
+        <p class="text-xs font-medium text-secondary">{{ 'Diagnosis' }}</p>
         <p class="mt-1 whitespace-pre-line break-words text-sm text-primary">{{ currentPatient.diagnosis?.trim() || '—' }}</p>
       </div>
       <div class="min-w-0">
-        <p class="text-xs font-medium text-secondary">{{ 'Acuze' }}</p>
+        <p class="text-xs font-medium text-secondary">{{ 'Complaints' }}</p>
         <p class="mt-1 whitespace-pre-line break-words text-sm text-primary">{{ currentPatient.complaints?.trim() || '—' }}</p>
       </div>
       <div class="min-w-0">
-        <p class="text-xs font-medium text-secondary">{{ 'Evaluarea bolii actuale' }}</p>
+        <p class="text-xs font-medium text-secondary">{{ 'Current illness assessment' }}</p>
         <p class="mt-1 whitespace-pre-line break-words text-sm text-primary">{{ currentPatient.currentIllness?.trim() || '—' }}</p>
       </div>
       <div class="min-w-0">
-        <p class="text-xs font-medium text-secondary">{{ 'Date obiective / examen exterior' }}</p>
+        <p class="text-xs font-medium text-secondary">{{ 'Objective findings / external examination' }}</p>
         <p class="mt-1 whitespace-pre-line break-words text-sm text-primary">{{ currentPatient.objectiveExam?.trim() || '—' }}</p>
       </div>
       <div class="min-w-0">
-        <p class="text-xs font-medium text-secondary">{{ 'Examinarea cavității bucale / starea dinților' }}</p>
+        <p class="text-xs font-medium text-secondary">{{ 'Oral cavity examination / tooth condition' }}</p>
         <p class="mt-1 whitespace-pre-line break-words text-sm text-primary">{{ currentPatient.oralCavityExam?.trim() || '—' }}</p>
       </div>
     </div>
@@ -144,15 +143,14 @@
     />
   }
 
-  <app-files [patientId]="patient()?.patientId ?? ''" [hidden]="activeTab !== 'files'" />
 } @else if (isLoading()) {
   <app-container classes="mt-5">
-    <p class="py-8 text-center text-sm text-secondary">{{ 'Se încarcă pacientul...' }}</p>
+    <p class="py-8 text-center text-sm text-secondary">{{ 'Loading patient...' }}</p>
   </app-container>
 } @else {
   <app-container classes="mt-5">
     <p class="py-8 text-center text-sm text-secondary">
-      {{ (errorMessage() || 'Pacientul nu a fost găsit.') }}
+      {{ (errorMessage() || 'Patient not found.') }}
     </p>
   </app-container>
 }

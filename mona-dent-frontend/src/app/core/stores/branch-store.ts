@@ -1,9 +1,9 @@
+import { getApiErrorMessage } from '../utils/api-error-message';
 import { DOCUMENT } from '@angular/common';
 import { inject, Injectable, signal } from '@angular/core';
 import { finalize } from 'rxjs';
 import { Branch } from '../models/branch';
 import { BranchService } from '../services/branch-service';
-import { HttpErrorService } from '../services/http-error-service';
 import { UserStore } from './user-store';
 
 @Injectable({
@@ -11,7 +11,6 @@ import { UserStore } from './user-store';
 })
 export class BranchStore {
   private readonly branchService = inject(BranchService);
-  private readonly httpErrorService = inject(HttpErrorService);
   private readonly userStore = inject(UserStore);
   private readonly storage = inject(DOCUMENT).defaultView?.localStorage;
   private activeUserId: string | null = null;
@@ -65,7 +64,7 @@ export class BranchStore {
           if (requestId !== this.requestId) return;
           console.error(error);
           this.loadError.set(
-            this.httpErrorService.message(error, 'Filialele nu s-au putut încărca. Încearcă din nou.'),
+            getApiErrorMessage(error, 'Could not load branches. Try again.'),
           );
         },
       });

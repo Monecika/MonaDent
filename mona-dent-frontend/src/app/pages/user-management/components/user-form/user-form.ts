@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '../../../../core/utils/api-error-message';
 import { Component, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize } from 'rxjs';
@@ -9,11 +10,10 @@ import { UserService } from '../../../../core/services/user-service';
 
 import {
   CustomSelectInput,
-  SelectOption,
 } from '../../../../components/custom-inputs/custom-select-input/custom-select-input';
+import { SelectOption } from '../../../../components/custom-inputs/custom-select-input/models/select-option';
 import { CustomCalendar } from '../../../../components/custom-inputs/custom-calendar/custom-calendar';
 import { BaseForm } from '../../../../components/base-form/base-form';
-import { HttpErrorService } from '../../../../core/services/http-error-service';
 
 const USER_ROLES: UserRole[] = ['ADMIN', 'MANAGER', 'DOCTOR', 'ASSISTANT', 'RECEPTIONIST'];
 const USER_STATUSES: UserStatus[] = ['ACTIVE', 'INACTIVE'];
@@ -22,13 +22,11 @@ const USER_STATUSES: UserStatus[] = ['ACTIVE', 'INACTIVE'];
   selector: 'app-user-form',
   imports: [ReactiveFormsModule, CustomSelectInput, CustomCalendar, BaseForm],
   templateUrl: './user-form.html',
-  styleUrl: './user-form.css',
 })
 export class UserForm implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly branchService = inject(BranchService);
   private readonly userService = inject(UserService);
-  private readonly httpErrorService = inject(HttpErrorService);
 
   user = input<UserResponse | null>(null);
   close = output<void>();
@@ -36,14 +34,14 @@ export class UserForm implements OnInit {
 
   get roleOptions(): SelectOption[] {
     return USER_ROLES.map((role) => ({
-      label: ({ ADMIN: 'Administrator', MANAGER: 'Manager', DOCTOR: 'Medic', ASSISTANT: 'Asistent', RECEPTIONIST: 'Recepționer' } as Record<string, string>)[role] ?? role,
+      label: ({ ADMIN: 'Administrator', MANAGER: 'Manager', DOCTOR: 'Doctor', ASSISTANT: 'Assistant', RECEPTIONIST: 'Receptionist' } as Record<string, string>)[role] ?? role,
       value: role,
     }));
   }
 
   get statusOptions(): SelectOption[] {
     return USER_STATUSES.map((status) => ({
-      label: (status === 'ACTIVE' ? 'Activ' : 'Inactiv'),
+      label: (status === 'ACTIVE' ? 'Active' : 'Inactive'),
       value: status,
     }));
   }
@@ -93,9 +91,9 @@ export class UserForm implements OnInit {
       },
       error: (error) => {
         console.error(error);
-        this.errorMessage.set(this.httpErrorService.message(
+        this.errorMessage.set(getApiErrorMessage(
           error,
-          'Filialele nu s-au putut încărca. Încearcă din nou.',
+          'Could not load branches. Try again.',
         ));
       },
     });
@@ -138,7 +136,7 @@ export class UserForm implements OnInit {
 
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.errorMessage.set('Completează toate câmpurile obligatorii.');
+      this.errorMessage.set('Fill in all required fields.');
       return;
     }
 
@@ -170,9 +168,9 @@ export class UserForm implements OnInit {
       next: () => this.saved.emit(),
       error: (error) => {
         console.error(error);
-        this.errorMessage.set(this.httpErrorService.message(
+        this.errorMessage.set(getApiErrorMessage(
           error,
-          'Utilizatorul nu a putut fi salvat. Verifică detaliile și încearcă din nou.',
+          'Could not save the user. Check the details and try again.',
         ));
       },
     });

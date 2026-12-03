@@ -29,7 +29,6 @@ interface AsideBar {
   selector: 'app-aside',
   imports: [NgComponentOutlet, RouterLinkActive, RouterLink],
   templateUrl: './aside.html',
-  styleUrl: './aside.css',
 })
 export class Aside implements OnInit {
   readonly mobileOpen = input(false);
@@ -39,55 +38,43 @@ export class Aside implements OnInit {
 
   readonly asideBar: AsideBar[] = [
     {
-      section: 'SPAȚIU DE LUCRU',
+      section: 'WORKSPACE',
       pages: [
         {
           icon: LucideLayoutDashboard,
-          title: 'Panou de control',
+          title: 'Dashboard',
           route: '/',
         },
         {
           icon: LucideCalendarDays,
-          title: 'Programări',
+          title: 'Appointments',
           route: '/appointments',
         },
         {
           icon: LucideUsersRound,
-          title: 'Pacienți',
+          title: 'Patients',
           route: '/patients',
         },
       ],
     },
     {
-      section: 'CONT',
+      section: 'ACCOUNT',
       pages: [
         {
           icon: LucideSettings,
-          title: 'Setări cont',
+          title: 'Account settings',
           route: '/account',
         },
         {
           icon: LucideShieldCheck,
-          title: 'Gestionare utilizatori',
+          title: 'Manage users',
           route: '/users',
           roles: ['ADMIN', 'MANAGER'],
         },
         {
           icon: LucideBuildingComplex,
-          title: 'Gestionare filiale',
+          title: 'Manage branches',
           route: '/branches',
-          roles: ['ADMIN'],
-        },
-        {
-          icon: LucideBuildingComplex,
-          title: 'Gestionare organizație',
-          route: '/organization',
-          roles: ['ADMIN'],
-        },
-        {
-          icon: LucideShieldCheck,
-          title: 'Listă de acces IP',
-          route: '/ip-addresses',
           roles: ['ADMIN'],
         },
       ],

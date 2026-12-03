@@ -2,54 +2,52 @@
   formWidth="wide"
   (close)="closeForm()"
   (submit)="submitForm()"
-  [formTitle]="isEditing ? 'Editează pacientul' : 'Pacient nou'"
+  [formTitle]="isEditing ? 'Edit patient' : 'New patient'"
   [submitButton]="
     isSubmitting()
       ? isEditing
-        ? 'Se salvează...'
-        : 'Se creează...'
+        ? 'Saving...'
+        : 'Creating...'
       : isEditing
-        ? 'Salvează modificările'
-        : 'Creează pacientul'
+        ? 'Save changes'
+        : 'Create patient'
   "
   [submitDisabled]="isSubmitting()"
 >
   <ng-container [formGroup]="form">
     <div>
-      <label for="patient-name">{{ 'Prenume' }}</label>
+      <label for="patient-name">{{ 'First name' }}</label>
       <input
         id="patient-name"
         type="text"
         maxlength="100"
         required
-        autocomplete="off"
         formControlName="name"
         [class.border-error]="form.controls.name.invalid && form.controls.name.touched"
       />
     </div>
 
     <div>
-      <label for="patient-surname">{{ 'Nume' }}</label>
+      <label for="patient-surname">{{ 'Last name' }}</label>
       <input
         id="patient-surname"
         type="text"
         maxlength="100"
         required
-        autocomplete="off"
         formControlName="surname"
         [class.border-error]="form.controls.surname.invalid && form.controls.surname.touched"
       />
     </div>
 
     <div>
-      <label for="patient-date-of-birth">{{ 'Data nașterii' }}</label>
+      <label for="patient-date-of-birth">{{ 'Date of birth' }}</label>
       <app-custom-calendar
         [value]="form.controls.dateOfBirth.value"
         [selectedDate]="selectedDateForCalendar()"
         [minYear]="1900"
         [maxYear]="currentYear"
         [invalid]="form.controls.dateOfBirth.invalid && form.controls.dateOfBirth.touched"
-        [placeholder]="'Selectează data nașterii'"
+        [placeholder]="'Select date of birth'"
         (dateSelected)="onDateOfBirthSelected($event)"
       />
 
@@ -59,16 +57,16 @@
           class="mt-1 self-start text-xs text-secondary hover:text-primary"
           (click)="clearDateOfBirth()"
         >
-          {{ 'Șterge data' }}
+          {{ 'Clear date' }}
         </button>
       }
     </div>
 
     <div>
-      <label>{{ 'Sex' }}</label>
+      <label>{{ 'Gender' }}</label>
       <app-custom-select-input
         [options]="genderOptions"
-        [placeholder]="'Selectează sexul'"
+        [placeholder]="'Select gender'"
         [value]="form.controls.gender.value"
         [invalid]="form.controls.gender.invalid && form.controls.gender.touched"
         (valueChange)="setGender($event)"
@@ -76,13 +74,12 @@
     </div>
 
     <div>
-      <label for="patient-phone">{{ 'Telefon' }}</label>
+      <label for="patient-phone">{{ 'Phone' }}</label>
       <input
         id="patient-phone"
         type="tel"
         maxlength="30"
         required
-        autocomplete="off"
         formControlName="phone"
         [class.border-error]="form.controls.phone.invalid && form.controls.phone.touched"
       />
@@ -90,19 +87,18 @@
 
     <div>
       <label for="patient-profession"
-        >{{ 'Profesia' }} <span class="text-secondary">({{ 'Opțional' }})</span></label
+        >{{ 'Profession' }} <span class="text-secondary">({{ 'Optional' }})</span></label
       >
       <input id="patient-profession" type="text" maxlength="150" formControlName="profession" />
     </div>
 
     <div class="col-span-full">
-      <label for="patient-home-address">{{ 'Adresa la domiciliu' }}</label>
+      <label for="patient-home-address">{{ 'Home address' }}</label>
       <input
         id="patient-home-address"
         type="text"
         maxlength="255"
         required
-        autocomplete="street-address"
         formControlName="homeAddress"
         [class.border-error]="
           form.controls.homeAddress.invalid && form.controls.homeAddress.touched
@@ -116,19 +112,19 @@
       >
         <span>
           <span class="block text-sm font-semibold text-primary">{{
-            'Informații medicale (opțional)'
+            'Medical information (optional)'
           }}</span>
           <span class="mt-1 block text-xs text-secondary">{{
-            'Completează ce cunoști acum. Poți actualiza ulterior.'
+            'Enter what you know now. You can update it later.'
           }}</span>
         </span>
-        <span class="shrink-0 text-sm font-medium text-accent">{{ 'Afișează' }}</span>
+        <span class="shrink-0 text-sm font-medium text-accent">{{ 'Show' }}</span>
       </summary>
 
       <div class="grid grid-cols-1 gap-3 border-t border-border p-4 sm:grid-cols-2">
         <div class="flex min-w-0 flex-col gap-1">
           <label for="patient-allergies"
-            >{{ 'Alergii' }} <span class="text-secondary">({{ 'Opțional' }})</span></label
+            >{{ 'Allergies' }} <span class="text-secondary">({{ 'Optional' }})</span></label
           >
           <textarea
             id="patient-allergies"
@@ -140,7 +136,7 @@
 
         <div class="flex min-w-0 flex-col gap-1">
           <label for="patient-diseases"
-            >{{ 'Boli' }} <span class="text-secondary">({{ 'Opțional' }})</span></label
+            >{{ 'Conditions' }} <span class="text-secondary">({{ 'Optional' }})</span></label
           >
           <textarea
             id="patient-diseases"
@@ -152,7 +148,7 @@
 
         <div class="flex min-w-0 flex-col gap-1">
           <label for="patient-diagnosis"
-            >{{ 'Diagnosticul' }} <span class="text-secondary">({{ 'Opțional' }})</span></label
+            >{{ 'Diagnosis' }} <span class="text-secondary">({{ 'Optional' }})</span></label
           >
           <textarea
             id="patient-diagnosis"
@@ -164,7 +160,7 @@
 
         <div class="flex min-w-0 flex-col gap-1">
           <label for="patient-complaints"
-            >{{ 'Acuze' }} <span class="text-secondary">({{ 'Opțional' }})</span></label
+            >{{ 'Complaints' }} <span class="text-secondary">({{ 'Optional' }})</span></label
           >
           <textarea
             id="patient-complaints"
@@ -176,8 +172,8 @@
 
         <div class="flex min-w-0 flex-col gap-1">
           <label for="patient-medical-history"
-            >{{ 'Boli antecedente și concomitente' }}
-            <span class="text-secondary">({{ 'Opțional' }})</span></label
+            >{{ 'Past and current conditions' }}
+            <span class="text-secondary">({{ 'Optional' }})</span></label
           >
           <textarea
             id="patient-medical-history"
@@ -189,8 +185,8 @@
 
         <div class="flex min-w-0 flex-col gap-1">
           <label for="patient-current-illness"
-            >{{ 'Evaluarea bolii actuale' }}
-            <span class="text-secondary">({{ 'Opțional' }})</span></label
+            >{{ 'Current illness assessment' }}
+            <span class="text-secondary">({{ 'Optional' }})</span></label
           >
           <textarea
             id="patient-current-illness"
@@ -202,8 +198,8 @@
 
         <div class="flex min-w-0 flex-col gap-1">
           <label for="patient-objective-exam"
-            >{{ 'Date obiective / examen exterior' }}
-            <span class="text-secondary">({{ 'Opțional' }})</span></label
+            >{{ 'Objective findings / external examination' }}
+            <span class="text-secondary">({{ 'Optional' }})</span></label
           >
           <textarea
             id="patient-objective-exam"
@@ -215,8 +211,8 @@
 
         <div class="flex min-w-0 flex-col gap-1">
           <label for="patient-oral-cavity-exam"
-            >{{ 'Examinarea cavității bucale / starea dinților' }}
-            <span class="text-secondary">({{ 'Opțional' }})</span></label
+            >{{ 'Oral cavity examination / tooth condition' }}
+            <span class="text-secondary">({{ 'Optional' }})</span></label
           >
           <textarea
             id="patient-oral-cavity-exam"

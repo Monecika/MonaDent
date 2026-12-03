@@ -1,6 +1,8 @@
+import { getApiErrorMessage } from '../../core/utils/api-error-message';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
+import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { LucidePencil } from '@lucide/angular';
 import {
@@ -27,35 +29,26 @@ import { Container } from '../../components/container/container';
 import { Overview } from './components/overview/overview';
 import { Visits } from './components/visits/visits';
 import { Appointments } from './components/appointments/appointments';
-import { Files } from './components/files/files';
-import {
-  AppointmentForm,
-  AppointmentFormData,
-} from '../appointments/components/appointment-form/appointment-form';
+import { AppointmentForm } from '../appointments/components/appointment-form/appointment-form';
+import { AppointmentFormData } from '../appointments/components/appointment-form/models/appointment-form-data';
 import { VisitForm } from './components/visits/visit-form';
 import { PatientForm } from '../patients/components/patient-form/patient-form';
-import { LocalizedDatePipe } from '../../core/pipes/localized-date-pipe';
-import { HttpErrorService } from '../../core/services/http-error-service';
-import { MedicalRecordExport } from './components/medical-record-export/medical-record-export';
 
 @Component({
   selector: 'app-patient-details',
   imports: [
     Button,
     Container,
-    LocalizedDatePipe,
+    DatePipe,
     LucidePencil,
-    MedicalRecordExport,
     Overview,
     Visits,
     Appointments,
-    Files,
     AppointmentForm,
     VisitForm,
     PatientForm,
   ],
   templateUrl: './patient-details.html',
-  styleUrl: './patient-details.css',
 })
 export class PatientDetails {
   private readonly route = inject(ActivatedRoute);
@@ -64,13 +57,11 @@ export class PatientDetails {
   private readonly visitService = inject(VisitService);
   private readonly patientToothService = inject(PatientToothService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly httpErrorService = inject(HttpErrorService);
 
   readonly tabs = [
-    { label: 'Prezentare generală', value: 'overview' },
-    { label: 'Vizite', value: 'visits' },
-    { label: 'Programări', value: 'appointments' },
-    { label: 'Fișiere și radiografii', value: 'files' },
+    { label: 'Overview', value: 'overview' },
+    { label: 'Visits', value: 'visits' },
+    { label: 'Appointments', value: 'appointments' },
   ];
 
   activeTab = 'overview';
@@ -110,7 +101,7 @@ export class PatientDetails {
               catchError((error) => {
                 console.error('Failed to load patient teeth:', error);
                 this.toothError.set(
-                  this.httpErrorService.message(error, 'Odontograma nu s-a putut încărca.'),
+                  getApiErrorMessage(error, 'Could not load the odontogram.'),
                 );
                 return of([] as PatientToothResponse[]);
               }),
@@ -119,7 +110,7 @@ export class PatientDetails {
               catchError((error) => {
                 console.error('Failed to load patient tooth history:', error);
                 this.toothHistoryError.set(
-                  this.httpErrorService.message(error, 'Istoricul dinților nu s-a putut încărca.'),
+                  getApiErrorMessage(error, 'Could not load tooth history.'),
                 );
                 return of([] as PatientToothHistoryResponse[]);
               }),
@@ -135,13 +126,13 @@ export class PatientDetails {
             catchError((error) => {
               console.error('Failed to load patient details:', error);
               if (error instanceof HttpErrorResponse && error.status === 404) {
-                this.errorMessage.set('Pacientul nu a fost găsit.');
+                this.errorMessage.set('Patient not found.');
                 return EMPTY;
               }
               this.errorMessage.set(
-                this.httpErrorService.message(
+                getApiErrorMessage(
                   error,
-                  'Detaliile pacientului nu s-au putut încărca. Încearcă din nou.',
+                  'Could not load patient details. Try again.',
                 ),
               );
               return EMPTY;
@@ -157,7 +148,7 @@ export class PatientDetails {
         this.visits.set(visits);
         this.toothHistory.set(toothHistory);
         this.initialTeeth.set(teeth);
-        if (!patient) this.errorMessage.set('Pacientul nu a fost găsit.');
+        if (!patient) this.errorMessage.set('Patient not found.');
       });
   }
 
@@ -227,13 +218,13 @@ export class PatientDetails {
     forkJoin({
       teeth: this.patientToothService.getPatientTeeth(patient.patientId).pipe(
         catchError((error) => {
-          this.toothError.set(this.httpErrorService.message(error, 'Odontograma nu s-a putut încărca.'));
+          this.toothError.set(getApiErrorMessage(error, 'Could not load the odontogram.'));
           return of([] as PatientToothResponse[]);
         }),
       ),
       history: this.patientToothService.getPatientToothHistory(patient.patientId).pipe(
         catchError((error) => {
-          this.toothHistoryError.set(this.httpErrorService.message(error, 'Istoricul dinților nu s-a putut încărca.'));
+          this.toothHistoryError.set(getApiErrorMessage(error, 'Could not load tooth history.'));
           return of([] as PatientToothHistoryResponse[]);
         }),
       ),

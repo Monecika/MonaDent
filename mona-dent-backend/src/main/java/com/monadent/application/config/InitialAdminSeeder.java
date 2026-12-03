@@ -16,6 +16,7 @@ import java.time.LocalDate;
 @RequiredArgsConstructor
 public class InitialAdminSeeder implements ApplicationRunner {
 
+    // Test-only demo account for a fresh database; the login screen labels these credentials accordingly.
     private static final String INITIAL_EMAIL = "admin@default.com";
     private static final String INITIAL_PASSWORD = "yourAdmin!";
 

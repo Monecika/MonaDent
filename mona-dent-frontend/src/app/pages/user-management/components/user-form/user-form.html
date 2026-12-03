@@ -1,12 +1,12 @@
 <app-base-form
   (close)="closeForm()"
   (submit)="submitForm()"
-  [formTitle]="(isEditing ? 'Editează utilizatorul' : 'Utilizator nou')"
-  [submitButton]="(isSubmitting ? 'Se salvează...' : isEditing ? 'Salvează modificările' : 'Creează utilizator')"
+  [formTitle]="(isEditing ? 'Edit user' : 'New user')"
+  [submitButton]="(isSubmitting ? 'Saving...' : isEditing ? 'Save changes' : 'Create user')"
 >
   <ng-container [formGroup]="form">
     <div>
-      <label for="user-name">{{ 'Prenume' }}</label>
+      <label for="user-name">{{ 'First name' }}</label>
       <input
         id="user-name"
         type="text"
@@ -15,7 +15,7 @@
     </div>
 
     <div>
-      <label for="user-surname">{{ 'Nume' }}</label>
+      <label for="user-surname">{{ 'Last name' }}</label>
       <input
         id="user-surname"
         type="text"
@@ -24,7 +24,7 @@
     </div>
 
     <div>
-      <label for="user-phone">{{ 'Telefon' }}</label>
+      <label for="user-phone">{{ 'Phone' }}</label>
       <input
         id="user-phone"
         type="tel"
@@ -42,36 +42,36 @@
     </div>
 
     <div>
-      <label>{{ 'Data nașterii' }}</label>
+      <label>{{ 'Date of birth' }}</label>
       <app-custom-calendar
         [value]="form.controls.dateOfBirth.value"
-        [placeholder]="'Selectează data nașterii'"
+        [placeholder]="'Select date of birth'"
         (dateSelected)="onDateOfBirthChange($event)"
       />
     </div>
 
     <div>
-      <label>{{ 'Rol' }}</label>
+      <label>{{ 'Role' }}</label>
       <app-custom-select-input
         [options]="roleOptions"
         [value]="form.controls.role.value"
-        [placeholder]="'Selectează un rol'"
+        [placeholder]="'Select a role'"
         (valueChange)="form.controls.role.setValue($event)"
       />
     </div>
 
     <div>
-      <label>{{ 'Stare' }}</label>
+      <label>{{ 'Status' }}</label>
       <app-custom-select-input
         [options]="statusOptions"
         [value]="form.controls.status.value"
-        [placeholder]="'Selectează o stare'"
+        [placeholder]="'Select a status'"
         (valueChange)="onStatusChange($event)"
       />
     </div>
 
     <fieldset class="col-span-full">
-      <legend>{{ 'Filiale' }}</legend>
+      <legend>{{ 'Branches' }}</legend>
 
       @if (branches().length) {
         <div class="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -88,14 +88,14 @@
         </div>
       } @else {
         <p class="mt-1 text-sm text-secondary">
-          {{ 'Nu există filiale disponibile.' }}
+          {{ 'No branches available.' }}
         </p>
       }
     </fieldset>
 
     @if (!isEditing) {
       <div class="col-span-full">
-        <label for="user-password">{{ 'Parolă temporară' }}</label>
+        <label for="user-password">{{ 'Temporary password' }}</label>
         <input
           id="user-password"
           type="password"
@@ -105,7 +105,7 @@
     }
 
     @if (errorMessage()) {
-      <p class="col-span-full rounded-lg bg-error-bg p-3 text-sm text-error" role="alert" aria-live="assertive">
+      <p class="col-span-full rounded-lg bg-error-bg p-3 text-sm text-error">
         {{ errorMessage() }}
       </p>
     }

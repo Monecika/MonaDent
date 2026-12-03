@@ -5,14 +5,14 @@
 <section class="flex flex-wrap items-center justify-between gap-3">
   <app-page-header
     [title]="'PERSONAL'"
-    [page]="'Setările contului'"
-    [note]="'Gestionează preferințele personale și de securitate.'"
+    [page]="'Account settings'"
+    [note]="'Manage your personal and security preferences.'"
   />
 </section>
 
 @if (showInitialCredentialsReminder()) {
   <div class="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
-    {{ 'Acesta este contul de administrator implicit. Pentru securitate, schimbă atât adresa de e-mail, cât și parola în Setările contului.' }}
+    {{ 'This is the default administrator account. For security, change both the email address and password in Account settings.' }}
   </div>
 }
 
@@ -27,64 +27,60 @@
         </span>
 
         <div class="flex flex-col">
-          <h2 class="text-lg font-semibold">{{ 'Informații personale' }}</h2>
-          <p class="text-xs text-secondary">{{ 'Vizibile echipei clinicii' }}</p>
+          <h2 class="text-lg font-semibold">{{ 'Personal information' }}</h2>
+          <p class="text-xs text-secondary">{{ 'Visible to the clinic team' }}</p>
         </div>
       </div>
 
       <form
         [formGroup]="profileForm"
         class="mt-5 flex flex-col flex-1"
-        autocomplete="off"
         (ngSubmit)="saveProfile()"
       >
         <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
 
           <div class="input-container">
-            <label for="profile-name">{{ 'Prenume' }}</label>
+            <label for="profile-name">{{ 'First name' }}</label>
             <input
               id="profile-name"
               type="text"
               formControlName="name"
-              autocomplete="off"
               required
             />
 
             @if (profileForm.controls.name.touched && profileForm.controls.name.hasError('required')) {
-              <p class="text-error text-xs">{{ 'Prenumele este obligatoriu.' }}</p>
+              <p class="text-error text-xs">{{ 'First name is required.' }}</p>
             }
           </div>
 
           <div class="input-container">
-            <label for="profile-surname">{{ 'Nume' }}</label>
+            <label for="profile-surname">{{ 'Last name' }}</label>
             <input
               id="profile-surname"
               type="text"
               formControlName="surname"
-              autocomplete="off"
               required
             />
 
             @if (profileForm.controls.surname.touched && profileForm.controls.surname.hasError('required')) {
-              <p class="text-error text-xs">{{ 'Numele este obligatoriu.' }}</p>
+              <p class="text-error text-xs">{{ 'Last name is required.' }}</p>
             }
           </div>
 
           <div class="input-container">
-            <label for="profile-phone">{{ 'Telefon' }}</label>
+            <label for="profile-phone">{{ 'Phone' }}</label>
             <input
               id="profile-phone"
               type="tel"
               formControlName="phone"
-              autocomplete="off"
               required
             />
 
             @if (profileForm.controls.phone.touched) {
               @if (profileForm.controls.phone.hasError('required')) {
-                <p class="text-error text-xs">{{ 'Numărul de telefon este obligatoriu.' }}</p>
+                <p class="text-error text-xs">{{ 'Phone number is required.' }}</p>
               } @else if (profileForm.controls.phone.hasError('pattern')) {
-                <p class="text-error text-xs">{{ 'Introdu un număr de telefon valid.' }}</p>
+                <p class="text-error text-xs">{{ 'Enter a valid phone number.' }}</p>
               }
             }
           </div>
@@ -95,39 +91,37 @@
               id="profile-email"
               type="email"
               formControlName="email"
-              autocomplete="off"
               required
             />
 
             @if (profileForm.controls.email.touched) {
               @if (profileForm.controls.email.hasError('required')) {
-                <p class="text-error text-xs">{{ 'Adresa de e-mail este obligatorie.' }}</p>
+                <p class="text-error text-xs">{{ 'Email address is required.' }}</p>
               } @else if (profileForm.controls.email.hasError('email')) {
-                <p class="text-error text-xs">{{ 'Introdu o adresă de e-mail validă.' }}</p>
+                <p class="text-error text-xs">{{ 'Enter a valid email address.' }}</p>
               }
             }
           </div>
 
           <div class="input-container">
-            <label>{{ 'Data nașterii' }}</label>
+            <label>{{ 'Date of birth' }}</label>
             <app-custom-calendar
               [value]="profileForm.controls.dateOfBirth.value"
               [minYear]="1900"
               [maxYear]="currentYear"
-              [placeholder]="'Selectează data nașterii'"
+              [placeholder]="'Select date of birth'"
               (dateSelected)="onDateOfBirthSelected($event)"
             />
           </div>
 
           @if (user()?.role === 'DOCTOR') {
             <div class="input-container">
-              <label for="profile-color">{{ 'Culoarea programărilor' }}</label>
+              <label for="profile-color">{{ 'Appointment color' }}</label>
               <input
                 id="profile-color"
                 class="appointment-color-input"
                 type="color"
                 formControlName="calendarColor"
-              autocomplete="off"
               />
             </div>
           }
@@ -136,7 +130,7 @@
 
         <div class="flex justify-end mt-auto pt-5">
           <app-button type="submit" [disabled]="isLoading()">
-            {{ 'Salvează modificările' }}
+            {{ 'Save changes' }}
           </app-button>
         </div>
       </form>
@@ -166,7 +160,7 @@
 
         <div class="flex flex-col">
           <h2 class="text-lg font-semibold">{{ 'Securitate' }}</h2>
-          <p class="text-xs text-secondary">{{ 'Setări parolă' }}</p>
+          <p class="text-xs text-secondary">{{ 'Password settings' }}</p>
         </div>
       </div>
 
@@ -179,33 +173,31 @@
         <div class="flex flex-col gap-3">
 
           <div class="input-container">
-            <label for="current-password">{{ 'Parola curentă' }}</label>
+            <label for="current-password">{{ 'Current password' }}</label>
             <input
               id="current-password"
               type="password"
               formControlName="currentPassword"
-              autocomplete="current-password"
             />
 
             @if (authForm.controls.currentPassword.touched && authForm.controls.currentPassword.hasError('required')) {
-              <p class="text-error text-xs">{{ 'Parola curentă este obligatorie.' }}</p>
+              <p class="text-error text-xs">{{ 'Current password is required.' }}</p>
             }
           </div>
 
           <div class="input-container">
-            <label for="new-password">{{ 'Parolă nouă' }}</label>
+            <label for="new-password">{{ 'New password' }}</label>
             <input
               id="new-password"
               type="password"
               formControlName="newPassword"
-              autocomplete="off"
             />
 
             @if (authForm.controls.newPassword.touched) {
               @if (authForm.controls.newPassword.hasError('required')) {
-                <p class="text-error text-xs">{{ 'Parola nouă este obligatorie.' }}</p>
+                <p class="text-error text-xs">{{ 'New password is required.' }}</p>
               } @else if (authForm.controls.newPassword.hasError('minlength')) {
-                <p class="text-error text-xs">{{ 'Parola trebuie să conțină cel puțin 6 caractere.' }}</p>
+                <p class="text-error text-xs">{{ 'Password must contain at least 6 characters.' }}</p>
               }
             }
           </div>
@@ -214,7 +206,7 @@
 
         <div class="flex justify-end mt-auto pt-5">
           <app-button type="submit" [disabled]="isLoading()">
-            {{ 'Salvează parola' }}
+            {{ 'Save password' }}
           </app-button>
         </div>
 

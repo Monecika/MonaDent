@@ -1,12 +1,12 @@
 <nav class="grid grid-cols-2 items-center gap-3 border-b border-[#d6e4f7] bg-white/95 px-3 py-3 sm:px-4 lg:sticky lg:top-0 lg:z-40 lg:flex lg:min-h-[78px] lg:flex-nowrap lg:gap-5 lg:px-8">
   <app-custom-select class="col-span-2 order-1 hidden w-full min-w-0 md:col-span-1 md:order-1 lg:order-1 lg:block lg:w-1/5" />
-  <app-searchbar class="col-span-2 order-2 w-full min-w-0 md:col-span-1 md:order-3 lg:order-2 lg:flex-1" [placeholder]="'Caută după numele sau numărul de telefon al pacientului'" (searchSubmit)="onSearch($event)"/>
+  <app-searchbar class="col-span-2 order-2 w-full min-w-0 md:col-span-1 md:order-3 lg:order-2 lg:flex-1" [placeholder]="'Search by patient name or phone number'" (searchSubmit)="onSearch($event)"/>
   <app-user-dropdown
     class="col-span-2 order-4 w-full min-w-0 md:col-span-1 md:order-4 lg:order-4 lg:w-1/5"
   />
 </nav>
 @if (userLoadError()) {
-  <p class="border-b border-border px-5 py-2 text-sm text-error" role="alert">
+  <p class="border-b border-border px-5 py-2 text-sm text-error">
     {{ userLoadError() }}
   </p>
 }

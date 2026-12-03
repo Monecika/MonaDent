@@ -1,18 +1,19 @@
 import { Component, ElementRef, effect, inject, input, model, output } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import {
   LucideCalendarDays,
   LucideChevronDown,
   LucideChevronLeft,
   LucideChevronRight,
 } from '@lucide/angular';
-import { CustomSelectInput, SelectOption } from '../custom-select-input/custom-select-input';
-import { LocalizedDatePipe } from '../../../core/pipes/localized-date-pipe';
+import { CustomSelectInput } from '../custom-select-input/custom-select-input';
+import { SelectOption } from '../custom-select-input/models/select-option';
 
 @Component({
   selector: 'app-custom-calendar',
   standalone: true,
   imports: [
-    LocalizedDatePipe,
+    DatePipe,
     LucideCalendarDays,
     LucideChevronDown,
     LucideChevronLeft,
@@ -20,7 +21,6 @@ import { LocalizedDatePipe } from '../../../core/pipes/localized-date-pipe';
     CustomSelectInput,
   ],
   templateUrl: './custom-calendar.html',
-  styleUrl: './custom-calendar.css',
   host: {
     '(document:click)': 'closeOnOutsideClick($event)',
     '(document:keydown.escape)': 'closeOnEscape()',
@@ -44,7 +44,7 @@ export class CustomCalendar {
   viewDate = new Date();
 
   get weekdays(): string[] {
-    const locale = 'ro-RO';
+    const locale = 'en-US';
     const monday = new Date(Date.UTC(2024, 0, 1));
     return Array.from({ length: 7 }, (_, index) => {
       const date = new Date(monday);
@@ -55,7 +55,7 @@ export class CustomCalendar {
     });
   }
   get monthOptions(): SelectOption[] {
-    const locale = 'ro-RO';
+    const locale = 'en-US';
     return Array.from({ length: 12 }, (_, index) => ({
       label: new Intl.DateTimeFormat(locale, { month: 'long' }).format(new Date(2020, index, 1)),
       value: String(index),

@@ -75,52 +75,9 @@ Create user body:
 For `PUT /users/{userId}`, omitting `branchIds` keeps existing assignments; an empty array clears them.
 
 Allowed roles: `ADMIN`, `DOCTOR`, `RECEPTIONIST`, `ASSISTANT`, `MANAGER`.
-User status values are `ACTIVE` and `INACTIVE`. API error messages are returned in Romanian.
+User status values are `ACTIVE` and `INACTIVE`. API error messages are returned in English.
 
-## IP address allowlist
 
-| Method | Path | Purpose | Access |
-|---|---|---|---|
-| `GET` | `/api/ip-addresses` | List registered IPv4 addresses and their names | Admin |
-| `POST` | `/api/ip-addresses` | Register a named IPv4 address | Admin |
-| `PUT` | `/api/ip-addresses/{id}` | Rename a registered address | Admin |
-| `DELETE` | `/api/ip-addresses/{id}` | Remove an address (the final address cannot be removed) | Admin |
-
-Create body:
-
-```json
-{
-  "name": "Chișinău office",
-  "address": "203.0.113.10"
-}
-```
-
-Every API request, including login, is checked against the allowlist. If the database
-contains no entries, API access is denied. Provision the first address through
-`SECURITY_IP_ALLOWLIST_INITIAL_IP` and optionally `SECURITY_IP_ALLOWLIST_INITIAL_NAME`
-when starting the backend; the initial address is inserted only when the table is empty.
-The address is read directly from the TCP connection, so a reverse proxy must be
-configured to provide a trusted client address before deploying behind one.
-
-## Organization
-
-Each app installation stores one organization's details for medical records.
-Its `organizationId` is generated as a UUID when the settings record is created;
-the official `idno` is supplied by the organization.
-
-| Method | Path | Purpose | Access |
-|---|---|---|---|
-| `GET` | `/api/organization` | Read organization name and IDNO | Any authenticated user |
-| `PUT` | `/api/organization` | Save organization name and IDNO | Admin |
-
-Update body:
-
-```json
-{
-  "name": "Example Dental Clinic Ltd.",
-  "idno": "1234567890123"
-}
-```
 
 ## Branches
 
@@ -176,7 +133,7 @@ Create patient body:
 Name, surname, date of birth, gender (`MALE` or `FEMALE`), home address, and
 phone are required. Allergies and diseases may be empty; profession is optional.
 Each patient receives a sequential `patientNumber`, starting at 1, for use on
-the printed medical record. Existing patients retain their assigned number.
+the patient profile. Existing patients retain their assigned number.
 
 Patient profile response:
 
@@ -241,9 +198,7 @@ and with each other.
 `PUT /api/patients/{patientId}/teeth/{toothId}` updates the findings, mobility
 grade, and notes. The database trigger is the single source of chart
 initialization, so the API does not separately seed teeth. Fresh databases use
-the complete Flyway baseline in
-`src/main/resources/db/migration/V1__initial_schema.sql`. Add future schema
-changes as new versioned migrations starting at V2.
+the schema snapshot in `src/main/resources/schema.sql` when you need to create a database manually. Spring runs the idempotent `schema.sql` setup script and Hibernate applies entity updates at startup.
 
 ## Appointments
 

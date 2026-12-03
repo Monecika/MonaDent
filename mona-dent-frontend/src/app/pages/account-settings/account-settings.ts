@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '../../core/utils/api-error-message';
 import { Component, computed, effect, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize } from 'rxjs';
@@ -13,7 +14,6 @@ import { UserStore } from '../../core/stores/user-store';
 import { UpdateMeRequest } from '../../core/models/user';
 import { AuthService } from '../../core/services/auth-service';
 import { UserService } from '../../core/services/user-service';
-import { HttpErrorService } from '../../core/services/http-error-service';
 import { BranchStore } from '../../core/stores/branch-store';
 
 @Component({
@@ -36,7 +36,6 @@ export class AccountSettings implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly userService = inject(UserService);
   private readonly authService = inject(AuthService);
-  private readonly httpErrorService = inject(HttpErrorService);
   private readonly branchStore = inject(BranchStore);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
@@ -105,7 +104,7 @@ export class AccountSettings implements OnInit {
 
     const currentUser = this.user();
     if (!currentUser) {
-      this.profileError = 'Profilul utilizatorului nu a fost găsit.';
+      this.profileError = 'User profile not found.';
       return;
     }
 
@@ -145,9 +144,9 @@ export class AccountSettings implements OnInit {
         },
         error: (error) => {
           console.error(error);
-          this.profileError = this.httpErrorService.message(
+          this.profileError = getApiErrorMessage(
             error,
-            'Detaliile contului nu au putut fi actualizate. Încearcă din nou.',
+            'Could not update account details. Try again.',
           );
         },
       });
@@ -180,13 +179,13 @@ export class AccountSettings implements OnInit {
       .subscribe({
         next: () => {
           this.authForm.reset();
-          this.passwordMessage = 'Parola a fost actualizată.';
+          this.passwordMessage = 'Password updated.';
         },
         error: (error) => {
           console.error(error);
-          this.passwordError = this.httpErrorService.message(
+          this.passwordError = getApiErrorMessage(
             error,
-            'Parola nu a putut fi actualizată. Verifică parola curentă și încearcă din nou.',
+            'Could not update password. Check your current password and try again.',
           );
         },
       });

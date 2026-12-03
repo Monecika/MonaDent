@@ -11,7 +11,6 @@
     [class.w-max]="widePanel()"
     [class.border-accent]="isOpen && !invalid()"
     [class.border-error]="invalid()"
-    [attr.aria-invalid]="invalid()"
     [disabled]="disabled()"
     (click)="toggleDropdown()"
   >
@@ -30,7 +29,7 @@
   </button>
 
   @if (widePanel()) {
-    <div class="doctor-select-sizer" aria-hidden="true">
+    <div class="doctor-select-sizer">
       @for (option of options(); track option.value) {
         <div class="doctor-select-sizer-row">
           @if (option.color) {
@@ -52,7 +51,6 @@
       <input
         #searchInput
         type="search"
-        autocomplete="off"
         class="mb-1 w-full rounded-lg border border-border px-3 py-2 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
         [placeholder]="searchPlaceholder()"
         [value]="searchTerm"
@@ -72,7 +70,7 @@
             (click)="selectOption(option)"
           >
             @if (option.color) {
-              <span class="doctor-color-dot" [style.background-color]="option.color" aria-hidden="true"></span>
+              <span class="doctor-color-dot" [style.background-color]="option.color"></span>
             }
             <span class="min-w-0 flex-1 whitespace-normal break-words text-left leading-snug">{{ option.label }}</span>
 
@@ -82,7 +80,7 @@
           </button>
         } @empty {
           <div class="px-3 py-4 text-center text-sm text-secondary">
-            {{ (options().length ? 'Nu există opțiuni potrivite' : 'Nu există opțiuni disponibile') }}
+            {{ (options().length ? 'No matching options' : 'No options available') }}
           </div>
         }
       </div>

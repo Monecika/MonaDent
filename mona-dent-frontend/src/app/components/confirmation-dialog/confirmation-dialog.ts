@@ -10,8 +10,8 @@ import { Popup } from '../popup/popup';
 export class ConfirmationDialog {
   title = input.required<string>();
   message = input.required<string>();
-  confirmLabel = input('Confirmă');
-  cancelLabel = input('Anulează');
+  confirmLabel = input('Confirm');
+  cancelLabel = input('Cancel');
   confirmDisabled = input(false);
   confirmVariant = input<'primary' | 'secondary' | 'basic' | 'danger'>('primary');
 

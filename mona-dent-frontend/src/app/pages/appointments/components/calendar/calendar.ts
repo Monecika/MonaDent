@@ -1,9 +1,9 @@
+import { getApiErrorMessage } from '../../../../core/utils/api-error-message';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { CalendarOptions, FullCalendarComponent, FullCalendarModule } from '@fullcalendar/angular';
 import timeGridPlugin from '@fullcalendar/angular/timegrid';
 import interactionPlugin from '@fullcalendar/angular/interaction';
 import themePlugin from '@fullcalendar/angular/themes/monarch';
-import romanianLocale from 'fullcalendar/locales/ro';
 import { LucideChevronLeft, LucideChevronRight } from '@lucide/angular';
 import {
   catchError,
@@ -29,10 +29,11 @@ import { Container } from '../../../../components/container/container';
 import { ConfirmationDialog } from '../../../../components/confirmation-dialog/confirmation-dialog';
 import { CustomCalendar } from '../../../../components/custom-inputs/custom-calendar/custom-calendar';
 import { CustomSelectInput } from '../../../../components/custom-inputs/custom-select-input/custom-select-input';
-import { AppointmentForm, AppointmentFormData } from '../appointment-form/appointment-form';
+import { AppointmentForm } from '../appointment-form/appointment-form';
+import { AppointmentFormData } from '../appointment-form/models/appointment-form-data';
 import { Loader } from '../../../../components/loader/loader';
-import { HttpErrorService } from '../../../../core/services/http-error-service';
-import { CalendarEvent, toCalendarEvent } from './appointment-calendar.utils';
+import { toCalendarEvent } from './utils/appointment-calendar.utils';
+import { CalendarEvent } from './models/calendar-event';
 import {
   ChangeDetectorRef,
   Component,
@@ -71,7 +72,6 @@ export class CalendarComponent implements OnInit, AfterViewInit {
   private readonly appointmentService = inject(AppointmentService);
   private readonly userService = inject(UserService);
   readonly branchStore = inject(BranchStore);
-  private readonly httpErrorService = inject(HttpErrorService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly selectedBranch$ = toObservable(this.branchStore.selectedBranch);
 
@@ -95,7 +95,7 @@ export class CalendarComponent implements OnInit, AfterViewInit {
 
   get doctorOptions(): { label: string; value: string; color?: string }[] {
     return [
-      { label: 'Toți medicii', value: '' },
+      { label: 'All doctors', value: '' },
       ...this.doctors.map((doctor) => ({
         label: `${doctor.name} ${doctor.surname}`,
         value: doctor.doctorId,
@@ -106,7 +106,7 @@ export class CalendarComponent implements OnInit, AfterViewInit {
 
   get weekTitle(): string {
     if (!this.weekRange) return '';
-    const locale = 'ro-RO';
+    const locale = 'en-US';
     const { start, end } = this.weekRange;
     return `${start.toLocaleDateString(locale, { day: 'numeric', month: 'short' })} – ${end.toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })}`;
   }
@@ -133,8 +133,7 @@ export class CalendarComponent implements OnInit, AfterViewInit {
 
   calendarOptions: CalendarOptions = {
     plugins: [themePlugin, timeGridPlugin, interactionPlugin],
-    locales: [romanianLocale],
-    locale: 'ro',
+    locale: 'en',
     initialView: 'timeGridWeek',
     headerToolbar: false,
     firstDay: 1,
@@ -278,7 +277,7 @@ export class CalendarComponent implements OnInit, AfterViewInit {
       catchError((error) => {
         console.error(error);
         this.changeError.set(
-          this.httpErrorService.message(error, 'Programările nu au putut fi încărcate. Încearcă din nou.'),
+          getApiErrorMessage(error, 'Could not load appointments. Try again.'),
         );
         return EMPTY;
       }),
@@ -439,9 +438,9 @@ export class CalendarComponent implements OnInit, AfterViewInit {
         error: (error) => {
           console.error('Failed to update appointment time or duration:', error);
           this.changeError.set(
-            this.httpErrorService.message(
+            getApiErrorMessage(
               error,
-              'Modificarea programării nu a putut fi salvată. Ora inițială a fost restabilită.',
+              'Could not save the appointment change. The original time was restored.',
             ),
           );
           info.revert();

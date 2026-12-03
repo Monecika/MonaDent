@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '../../core/utils/api-error-message';
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
@@ -8,7 +9,6 @@ import { Button } from '../../components/custom-inputs/button/button';
 import { Loader } from '../../components/loader/loader';
 import { AuthService } from '../../core/services/auth-service';
 import { AuthResponse } from '../../core/models/user';
-import { HttpErrorService } from '../../core/services/http-error-service';
 
 @Component({
   selector: 'app-login',
@@ -22,7 +22,6 @@ export class LoginComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly authService = inject(AuthService);
   private readonly fb = inject(FormBuilder);
-  private readonly httpErrorService = inject(HttpErrorService);
 
   readonly isLoading = signal(false);
   readonly emailChanged = this.route.snapshot.queryParamMap.get('reason') === 'email-changed';
@@ -62,7 +61,7 @@ export class LoginComponent {
         },
         error: (error) => {
           console.error(error);
-          this.error = this.httpErrorService.message(error, 'E-mail sau parolă incorectă.');
+          this.error = getApiErrorMessage(error, 'Incorrect email or password.');
         },
       });
   }

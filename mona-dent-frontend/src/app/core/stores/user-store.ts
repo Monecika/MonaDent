@@ -1,10 +1,10 @@
+import { getApiErrorMessage } from '../utils/api-error-message';
 import { inject, Injectable, signal } from '@angular/core';
 import { finalize } from 'rxjs';
 import { UserResponse } from '../models/user';
 import { UserService } from '../services/user-service';
 import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
-import { HttpErrorService } from '../services/http-error-service';
 
 @Injectable({
   providedIn: 'root',
@@ -12,7 +12,6 @@ import { HttpErrorService } from '../services/http-error-service';
 export class UserStore {
   private userService = inject(UserService);
   private router = inject(Router);
-  private readonly httpErrorService = inject(HttpErrorService);
 
   readonly user = signal<UserResponse | null>(null);
   readonly isLoading = signal(false);
@@ -36,7 +35,7 @@ export class UserStore {
         },
         error: (error) => {
           console.error(error);
-          this.loadError.set(this.httpErrorService.message(error, 'Profilul nu s-a putut încărca.'));
+          this.loadError.set(getApiErrorMessage(error, 'Could not load the profile.'));
           if (error instanceof HttpErrorResponse && error.status === 401) {
             localStorage.removeItem('userAccessToken');
             void this.router.navigate(['/login']);

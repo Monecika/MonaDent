@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '../../core/utils/api-error-message';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { PageHeader } from '../../components/page-header/page-header';
 import { Button } from '../../components/custom-inputs/button/button';
@@ -7,17 +8,14 @@ import { UserForm } from './components/user-form/user-form';
 import { UserService } from '../../core/services/user-service';
 import { UserResponse } from '../../core/models/user';
 import { finalize } from 'rxjs';
-import { HttpErrorService } from '../../core/services/http-error-service';
 
 @Component({
   selector: 'app-user-management',
   imports: [PageHeader, Button, LucideUserRoundPlus, Container, LucidePencil, UserForm],
   templateUrl: './user-management.html',
-  styleUrl: './user-management.css',
 })
 export class UserManagement implements OnInit {
   private readonly userService = inject(UserService);
-  private readonly httpErrorService = inject(HttpErrorService);
 
   isOpen = false;
   selectedUser: UserResponse | null = null;
@@ -37,7 +35,7 @@ export class UserManagement implements OnInit {
         error: (err) => {
           console.error(err);
           this.errorMessage.set(
-            this.httpErrorService.message(err, 'Utilizatorii nu au putut fi încărcați. Încearcă din nou.'),
+            getApiErrorMessage(err, 'Could not load users. Try again.'),
           );
         },
       });
@@ -45,14 +43,14 @@ export class UserManagement implements OnInit {
 
   roleLabel(role: string): string {
     const labels: Record<string, string> = {
-      ADMIN: 'Administrator', MANAGER: 'Manager', DOCTOR: 'Medic',
-      ASSISTANT: 'Asistent', RECEPTIONIST: 'Recepționer',
+      ADMIN: 'Administrator', MANAGER: 'Manager', DOCTOR: 'Doctor',
+      ASSISTANT: 'Assistant', RECEPTIONIST: 'Receptionist',
     };
     return labels[role] ?? role;
   }
 
   statusLabel(status: string): string {
-    return status === 'ACTIVE' ? 'Activ' : 'Inactiv';
+    return status === 'ACTIVE' ? 'Active' : 'Inactive';
   }
 
   getInitials(user: UserResponse): string {
@@ -85,7 +83,7 @@ export class UserManagement implements OnInit {
       error: (error) => {
         console.error(error);
         this.errorMessage.set(
-          this.httpErrorService.message(error, 'Utilizatorii nu au putut fi încărcați. Încearcă din nou.'),
+          getApiErrorMessage(error, 'Could not load users. Try again.'),
         );
       },
     });

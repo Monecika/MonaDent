@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '../../core/utils/api-error-message';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { finalize } from 'rxjs';
 import { Branch } from '../../core/models/branch';
@@ -8,7 +9,6 @@ import { PageHeader } from '../../components/page-header/page-header';
 import { BranchForm } from './components/branch-form/branch-form';
 import { ConfirmationDialog } from '../../components/confirmation-dialog/confirmation-dialog';
 import { LucideBuildingComplex, LucidePencil, LucidePlus, LucideTrash } from '@lucide/angular';
-import { HttpErrorService } from '../../core/services/http-error-service';
 import { BranchStore } from '../../core/stores/branch-store';
 
 @Component({
@@ -28,7 +28,6 @@ import { BranchStore } from '../../core/stores/branch-store';
 })
 export class BranchManagement implements OnInit {
   private readonly branchService = inject(BranchService);
-  private readonly httpErrorService = inject(HttpErrorService);
   private readonly branchStore = inject(BranchStore);
 
   readonly branches = signal<Branch[]>([]);
@@ -54,7 +53,7 @@ export class BranchManagement implements OnInit {
         error: (error) => {
           console.error(error);
           this.errorMessage.set(
-            this.httpErrorService.message(error, 'Filialele nu s-au putut încărca. Încearcă din nou.'),
+            getApiErrorMessage(error, 'Could not load branches. Try again.'),
           );
         },
       });
@@ -106,9 +105,9 @@ export class BranchManagement implements OnInit {
         error: (error) => {
           console.error(error);
           this.errorMessage.set(
-            this.httpErrorService.message(
+            getApiErrorMessage(
               error,
-              'Filiala nu a putut fi ștearsă. Este posibil să fie încă atribuită utilizatorilor.',
+              'Could not delete the branch. It may still be assigned to users.',
             ),
           );
         },

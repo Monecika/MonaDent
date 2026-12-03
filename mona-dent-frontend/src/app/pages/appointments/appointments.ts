@@ -9,7 +9,6 @@ import { AppointmentForm } from './components/appointment-form/appointment-form'
   selector: 'app-appointments',
   imports: [PageHeader, CalendarComponent, Button, LucidePlus, AppointmentForm],
   templateUrl: './appointments.html',
-  styleUrl: './appointments.css',
 })
 export class Appointments {
   @ViewChild(CalendarComponent)

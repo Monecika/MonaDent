@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '../../../../core/utils/api-error-message';
 import { Component, DestroyRef, inject, input, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
@@ -6,13 +7,12 @@ import { BaseForm } from '../../../../components/base-form/base-form';
 import { CustomCalendar } from '../../../../components/custom-inputs/custom-calendar/custom-calendar';
 import {
   CustomSelectInput,
-  SelectOption,
 } from '../../../../components/custom-inputs/custom-select-input/custom-select-input';
+import { SelectOption } from '../../../../components/custom-inputs/custom-select-input/models/select-option';
 import { CreateVisitRequest, VisitResponse } from '../../../../core/models/visit';
 import { UserService } from '../../../../core/services/user-service';
 import { VisitService } from '../../../../core/services/visit-service';
 import { BranchStore } from '../../../../core/stores/branch-store';
-import { HttpErrorService } from '../../../../core/services/http-error-service';
 
 @Component({
   selector: 'app-visit-form',
@@ -29,7 +29,6 @@ export class VisitForm {
   private readonly userService = inject(UserService);
   private readonly visitService = inject(VisitService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly httpErrorService = inject(HttpErrorService);
   private readonly selectedBranch$ = toObservable(this.branchStore.selectedBranch);
 
   readonly isSubmitting = signal(false);
@@ -70,7 +69,7 @@ export class VisitForm {
             catchError((error) => {
               console.error('Failed to load doctors for visit form:', error);
               this.errorMessage.set(
-                this.httpErrorService.message(error, 'Medicii nu s-au putut încărca. Încearcă din nou.'),
+                getApiErrorMessage(error, 'Could not load doctors. Try again.'),
               );
               return EMPTY;
             }),
@@ -94,13 +93,13 @@ export class VisitForm {
     this.form.markAllAsTouched();
 
     if (this.form.invalid) {
-      this.validationError = 'Completează toate câmpurile obligatorii.';
+      this.validationError = 'Fill in all required fields.';
       return;
     }
 
     const branch = this.branchStore.selectedBranch();
     if (!branch) {
-      this.errorMessage.set('Selectează o filială înainte de a crea o vizită.');
+      this.errorMessage.set('Select a branch before creating a visit.');
       return;
     }
 
@@ -116,7 +115,7 @@ export class VisitForm {
       !Number.isFinite(durationMinutes) ||
       durationMinutes <= 0
     ) {
-      this.validationError = 'Selectează o dată, o oră și o durată valide pentru vizită.';
+      this.validationError = 'Select a valid date, time, and duration for the visit.';
       return;
     }
 
@@ -148,9 +147,9 @@ export class VisitForm {
         error: (error) => {
           console.error('Failed to create visit:', error);
           this.errorMessage.set(
-            this.httpErrorService.message(
+            getApiErrorMessage(
               error,
-              'Vizita nu a putut fi creată. Verifică detaliile și încearcă din nou.',
+              'Could not create the visit. Check the details and try again.',
             ),
           );
         },

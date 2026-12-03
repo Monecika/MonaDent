@@ -1,4 +1,6 @@
+import { getApiErrorMessage } from '../../core/utils/api-error-message';
 import { Component, computed, effect, inject, OnInit, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { finalize } from 'rxjs';
 import { LucideCalendarDays, LucideClock, LucidePlus, LucideUser } from '@lucide/angular';
 import { PageHeader } from '../../components/page-header/page-header';
@@ -12,8 +14,6 @@ import { BranchStore } from '../../core/stores/branch-store';
 import { PatientResponse } from '../../core/models/patient';
 import { PatientService } from '../../core/services/patient-service';
 import { UserStore } from '../../core/stores/user-store';
-import { LocalizedDatePipe } from '../../core/pipes/localized-date-pipe';
-import { HttpErrorService } from '../../core/services/http-error-service';
 
 @Component({
   selector: 'app-dashboard',
@@ -27,17 +27,15 @@ import { HttpErrorService } from '../../core/services/http-error-service';
     Button,
     AppointmentForm,
     PatientForm,
-    LocalizedDatePipe,
+    DatePipe,
   ],
   templateUrl: './dashboard.html',
-  styleUrl: './dashboard.css',
 })
 export class Dashboard implements OnInit {
   private readonly appointmentService = inject(AppointmentService);
   private readonly patientService = inject(PatientService);
   private readonly branchStore = inject(BranchStore);
   private readonly userStore = inject(UserStore);
-  private readonly httpErrorService = inject(HttpErrorService);
 
   readonly isLoading = signal(true);
   readonly appointmentsError = signal('');
@@ -77,7 +75,7 @@ export class Dashboard implements OnInit {
               console.error(error);
               this.appointments.set([]);
               this.appointmentsError.set(
-                this.httpErrorService.message(error, "Programările de astăzi nu au putut fi încărcate."),
+                getApiErrorMessage(error, "Could not load today’s appointments."),
               );
             },
           });
@@ -94,8 +92,8 @@ export class Dashboard implements OnInit {
 
   appointmentStatusLabel(status: AppointmentStatus): string {
     const labels: Record<AppointmentStatus, string> = {
-      SCHEDULED: 'Programată', IN_PROGRESS: 'În desfășurare', COMPLETED: 'Finalizată',
-      CANCELLED: 'Anulată', NO_SHOW: 'Neprezentare',
+      SCHEDULED: 'Scheduled', IN_PROGRESS: 'In progress', COMPLETED: 'Completed',
+      CANCELLED: 'Cancelled', NO_SHOW: 'No-show',
     };
     return labels[status];
   }
@@ -112,7 +110,7 @@ export class Dashboard implements OnInit {
           console.error(error);
           this.patients.set([]);
           this.patientsError.set(
-            this.httpErrorService.message(error, 'Pacienții nu au putut fi încărcați.'),
+            getApiErrorMessage(error, 'Could not load patients.'),
           );
         },
       });

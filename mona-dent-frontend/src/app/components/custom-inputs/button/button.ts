@@ -8,7 +8,6 @@ type ButtonType = 'button' | 'submit';
   selector: 'app-button',
   standalone: true,
   templateUrl: './button.html',
-  styleUrl: './button.css',
   imports: [RouterLink],
 })
 export class Button {

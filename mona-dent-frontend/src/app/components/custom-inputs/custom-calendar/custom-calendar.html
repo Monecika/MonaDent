@@ -8,7 +8,6 @@
     [class.w-fit]="fitContent()"
     [class.max-w-full]="fitContent()"
     [class.border-error]="invalid()"
-    [attr.aria-invalid]="invalid()"
     (click)="toggleCalendar()"
   >
     <span class="flex min-w-0 flex-1 items-center gap-2">
@@ -16,9 +15,9 @@
       @if (placeholder() && !hasSelectedValue) {
         <span class="truncate text-secondary">{{ placeholder() }}</span>
       } @else if (selectWeek()) {
-        <span class="whitespace-nowrap">{{ selectedWeekStart | localizedDate: 'dd MMM' }} – {{ selectedWeekEnd | localizedDate: 'dd MMM yyyy' }}</span>
+        <span class="whitespace-nowrap">{{ selectedWeekStart | date: 'dd MMM' }} – {{ selectedWeekEnd | date: 'dd MMM yyyy' }}</span>
       } @else {
-        <span class="truncate">{{ selectedDate() | localizedDate: 'dd MMM yyyy' }}</span>
+        <span class="truncate">{{ selectedDate() | date: 'dd MMM yyyy' }}</span>
       }
     </span>
 
@@ -107,7 +106,7 @@
           transition-colors hover:bg-background hover:text-primary"
           (click)="selectDay(today)"
         >
-          {{ 'Astăzi' }}
+          {{ 'Today' }}
         </button>
 
         <button
@@ -116,7 +115,7 @@
           transition-colors hover:bg-background hover:text-primary"
           (click)="isOpen = false"
         >
-          {{ 'Închide' }}
+          {{ 'Close' }}
         </button>
       </div>
     </div>

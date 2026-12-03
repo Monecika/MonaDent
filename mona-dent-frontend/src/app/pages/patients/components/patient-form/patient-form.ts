@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '../../../../core/utils/api-error-message';
 import { Component, DestroyRef, effect, inject, input, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -7,8 +8,8 @@ import { BaseForm } from '../../../../components/base-form/base-form';
 import { CustomCalendar } from '../../../../components/custom-inputs/custom-calendar/custom-calendar';
 import {
   CustomSelectInput,
-  SelectOption,
 } from '../../../../components/custom-inputs/custom-select-input/custom-select-input';
+import { SelectOption } from '../../../../components/custom-inputs/custom-select-input/models/select-option';
 import {
   CreatePatientRequest,
   PatientGender,
@@ -16,19 +17,16 @@ import {
   UpdatePatientRequest,
 } from '../../../../core/models/patient';
 import { PatientService } from '../../../../core/services/patient-service';
-import { HttpErrorService } from '../../../../core/services/http-error-service';
 
 @Component({
   selector: 'app-patient-form',
   imports: [ReactiveFormsModule, BaseForm, CustomCalendar, CustomSelectInput],
   templateUrl: './patient-form.html',
-  styleUrl: './patient-form.css',
 })
 export class PatientForm {
   private readonly fb = inject(FormBuilder);
   private readonly patientService = inject(PatientService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly httpErrorService = inject(HttpErrorService);
 
   readonly patient = input<PatientResponse | null>(null);
 
@@ -43,8 +41,8 @@ export class PatientForm {
 
   get genderOptions(): SelectOption[] {
     return [
-      { value: 'MALE', label: 'Masculin' },
-      { value: 'FEMALE', label: 'Feminin' },
+      { value: 'MALE', label: 'Male' },
+      { value: 'FEMALE', label: 'Female' },
     ];
   }
 
@@ -125,7 +123,7 @@ export class PatientForm {
 
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.validationError = 'Completează toate câmpurile obligatorii.';
+      this.validationError = 'Fill in all required fields.';
       return;
     }
 
@@ -150,12 +148,12 @@ export class PatientForm {
     };
 
     if (!request.name || !request.surname || !request.homeAddress || !request.phone || !request.gender) {
-      this.validationError = 'Completează toate câmpurile obligatorii.';
+      this.validationError = 'Fill in all required fields.';
       return;
     }
 
     if (request.dateOfBirth > this.today) {
-      this.validationError = 'Data nașterii nu poate fi în viitor.';
+      this.validationError = 'Date of birth cannot be in the future.';
       return;
     }
 
@@ -198,9 +196,9 @@ export class PatientForm {
         error: (error) => {
           console.error(`Failed to ${patient ? 'update' : 'create'} patient:`, error);
           this.errorMessage.set(
-            this.httpErrorService.message(
+            getApiErrorMessage(
               error,
-              `Nu s-a putut ${patient ? 'actualiza' : 'crea'} pacientul. Verifică detaliile și încearcă din nou.`,
+              `Could not ${patient ? 'update' : 'create'} the patient. Check the details and try again.`,
             ),
           );
         },

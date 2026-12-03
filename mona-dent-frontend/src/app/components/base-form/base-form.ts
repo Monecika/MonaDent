@@ -6,7 +6,6 @@ import { Button } from '../custom-inputs/button/button';
   selector: 'app-base-form',
   imports: [Popup, Button],
   templateUrl: './base-form.html',
-  styleUrl: './base-form.css',
 })
 export class BaseForm {
   formTitle = input<string>('');

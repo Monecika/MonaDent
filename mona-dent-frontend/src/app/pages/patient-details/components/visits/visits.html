@@ -5,18 +5,18 @@
         <svg lucideStethoscope class="size-5"></svg>
       </span>
       <div>
-        <h2 class="font-semibold">{{ 'Vizite' }}</h2>
-        <p class="text-xs text-secondary">{{ 'Istoric clinic cu medicul curant' }}</p>
+        <h2 class="font-semibold">{{ 'Visits' }}</h2>
+        <p class="text-xs text-secondary">{{ 'Clinical history with the treating doctor' }}</p>
       </div>
     </div>
     <app-button (click)="create.emit()">
       <svg lucidePlus class="size-4"></svg>
-      {{ 'Creează vizită' }}
+      {{ 'Create visit' }}
     </app-button>
   </div>
 
   @if (isLoading()) {
-    <p class="py-6 text-center text-sm text-secondary">{{ 'Se încarcă vizitele...' }}</p>
+    <p class="py-6 text-center text-sm text-secondary">{{ 'Loading visits...' }}</p>
   } @else if (errorMessage()) {
     <p class="py-6 text-center text-sm text-error">{{ errorMessage() }}</p>
   } @else {
@@ -27,8 +27,8 @@
             class="absolute left-[-7px] size-3 rounded-full border-[3px] border-white bg-accent ring-4 ring-accent-bg"
           ></span>
           <div>
-            <h3 class="font-semibold">{{ visit.visitDate | localizedDate: 'd MMMM y · HH:mm' }}</h3>
-            <p class="mt-1 text-sm text-secondary">{{ visit.description || ('Vizită') }}</p>
+            <h3 class="font-semibold">{{ visit.visitDate | date: 'd MMMM y · HH:mm' }}</h3>
+            <p class="mt-1 text-sm text-secondary">{{ visit.description || ('Visit') }}</p>
             <p class="mt-1 text-xs text-accent">
               {{ visit.doctorRole }} {{ visit.doctorName }} {{ visit.doctorSurname }}
             </p>
@@ -38,7 +38,7 @@
           </span>
         </article>
       } @empty {
-        <p class="py-6 pl-4 text-sm text-secondary">{{ 'Nu sunt înregistrate vizite.' }}</p>
+        <p class="py-6 pl-4 text-sm text-secondary">{{ 'No visits have been recorded.' }}</p>
       }
     </div>
   }

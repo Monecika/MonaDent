@@ -3,7 +3,16 @@ package com.monadent.application.advice;
 import com.monadent.contracts.auth.ErrorResponse;
 import com.monadent.domain.exception.BaseException;
 import com.monadent.domain.exception.ErrorCode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.MediaType;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.web.AuthenticationEntryPoint;
+import org.springframework.security.web.access.AccessDeniedHandler;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -16,6 +25,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.sql.SQLException;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
@@ -24,25 +35,47 @@ import java.util.stream.Collectors;
 
 @RestControllerAdvice
 @Slf4j
-public class GlobalExceptionHandler {
+public class GlobalExceptionHandler implements AuthenticationEntryPoint, AccessDeniedHandler {
+
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     private static final Pattern SIZE_MESSAGE = Pattern.compile("size must be between (\\d+) and (\\d+)");
     private static final Map<String, String> FIELD_LABELS = Map.ofEntries(
-            Map.entry("name", "nume"),
-            Map.entry("surname", "prenume"),
-            Map.entry("email", "adresă de e-mail"),
-            Map.entry("phone", "telefon"),
-            Map.entry("dateOfBirth", "data nașterii"),
-            Map.entry("address", "adresă"),
-            Map.entry("calendarColor", "culoare calendar"),
-            Map.entry("branchIds", "ID-uri filiale"),
-            Map.entry("branches", "filiale"),
-            Map.entry("role", "rol"),
-            Map.entry("status", "stare"),
-            Map.entry("passwordHash", "hash-ul parolei"),
-            Map.entry("appointmentDate", "data programării"),
-            Map.entry("durationMinutes", "durata în minute"),
+            Map.entry("name", "first name"),
+            Map.entry("surname", "last name"),
+            Map.entry("email", "email address"),
+            Map.entry("phone", "phone number"),
+            Map.entry("dateOfBirth", "date of birth"),
+            Map.entry("address", "address"),
+            Map.entry("calendarColor", "calendar color"),
+            Map.entry("branchIds", "branch IDs"),
+            Map.entry("branches", "branches"),
+            Map.entry("role", "role"),
+            Map.entry("status", "status"),
+            Map.entry("passwordHash", "password hash"),
+            Map.entry("appointmentDate", "appointment date"),
+            Map.entry("durationMinutes", "duration in minutes"),
             Map.entry("idno", "IDNO"));
+
+    @Override
+    public void commence(HttpServletRequest request, HttpServletResponse response,
+                         AuthenticationException exception) throws IOException, ServletException {
+        writeSecurityError(response, HttpStatus.UNAUTHORIZED, ErrorCode.AUTHENTICATION_REQUIRED);
+    }
+
+    @Override
+    public void handle(HttpServletRequest request, HttpServletResponse response,
+                       AccessDeniedException exception) throws IOException, ServletException {
+        writeSecurityError(response, HttpStatus.FORBIDDEN, ErrorCode.ACCESS_DENIED);
+    }
+
+    private void writeSecurityError(HttpServletResponse response, HttpStatus status, ErrorCode errorCode)
+            throws IOException {
+        response.setStatus(status.value());
+        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        objectMapper.writeValue(response.getOutputStream(), errorResponse(status.value(), errorCode));
+    }
 
     @ExceptionHandler(BaseException.class)
     public ResponseEntity<ErrorResponse> handleBaseException(BaseException ex) {
@@ -118,12 +151,12 @@ public class GlobalExceptionHandler {
         int separator = code == null ? -1 : code.indexOf('.');
         String constraint = separator < 0 ? code : code.substring(0, separator);
         String message = switch (constraint == null ? "" : constraint) {
-            case "NotBlank" -> "nu trebuie să fie necompletat";
-            case "NotNull" -> "nu trebuie să fie null";
-            case "Email" -> "trebuie să fie o adresă de e-mail validă";
-            case "Pattern" -> "trebuie să conțină cel puțin un caracter care nu este spațiu";
+            case "NotBlank" -> "must not be blank";
+            case "NotNull" -> "must not be null";
+            case "Email" -> "must be a valid email address";
+            case "Pattern" -> "must contain at least one non-whitespace character";
             case "Size" -> sizeMessage(error);
-            default -> "valoarea nu este validă";
+            default -> "is not valid";
         };
         return field + ": " + message;
     }
@@ -132,9 +165,9 @@ public class GlobalExceptionHandler {
         String defaultMessage = error.getDefaultMessage();
         Matcher matcher = SIZE_MESSAGE.matcher(defaultMessage == null ? "" : defaultMessage);
         if (!matcher.matches()) {
-            return "dimensiunea nu este validă";
+            return "length is invalid";
         }
-        return "dimensiunea trebuie să fie între " + matcher.group(1) + " și " + matcher.group(2);
+        return "length must be between " + matcher.group(1) + " and " + matcher.group(2);
     }
 
     private boolean isUniqueConstraintViolation(Throwable exception) {
@@ -157,7 +190,6 @@ public class GlobalExceptionHandler {
         String normalizedName = constraintName == null ? "" : constraintName.toLowerCase(Locale.ROOT);
         if (normalizedName.contains("users_email")) return ErrorCode.USER_ALREADY_EXISTS;
         if (normalizedName.contains("users_phone")) return ErrorCode.USER_PHONE_ALREADY_EXISTS;
-        if (normalizedName.contains("ip_allowlist_entries_ip_address")) return ErrorCode.IP_ADDRESS_ALREADY_EXISTS;
         if (normalizedName.contains("patient_teeth_current_position")) return ErrorCode.DUPLICATE_PATIENT_TOOTH;
         return ErrorCode.DUPLICATE_VALUE;
     }

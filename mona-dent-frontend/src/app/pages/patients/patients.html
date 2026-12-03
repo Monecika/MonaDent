@@ -8,7 +8,7 @@
 }
 
 <section class="flex flex-wrap items-center justify-between gap-3">
-  <app-page-header [page]="'PACIENȚI'" [title]="'Pacienți'" [note]="'Gestionează fișele pacienților.'" />
+  <app-page-header [page]="'PATIENTS'" [title]="'Patients'" [note]="'Manage patient records.'" />
 
   <div class="flex flex-wrap gap-2 items-center sm:gap-3">
     <app-button
@@ -18,48 +18,45 @@
       (click)="patientImportInput.click()"
     >
       <svg lucideUpload class="size-5"></svg>
-      {{ (isImporting() ? 'Se importă...' : 'Importă pacienți') }}
+      {{ (isImporting() ? 'Importing...' : 'Import patients') }}
     </app-button>
     <input #patientImportInput class="hidden" type="file" accept="application/json,.json" [disabled]="isImporting()" (change)="importPatients($event)" />
     <app-button variant="basic" [disabled]="isExporting() || patients().length === 0" (click)="exportAllPatients()">
       <svg lucideDownload class="size-5"></svg>
-      {{ 'Exportă tot' }}
+      {{ 'Export all' }}
     </app-button>
     <app-button variant="basic" [disabled]="isExporting() || selectedPatientIds().size === 0" (click)="exportSelectedPatients()">
       <svg lucideDownload class="size-5"></svg>
-      {{ 'Exportă selecția' }} ({{ selectedPatientIds().size }})
+      {{ 'Export selected' }} ({{ selectedPatientIds().size }})
     </app-button>
     <app-button (click)="openPatientPopup()">
       <svg lucidePlus class="size-5"></svg>
-      {{ 'Adaugă pacient' }}
+      {{ 'Add patient' }}
     </app-button>
   </div>
 </section>
 
 @if (exportError()) {
-  <p class="mt-3 text-sm text-error" role="alert">{{ exportError() }}</p>
+  <p class="mt-3 text-sm text-error">{{ exportError() }}</p>
 }
 @if (importResult(); as result) {
-  <p class="mt-3 text-sm text-success" role="status">
-    {{ 'Importul pacienților s-a încheiat.' }}
-    {{ 'Fișe noi:' }} {{ result.profilesCreated }} ·
-    {{ 'Fișe existente reutilizate:' }} {{ result.profilesReused }} ·
-    {{ 'Programări:' }} {{ result.appointments }} ·
-    {{ 'Vizite:' }} {{ result.visits }} ·
-    {{ 'Dinți restaurați:' }} {{ result.teeth }} ·
-    {{ 'Evenimente în istoric:' }} {{ result.historyEvents }}
-    @if (result.filesNotRestored > 0) {
-      · {{ 'Fișiere nerestaurate (exportul conține doar metadate):' }} {{ result.filesNotRestored }}
-    }
+  <p class="mt-3 text-sm text-success">
+    {{ 'Patient import finished.' }}
+    {{ 'New records:' }} {{ result.profilesCreated }} ·
+    {{ 'Existing records reused:' }} {{ result.profilesReused }} ·
+    {{ 'Appointments:' }} {{ result.appointments }} ·
+    {{ 'Visits:' }} {{ result.visits }} ·
+    {{ 'Teeth restored:' }} {{ result.teeth }} ·
+    {{ 'History events:' }} {{ result.historyEvents }}
   </p>
 }
 @if (importError()) {
-  <p class="mt-3 text-sm text-error" role="alert">{{ importError() }}</p>
+  <p class="mt-3 text-sm text-error">{{ importError() }}</p>
 }
 
 <app-container classes="mt-5">
   <app-searchbar
-    [placeholder]="'Caută pacienți după nume sau telefon...'"
+    [placeholder]="'Search patients by name or phone...'"
     width="w-full sm:w-1/2"
     [value]="searchTerm()"
     (searchChange)="searchPatients($event)"
@@ -71,13 +68,12 @@
       <tr class="text-secondary text-[10px]">
         <th>
           <input type="checkbox" [checked]="allFilteredPatientsSelected()"
-            [attr.aria-label]="'Selectează toți pacienții filtrați'"
             (click)="$event.stopPropagation()" (change)="toggleAllFilteredPatients($event)" />
         </th>
-        <th>{{ 'Pacient' }}</th>
+        <th>{{ 'Patient' }}</th>
         <th>{{ 'Contact' }}</th>
-        <th>{{ 'Ultima vizită' }}</th>
-        <th>{{ 'Următoarea programare' }}</th>
+        <th>{{ 'Last visit' }}</th>
+        <th>{{ 'Next appointment' }}</th>
         <th></th>
       </tr>
     </thead>
@@ -85,7 +81,7 @@
     <tbody>
       @if (isLoading()) {
         <tr>
-          <td colspan="6" class="py-6 text-center text-sm text-secondary">{{ 'Se încarcă pacienții...' }}</td>
+          <td colspan="6" class="py-6 text-center text-sm text-secondary">{{ 'Loading patients...' }}</td>
         </tr>
       } @else if (loadError()) {
         <tr>
@@ -99,7 +95,6 @@
           >
             <td>
               <input type="checkbox" [checked]="isPatientSelected(patient.patientId)"
-                [attr.aria-label]="'Selectează pacientul'"
                 (click)="$event.stopPropagation()" (change)="togglePatientSelection(patient.patientId, $event)" />
             </td>
 
@@ -120,43 +115,43 @@
 
             <td>
               <span class="text-sm">
-                {{ patient.phone || ('Fără telefon') }}
+                {{ patient.phone || ('No phone') }}
               </span>
             </td>
 
             <td class="text-sm text-secondary">
               @if (summaryForPatient(patient.patientId); as summary) {
                 @if (summary.isLoading) {
-                  <span>{{ 'Se încarcă...' }}</span>
+                  <span>{{ 'Loading...' }}</span>
                 } @else if (summary.lastVisitError) {
                   <span class="text-error">{{ summary.lastVisitError }}</span>
                 } @else if (summary.lastVisit) {
-                  {{ summary.lastVisit.visitDate | localizedDate: 'd MMM yyyy' }}
+                  {{ summary.lastVisit.visitDate | date: 'd MMM yyyy' }}
                 } @else {
                   —
                 }
               } @else {
-                <span>{{ 'Se încarcă...' }}</span>
+                <span>{{ 'Loading...' }}</span>
               }
             </td>
 
             <td>
               @if (summaryForPatient(patient.patientId); as summary) {
                 @if (summary.isLoading) {
-                  <span class="text-xs text-secondary">{{ 'Se încarcă...' }}</span>
+                  <span class="text-xs text-secondary">{{ 'Loading...' }}</span>
                 } @else if (summary.nextAppointmentError) {
                   <span class="text-xs text-error">
                     {{ summary.nextAppointmentError }}
                   </span>
                 } @else if (summary.nextAppointment) {
                   <span class="rounded-full bg-accent-bg px-3 py-2 text-xs text-accent">
-                    {{ summary.nextAppointment.appointmentDate | localizedDate: 'd MMM yyyy' }}
+                    {{ summary.nextAppointment.appointmentDate | date: 'd MMM yyyy' }}
                   </span>
                 } @else {
                   <span class="rounded-full bg-accent-bg p-2 text-xs text-accent">—</span>
                 }
               } @else {
-                <span class="text-xs text-secondary">{{ 'Se încarcă...' }}</span>
+                <span class="text-xs text-secondary">{{ 'Loading...' }}</span>
               }
             </td>
 
@@ -167,14 +162,14 @@
                 </app-button>
                 <app-button variant="basic" (click)="openEditPatient(patient)">
                   <svg lucidePencil class="size-4"></svg>
-                  {{ 'Editează' }}
+                  {{ 'Edit' }}
                 </app-button>
               </div>
             </td>
           </tr>
         } @empty {
           <tr>
-            <td colspan="6" class="py-6 text-center text-sm text-secondary">{{ 'Nu s-au găsit pacienți.' }}</td>
+            <td colspan="6" class="py-6 text-center text-sm text-secondary">{{ 'No patients found.' }}</td>
           </tr>
         }
       }
@@ -184,7 +179,7 @@
 
   <div class="mt-4 space-y-3 sm:hidden">
     @if (isLoading()) {
-      <p class="py-6 text-center text-sm text-secondary">{{ 'Se încarcă pacienții...' }}</p>
+      <p class="py-6 text-center text-sm text-secondary">{{ 'Loading patients...' }}</p>
     } @else if (loadError()) {
       <p class="py-6 text-center text-sm text-error">{{ loadError() }}</p>
     } @else {
@@ -192,14 +187,12 @@
         <article class="relative rounded-xl border border-border bg-white p-3">
           <a
             [routerLink]="['/patients', patient.patientId]"
-            [attr.aria-label]="patient.name + ' ' + patient.surname"
             class="absolute inset-0 z-0 cursor-pointer rounded-xl hover:bg-accent-bg/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
           ></a>
           <div class="relative z-10 pointer-events-none">
             <div class="flex min-w-0 items-center gap-3">
               <input type="checkbox" [checked]="isPatientSelected(patient.patientId)"
                 class="pointer-events-auto"
-                [attr.aria-label]="'Selectează pacientul'"
                 (click)="$event.stopPropagation()"
                 (change)="togglePatientSelection(patient.patientId, $event)" />
               <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent-bg text-accent">
@@ -208,7 +201,7 @@
               <div class="min-w-0 flex-1">
                 <p class="truncate text-sm font-semibold">{{ patient.name }} {{ patient.surname }}</p>
                 <p class="text-xs text-secondary">#{{ patient.patientNumber }}</p>
-                <p class="mt-1 truncate text-xs text-secondary">{{ patient.phone || ('Fără telefon') }}</p>
+                <p class="mt-1 truncate text-xs text-secondary">{{ patient.phone || ('No phone') }}</p>
               </div>
               <app-button
                 class="pointer-events-auto"
@@ -216,31 +209,31 @@
                 (click)="openEditPatient(patient)"
               >
                 <svg lucidePencil class="size-4"></svg>
-                {{ 'Editează' }}
+                {{ 'Edit' }}
               </app-button>
             </div>
             <div class="mt-3 grid grid-cols-2 gap-3 border-t border-border pt-3 text-xs">
               <div>
-                <p class="text-secondary">{{ 'Ultima vizită' }}</p>
+                <p class="text-secondary">{{ 'Last visit' }}</p>
                 @if (summaryForPatient(patient.patientId); as summary) {
                   @if (summary.isLoading) {
-                    <p class="mt-1">{{ 'Se încarcă...' }}</p>
+                    <p class="mt-1">{{ 'Loading...' }}</p>
                   } @else if (summary.lastVisitError) {
                     <p class="mt-1 text-error">{{ summary.lastVisitError }}</p>
                   } @else {
-                    <p class="mt-1">{{ summary.lastVisit?.visitDate ? (summary.lastVisit?.visitDate | localizedDate: 'd MMM yyyy') : '—' }}</p>
+                    <p class="mt-1">{{ summary.lastVisit?.visitDate ? (summary.lastVisit?.visitDate | date: 'd MMM yyyy') : '—' }}</p>
                   }
                 }
               </div>
               <div>
-                <p class="text-secondary">{{ 'Următoarea programare' }}</p>
+                <p class="text-secondary">{{ 'Next appointment' }}</p>
                 @if (summaryForPatient(patient.patientId); as summary) {
                   @if (summary.isLoading) {
-                    <p class="mt-1">{{ 'Se încarcă...' }}</p>
+                    <p class="mt-1">{{ 'Loading...' }}</p>
                   } @else if (summary.nextAppointmentError) {
                     <p class="mt-1 text-error">{{ summary.nextAppointmentError }}</p>
                   } @else {
-                    <p class="mt-1">{{ summary.nextAppointment?.appointmentDate ? (summary.nextAppointment?.appointmentDate | localizedDate: 'd MMM yyyy') : '—' }}</p>
+                    <p class="mt-1">{{ summary.nextAppointment?.appointmentDate ? (summary.nextAppointment?.appointmentDate | date: 'd MMM yyyy') : '—' }}</p>
                   }
                 }
               </div>
@@ -248,7 +241,7 @@
           </div>
         </article>
       } @empty {
-        <p class="py-6 text-center text-sm text-secondary">{{ 'Nu s-au găsit pacienți.' }}</p>
+        <p class="py-6 text-center text-sm text-secondary">{{ 'No patients found.' }}</p>
       }
     }
   </div>

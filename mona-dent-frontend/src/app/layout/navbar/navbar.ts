@@ -9,7 +9,6 @@ import { UserStore } from '../../core/stores/user-store';
   selector: 'app-navbar',
   imports: [Searchbar, UserDropdown, CustomSelect],
   templateUrl: './navbar.html',
-  styleUrl: './navbar.css',
 })
 export class Navbar {
   private router = inject(Router);

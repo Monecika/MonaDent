@@ -9,29 +9,29 @@
 <section class="flex flex-wrap items-center justify-between gap-3">
   <app-page-header
     [title]="'ADMINISTRARE'"
-    [page]="'Gestionarea utilizatorilor'"
-    [note]="'Gestionează accesul și permisiunile echipei.'"
+    [page]="'Users'"
+    [note]="'Manage team access and permissions.'"
   />
 
   <app-button (click)="openUserPopup()">
     <svg lucideUserRoundPlus class="size-5"></svg>
-    {{ 'Adaugă utilizator' }}
+    {{ 'Add user' }}
   </app-button>
 </section>
 
 <app-container classes="mt-5">
   @if (errorMessage()) {
-    <p class="mb-3 text-sm text-error" role="alert">{{ errorMessage() }}</p>
+    <p class="mb-3 text-sm text-error">{{ errorMessage() }}</p>
   }
 
   <div class="hidden overflow-x-auto sm:block">
   <table class="w-full min-w-[680px] text-left">
     <thead>
     <tr class="text-secondary text-xs *:pb-2">
-      <th>{{ 'Utilizator' }}</th>
-      <th>{{ 'Funcție' }}</th>
-      <th>{{ 'Rol de acces' }}</th>
-      <th>{{ 'Stare' }}</th>
+      <th>{{ 'User' }}</th>
+      <th>{{ 'Role' }}</th>
+      <th>{{ 'Access role' }}</th>
+      <th>{{ 'Status' }}</th>
       <th></th>
     </tr>
     </thead>
@@ -95,7 +95,7 @@
         @if (!errorMessage()) {
           <tr>
             <td colspan="5" class="py-6 text-center text-sm text-secondary">
-              {{ 'Nu s-au găsit utilizatori.' }}
+              {{ 'No users found.' }}
             </td>
           </tr>
         }
@@ -121,7 +121,7 @@
       </article>
     } @empty {
       @if (!errorMessage()) {
-        <p class="py-6 text-center text-sm text-secondary">{{ 'Nu s-au găsit utilizatori.' }}</p>
+        <p class="py-6 text-center text-sm text-secondary">{{ 'No users found.' }}</p>
       }
     }
   </div>

@@ -8,9 +8,9 @@
 
 @if (branchToDelete(); as branch) {
   <app-confirmation-dialog
-    [title]="'Șterge filiala'"
-    [message]="'Ștergi această filială? Acțiunea nu poate fi anulată.'"
-    [confirmLabel]="'Șterge'"
+    [title]="'Delete branch'"
+    [message]="'Delete this branch? This action cannot be undone.'"
+    [confirmLabel]="'Delete'"
     confirmVariant="danger"
     (confirmed)="confirmDeleteBranch()"
     (cancelled)="branchToDelete.set(null)"
@@ -20,13 +20,13 @@
 <section class="flex flex-wrap items-center justify-between gap-3">
   <app-page-header
     [title]="'ADMINISTRARE'"
-    [page]="'Gestionarea filialelor'"
-    [note]="'Gestionează filialele clinicii și adresele acestora.'"
+    [page]="'Branches'"
+    [note]="'Manage clinic branches and their addresses.'"
   />
 
   <app-button (click)="openCreateForm()">
     <svg lucidePlus class="size-5"></svg>
-    {{ 'Adaugă filială' }}
+    {{ 'Add branch' }}
   </app-button>
 </section>
 
@@ -41,8 +41,8 @@
     <table class="w-full text-left">
       <thead>
       <tr class="text-xs text-secondary *:pb-2">
-        <th>{{ 'Filială' }}</th>
-        <th>{{ 'Adresă' }}</th>
+        <th>{{ 'Branch' }}</th>
+        <th>{{ 'Address' }}</th>
         <th class="w-28"></th>
       </tr>
       </thead>
@@ -57,7 +57,7 @@
                 <span class="text-sm font-medium">{{ branch.name }}</span>
               </div>
             </td>
-            <td class="text-sm text-secondary">{{ branch.address || ('Adresa nu este specificată') }}</td>
+            <td class="text-sm text-secondary">{{ branch.address || ('Address not provided') }}</td>
             <td>
               <div class="flex justify-end gap-1">
                 <app-button variant="basic" (click)="openEditForm(branch)">
@@ -77,9 +77,9 @@
           <tr>
             <td colspan="3" class="py-8 text-center text-sm text-secondary">
               @if (isLoading()) {
-                {{ 'Se încarcă filialele...' }}
+                {{ 'Loading branches...' }}
               } @else {
-                {{ 'Nu s-au găsit filiale.' }}
+                {{ 'No branches found.' }}
               }
             </td>
           </tr>

@@ -1,4 +1,6 @@
+import { getApiErrorMessage } from '../../core/utils/api-error-message';
 import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, finalize, forkJoin, of } from 'rxjs';
@@ -14,24 +16,16 @@ import { AppointmentResponse } from '../../core/models/appointment';
 import { AppointmentService } from '../../core/services/appointment-service';
 import { VisitResponse } from '../../core/models/visit';
 import { VisitService } from '../../core/services/visit-service';
-import { LocalizedDatePipe } from '../../core/pipes/localized-date-pipe';
-import { HttpErrorService } from '../../core/services/http-error-service';
-import { PatientDataExportEntry, PatientDataExportService } from '../../core/services/patient-data-export-service';
-import { PatientDataImportService } from '../../core/services/patient-data-import-service';
-import { PatientDataImportResult } from '../../core/services/patient-data-import.models';
-
-interface PatientSummary {
-  lastVisit: VisitResponse | null;
-  nextAppointment: AppointmentResponse | null;
-  isLoading: boolean;
-  lastVisitError: string;
-  nextAppointmentError: string;
-}
+import { PatientDataExportService } from '../../core/services/patient-data-transfer/patient-data-export-service';
+import { PatientDataExportEntry } from '../../core/models/patient-data-export';
+import { PatientDataImportService } from '../../core/services/patient-data-transfer/patient-data-import-service';
+import { PatientDataImportResult } from '../../core/models/patient-data-import';
+import { PatientListSummary } from './models/patient-list-summary';
 
 @Component({
   selector: 'app-patients',
   imports: [
-    LocalizedDatePipe,
+    DatePipe,
     PageHeader,
     Container,
     Searchbar,
@@ -44,7 +38,6 @@ interface PatientSummary {
     RouterLink,
   ],
   templateUrl: './patients.html',
-  styleUrl: './patients.css',
 })
 export class Patients implements OnInit {
   private route = inject(ActivatedRoute);
@@ -53,14 +46,13 @@ export class Patients implements OnInit {
   private appointmentService = inject(AppointmentService);
   private visitService = inject(VisitService);
   private destroyRef = inject(DestroyRef);
-  private readonly httpErrorService = inject(HttpErrorService);
   private readonly patientDataExportService = inject(PatientDataExportService);
   private readonly patientDataImportService = inject(PatientDataImportService);
 
   isLoading = signal(true);
   loadError = signal('');
   patients = signal<PatientResponse[]>([]);
-  patientSummaries = signal<Record<string, PatientSummary>>({});
+  patientSummaries = signal<Record<string, PatientListSummary>>({});
   selectedPatientIds = signal<Set<string>>(new Set());
   isExporting = signal(false);
   exportError = signal('');
@@ -104,7 +96,7 @@ export class Patients implements OnInit {
         },
         error: (error) => {
           console.error(error);
-          this.loadError.set(this.httpErrorService.message(error, 'Pacienții nu au putut fi încărcați.'));
+          this.loadError.set(getApiErrorMessage(error, 'Could not load patients.'));
         },
       });
   }
@@ -151,7 +143,7 @@ export class Patients implements OnInit {
     );
   }
 
-  summaryForPatient(patientId: string): PatientSummary | null {
+  summaryForPatient(patientId: string): PatientListSummary | null {
     return this.patientSummaries()[patientId] ?? null;
   }
 
@@ -217,7 +209,7 @@ export class Patients implements OnInit {
       entries = this.parseImport(data);
       if (!entries.length) throw new Error('The selected file contains no patients.');
     } catch (error) {
-      this.importError.set(error instanceof Error ? error.message : 'Fișierul selectat nu a putut fi citit.');
+      this.importError.set(error instanceof Error ? error.message : 'Could not read the selected file.');
       return;
     }
 
@@ -228,7 +220,7 @@ export class Patients implements OnInit {
       if (result.failures.length) this.importError.set(result.failures.join(' '));
       this.loadPatients();
     } catch (error) {
-      this.importError.set(error instanceof Error ? error.message : 'Fișierul selectat nu a putut fi importat.');
+      this.importError.set(error instanceof Error ? error.message : 'Could not import the selected file.');
     } finally {
       this.isImporting.set(false);
     }
@@ -250,8 +242,7 @@ export class Patients implements OnInit {
           typeof patient['dateOfBirth'] !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(patient['dateOfBirth']) ||
           typeof patient['phone'] !== 'string' ||
           !Array.isArray(bundle?.appointments) || !Array.isArray(bundle?.visits) ||
-          !Array.isArray(bundle?.teeth) || !Array.isArray(bundle?.toothHistory) ||
-          !Array.isArray(bundle?.files)) {
+          !Array.isArray(bundle?.teeth) || !Array.isArray(bundle?.toothHistory)) {
         throw new Error(`Patient entry ${index + 1} has invalid or missing profile data.`);
       }
       return bundle as PatientDataExportEntry;
@@ -271,7 +262,7 @@ export class Patients implements OnInit {
         this.patientDataExportService.download(data, `${filenamePrefix}-${date}.json`);
       },
       error: (error) => {
-        this.exportError.set(this.httpErrorService.message(error, 'Datele pacientului nu au putut fi exportate.'));
+        this.exportError.set(getApiErrorMessage(error, 'Could not export patient data.'));
       },
     });
   }
@@ -299,16 +290,16 @@ export class Patients implements OnInit {
       lastVisit: this.visitService.getLastPatientVisit(patient.patientId).pipe(
         catchError((error) => {
           console.error(`Failed to load last visit for patient ${patient.patientId}:`, error);
-          lastVisitError = this.httpErrorService.message(error, 'Vizita anterioară nu a putut fi încărcată.');
+          lastVisitError = getApiErrorMessage(error, 'Could not load the previous visit.');
           return of(null);
         }),
       ),
       nextAppointment: this.appointmentService.getNextPatientAppointment(patient.patientId).pipe(
         catchError((error) => {
           console.error(`Failed to load next appointment for patient ${patient.patientId}:`, error);
-          nextAppointmentError = this.httpErrorService.message(
+          nextAppointmentError = getApiErrorMessage(
             error,
-            'Următoarea programare nu a putut fi încărcată.',
+            'Could not load the next appointment.',
           );
           return of(null);
         }),

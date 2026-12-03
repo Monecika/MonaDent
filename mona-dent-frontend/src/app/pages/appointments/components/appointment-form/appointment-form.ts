@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '../../../../core/utils/api-error-message';
 import {
   ChangeDetectorRef,
   Component,
@@ -23,8 +24,8 @@ import {
 
 import {
   CustomSelectInput,
-  SelectOption,
 } from '../../../../components/custom-inputs/custom-select-input/custom-select-input';
+import { SelectOption } from '../../../../components/custom-inputs/custom-select-input/models/select-option';
 import { CustomCalendar } from '../../../../components/custom-inputs/custom-calendar/custom-calendar';
 import { BaseForm } from '../../../../components/base-form/base-form';
 import { ConfirmationDialog } from '../../../../components/confirmation-dialog/confirmation-dialog';
@@ -40,24 +41,9 @@ import {
   AppointmentStatus,
   CreateAppointmentRequest,
 } from '../../../../core/models/appointment';
-import { HttpErrorService } from '../../../../core/services/http-error-service';
-import { prepareAppointmentForm } from './appointment-form.utils';
-import { AppointmentFormGroup } from './appointment-form.models';
+import { prepareAppointmentForm } from './utils/appointment-form.utils';
+import { AppointmentFormData, AppointmentFormGroup } from './models/appointment-form-data';
 import { PatientForm } from '../../../patients/components/patient-form/patient-form';
-
-export interface AppointmentFormData {
-  id?: string;
-  patientId?: string;
-  patientName?: string;
-  date: Date;
-  time: string;
-  duration: string;
-  doctorId?: string;
-  doctorName?: string;
-  reason?: string;
-  notes?: string;
-  status?: AppointmentStatus;
-}
 
 @Component({
   selector: 'app-appointment-form',
@@ -73,7 +59,6 @@ export class AppointmentForm implements OnInit {
   private readonly branchStore = inject(BranchStore);
   private readonly appointmentService = inject(AppointmentService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly httpErrorService = inject(HttpErrorService);
 
   private readonly selectedBranch$ = toObservable(this.branchStore.selectedBranch);
 
@@ -106,11 +91,11 @@ export class AppointmentForm implements OnInit {
   doctorOptions: SelectOption[] = [];
   get statusOptions(): SelectOption[] {
     return [
-      { label: 'Programată', value: 'SCHEDULED' },
-      { label: 'În desfășurare', value: 'IN_PROGRESS' },
-      { label: 'Finalizată', value: 'COMPLETED' },
-      { label: 'Anulată', value: 'CANCELLED' },
-      { label: 'Neprezentare', value: 'NO_SHOW' },
+      { label: 'Scheduled', value: 'SCHEDULED' },
+      { label: 'In progress', value: 'IN_PROGRESS' },
+      { label: 'Completed', value: 'COMPLETED' },
+      { label: 'Cancelled', value: 'CANCELLED' },
+      { label: 'No-show', value: 'NO_SHOW' },
     ];
   }
 
@@ -172,7 +157,7 @@ export class AppointmentForm implements OnInit {
         error: (error) => {
           console.error('Failed to load patients for appointment form:', error);
           this.errorMessage.set(
-            this.httpErrorService.message(error, 'Pacienții nu au putut fi încărcați.'),
+            getApiErrorMessage(error, 'Could not load patients.'),
           );
           this.cdr.markForCheck();
         },
@@ -188,7 +173,7 @@ export class AppointmentForm implements OnInit {
             catchError((error) => {
               console.error(error);
               this.errorMessage.set(
-                this.httpErrorService.message(error, 'Medicii nu s-au putut încărca. Încearcă din nou.'),
+                getApiErrorMessage(error, 'Could not load doctors. Try again.'),
               );
               this.cdr.markForCheck();
               return EMPTY;
@@ -271,7 +256,7 @@ export class AppointmentForm implements OnInit {
     this.form.markAllAsTouched();
 
     if (this.form.invalid) {
-      this.validationError = 'Completează toate câmpurile obligatorii.';
+      this.validationError = 'Fill in all required fields.';
       this.cdr.markForCheck();
       return;
     }
@@ -286,7 +271,7 @@ export class AppointmentForm implements OnInit {
 
     const branch = this.branchStore.selectedBranch();
     if (!this.isEditing && !branch) {
-      this.errorMessage.set('Selectează o filială înainte de a crea o programare.');
+      this.errorMessage.set('Select a branch before creating an appointment.');
       this.cdr.markForCheck();
       return;
     }
@@ -336,9 +321,9 @@ export class AppointmentForm implements OnInit {
         error: (error) => {
           console.error('Failed to save appointment:', error);
           this.errorMessage.set(
-            this.httpErrorService.message(
+            getApiErrorMessage(
               error,
-              'Programarea nu a putut fi salvată. Verifică detaliile și încearcă din nou.',
+              'Could not save the appointment. Check the details and try again.',
             ),
           );
           this.cdr.markForCheck();
@@ -388,9 +373,9 @@ export class AppointmentForm implements OnInit {
         },
         error: (error) => {
           console.error('Failed to delete appointment:', error);
-          this.deleteError.set(this.httpErrorService.message(
+          this.deleteError.set(getApiErrorMessage(
             error,
-            'Programarea nu a putut fi ștearsă. Încearcă din nou.',
+            'Could not delete the appointment. Try again.',
           ));
           this.isDeleting.set(false);
           this.cdr.markForCheck();

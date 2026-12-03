@@ -14,9 +14,9 @@
       </div>
 
       <div class="min-w-0 text-left">
-        <p class="text-[10px] text-secondary">{{ 'Filială activă' }}</p>
+        <p class="text-[10px] text-secondary">{{ 'Active branch' }}</p>
         <p class="truncate text-xs font-bold text-primary">
-          {{ branchStore.selectedBranch()?.name ?? ('Selectează filiala') }}
+          {{ branchStore.selectedBranch()?.name ?? ('Select a branch') }}
         </p>
       </div>
     </div>
@@ -29,12 +29,12 @@
   </button>
 
   @if (branchStore.loadError()) {
-    <p class="mt-1 text-xs text-error" role="alert">{{ branchStore.loadError() }}</p>
+    <p class="mt-1 text-xs text-error">{{ branchStore.loadError() }}</p>
   }
 
   @if (isOpen) {
     <div class="absolute z-50 mt-2 w-full rounded-xl border border-border bg-white p-2 shadow-lg">
-      <p class="px-2 py-1 text-[10px] text-secondary">{{ 'Selectează filiala' }}</p>
+      <p class="px-2 py-1 text-[10px] text-secondary">{{ 'Select a branch' }}</p>
 
       @for (option of branchStore.branches() ?? []; track option.branchId) {
         <button
@@ -63,7 +63,7 @@
           </div>
         </button>
       } @empty {
-        <p class="p-2 text-sm text-secondary">{{ 'Nu există filiale disponibile.' }}</p>
+        <p class="p-2 text-sm text-secondary">{{ 'No branches available.' }}</p>
       }
     </div>
   }

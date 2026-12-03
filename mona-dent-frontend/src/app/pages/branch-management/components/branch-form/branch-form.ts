@@ -1,10 +1,10 @@
+import { getApiErrorMessage } from '../../../../core/utils/api-error-message';
 import { Component, inject, input, output } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { Branch, CreateBranchRequest, UpdateBranchRequest } from '../../../../core/models/branch';
 import { BranchService } from '../../../../core/services/branch-service';
 import { BaseForm } from '../../../../components/base-form/base-form';
-import { HttpErrorService } from '../../../../core/services/http-error-service';
 
 @Component({
   selector: 'app-branch-form',
@@ -14,7 +14,6 @@ import { HttpErrorService } from '../../../../core/services/http-error-service';
 export class BranchForm {
   private readonly branchService = inject(BranchService);
   private readonly fb = inject(FormBuilder);
-  private readonly httpErrorService = inject(HttpErrorService);
 
   branch = input<Branch | null>(null);
   close = output<void>();
@@ -50,12 +49,12 @@ export class BranchForm {
     const trimmedAddress = address.trim();
 
     if (!trimmedName && !trimmedAddress) {
-      this.errorMessage = 'Introdu numele sau adresa filialei.';
+      this.errorMessage = 'Enter the branch name or address.';
       return;
     }
 
     if (!this.isEditing && !trimmedName) {
-      this.errorMessage = 'Introdu numele filialei pentru a o crea.';
+      this.errorMessage = 'Enter a branch name to create it.';
       return;
     }
 
@@ -78,9 +77,9 @@ export class BranchForm {
       next: () => this.saved.emit(),
       error: (error) => {
         console.error(error);
-        this.errorMessage = this.httpErrorService.message(
+        this.errorMessage = getApiErrorMessage(
           error,
-          'Filiala nu a putut fi salvată. Verifică detaliile și încearcă din nou.',
+          'Could not save the branch. Check the details and try again.',
         );
         this.isSubmitting = false;
       },

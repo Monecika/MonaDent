@@ -3,11 +3,19 @@ import { Routes } from '@angular/router';
 import { Layout } from './layout/layout/layout';
 import { authGuard } from './core/authGuard';
 import { roleGuard } from './core/roleGuard';
+import { LoginComponent } from './pages/login/login';
+import { Dashboard } from './pages/dashboard/dashboard';
+import { Appointments } from './pages/appointments/appointments';
+import { Patients } from './pages/patients/patients';
+import { AccountSettings } from './pages/account-settings/account-settings';
+import { UserManagement } from './pages/user-management/user-management';
+import { BranchManagement } from './pages/branch-management/branch-management';
+import { PatientDetails } from './pages/patient-details/patient-details';
 
 export const routes: Routes = [
   {
     path: 'login',
-    loadComponent: () => import('./pages/login/login').then((module) => module.LoginComponent),
+    component: LoginComponent,
   },
 
   {
@@ -17,60 +25,33 @@ export const routes: Routes = [
     children: [
       {
         path: '',
-        loadComponent: () => import('./pages/dashboard/dashboard').then((module) => module.Dashboard),
+        component: Dashboard,
       },
       {
         path: 'appointments',
-        loadComponent: () =>
-          import('./pages/appointments/appointments').then((module) => module.Appointments),
+        component: Appointments,
       },
       {
         path: 'patients',
-        loadComponent: () => import('./pages/patients/patients').then((module) => module.Patients),
+        component: Patients,
       },
       {
         path: 'account',
-        loadComponent: () =>
-          import('./pages/account-settings/account-settings').then(
-            (module) => module.AccountSettings,
-          ),
+        component: AccountSettings,
       },
       {
         path: 'users',
-        loadComponent: () =>
-          import('./pages/user-management/user-management').then((module) => module.UserManagement),
+        component: UserManagement,
         canActivate: [roleGuard('ADMIN', 'MANAGER')],
       },
       {
         path: 'branches',
-        loadComponent: () =>
-          import('./pages/branch-management/branch-management').then(
-            (module) => module.BranchManagement,
-          ),
-        canActivate: [roleGuard('ADMIN')],
-      },
-      {
-        path: 'organization',
-        loadComponent: () =>
-          import('./pages/organization-management/organization-management').then(
-            (module) => module.OrganizationManagement,
-          ),
-        canActivate: [roleGuard('ADMIN')],
-      },
-      {
-        path: 'ip-addresses',
-        loadComponent: () =>
-          import('./pages/ip-address-management/ip-address-management').then(
-            (module) => module.IpAddressManagement,
-          ),
+        component: BranchManagement,
         canActivate: [roleGuard('ADMIN')],
       },
       {
         path: 'patients/:id',
-        loadComponent: () =>
-          import('./pages/patient-details/patient-details').then(
-            (module) => module.PatientDetails,
-          ),
+        component: PatientDetails,
       },
     ],
   },

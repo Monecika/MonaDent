@@ -5,7 +5,6 @@ import { LucideSearch } from '@lucide/angular';
   selector: 'app-searchbar',
   imports: [LucideSearch],
   templateUrl: './searchbar.html',
-  styleUrl: './searchbar.css',
 })
 export class Searchbar {
   placeholder = input.required<string>();

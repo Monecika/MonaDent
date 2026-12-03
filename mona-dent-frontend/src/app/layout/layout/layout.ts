@@ -9,7 +9,6 @@ import { LucideMenu, LucideX } from '@lucide/angular';
   selector: 'app-layout',
   imports: [Aside, Navbar, RouterLink, RouterOutlet, Footer, LucideMenu, LucideX],
   templateUrl: './layout.html',
-  styleUrl: './layout.css',
 })
 export class Layout {
   readonly mobileNavOpen = signal(false);

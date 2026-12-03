@@ -1,6 +1,6 @@
 # MonaDent frontend
 
-This folder contains the Angular web app for MonaDent. It provides the clinic dashboard, appointment calendar, patient records and dental charts, file management, medical record PDFs, and screens for account and clinic administration.
+This folder contains the Angular web app for MonaDent. It provides the clinic dashboard, appointment calendar, patient records and dental charts, and screens for account and clinic administration.
 
 The interface is built with Angular 21 and TypeScript. It uses Tailwind CSS for styling and FullCalendar for the appointment calendar. API calls are made through shared services in `src/app/core/services`.
 

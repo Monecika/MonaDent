@@ -1,15 +1,14 @@
 import { Component, computed, input, output } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { LucideCalendarDays, LucidePencil, LucidePlus } from '@lucide/angular';
 import { AppointmentResponse, AppointmentStatus } from '../../../../core/models/appointment';
 import { Container } from '../../../../components/container/container';
 import { Button } from '../../../../components/custom-inputs/button/button';
-import { LocalizedDatePipe } from '../../../../core/pipes/localized-date-pipe';
 
 @Component({
   selector: 'app-appointments',
-  imports: [Container, LocalizedDatePipe, LucideCalendarDays, LucidePencil, Button, LucidePlus],
+  imports: [Container, DatePipe, LucideCalendarDays, LucidePencil, Button, LucidePlus],
   templateUrl: './appointments.html',
-  styleUrl: './appointments.css',
 })
 export class Appointments {
   readonly appointments = input<AppointmentResponse[]>([]);
@@ -26,19 +25,19 @@ export class Appointments {
 
   statusLabel(status: AppointmentStatus): string {
     const labels: Record<AppointmentStatus, string> = {
-      SCHEDULED: 'Programată',
-      IN_PROGRESS: 'În desfășurare',
-      COMPLETED: 'Finalizată',
-      CANCELLED: 'Anulată',
-      NO_SHOW: 'Neprezentare',
+      SCHEDULED: 'Scheduled',
+      IN_PROGRESS: 'In progress',
+      COMPLETED: 'Completed',
+      CANCELLED: 'Cancelled',
+      NO_SHOW: 'No-show',
     };
     return labels[status];
   }
 
   appointmentRoleLabel(role: string): string {
     const labels: Record<string, string> = {
-      ADMIN: 'Administrator', MANAGER: 'Manager', DOCTOR: 'Medic',
-      ASSISTANT: 'Asistent', RECEPTIONIST: 'Recepționer',
+      ADMIN: 'Administrator', MANAGER: 'Manager', DOCTOR: 'Doctor',
+      ASSISTANT: 'Assistant', RECEPTIONIST: 'Receptionist',
     };
     return labels[role] ?? role;
   }

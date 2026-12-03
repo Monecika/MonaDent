@@ -5,18 +5,18 @@
         <svg lucideCalendarDays class="size-5"></svg>
       </span>
       <div>
-        <h2 class="font-semibold">{{ 'Programări' }}</h2>
-        <p class="text-xs text-secondary">{{ 'Programări planificate și anulate ale pacientului' }}</p>
+        <h2 class="font-semibold">{{ 'Appointments' }}</h2>
+        <p class="text-xs text-secondary">{{ 'The patient’s scheduled and cancelled appointments' }}</p>
       </div>
     </div>
     <app-button (click)="create.emit()">
       <svg lucidePlus class="size-4"></svg>
-      {{ 'Creează programarea' }}
+      {{ 'Create appointment' }}
     </app-button>
   </div>
 
   @if (isLoading()) {
-    <p class="py-6 text-center text-sm text-secondary">{{ 'Se încarcă programările...' }}</p>
+    <p class="py-6 text-center text-sm text-secondary">{{ 'Loading appointments...' }}</p>
   } @else if (errorMessage()) {
     <p class="py-6 text-center text-sm text-error">{{ errorMessage() }}</p>
   } @else {
@@ -29,10 +29,10 @@
           ></span>
           <div>
             <h3 class="font-semibold">
-              {{ appointment.appointmentDate | localizedDate: 'yyyy-MM-dd · HH:mm' }}
+              {{ appointment.appointmentDate | date: 'yyyy-MM-dd · HH:mm' }}
             </h3>
             <p class="mt-1 text-sm text-secondary">
-              {{ appointment.description || ('Programare') }} · {{ appointmentRoleLabel(appointment.employee.role) }}
+              {{ appointment.description || ('Appointment') }} · {{ appointmentRoleLabel(appointment.employee.role) }}
               {{ appointment.employee.name }} {{ appointment.employee.surname }}
             </p>
           </div>
@@ -45,12 +45,12 @@
             </span>
             <app-button variant="basic" (click)="edit.emit(appointment)">
               <svg lucidePencil class="size-4"></svg>
-              {{ 'Editează' }}
+              {{ 'Edit' }}
             </app-button>
           </div>
         </article>
       } @empty {
-        <p class="py-6 pl-4 text-sm text-secondary">{{ 'Nu s-au găsit programări.' }}</p>
+        <p class="py-6 pl-4 text-sm text-secondary">{{ 'No appointments found.' }}</p>
       }
     </div>
   }

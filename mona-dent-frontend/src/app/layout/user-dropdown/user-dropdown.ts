@@ -15,7 +15,6 @@ import { BranchStore } from '../../core/stores/branch-store';
     Loader,
   ],
   templateUrl: './user-dropdown.html',
-  styleUrl: './user-dropdown.css',
   host: {
     '(document:click)': 'closeOnOutsideClick($event)',
     '(document:keydown.escape)': 'isOpen = false',
@@ -45,8 +44,8 @@ export class UserDropdown implements OnInit {
 
   roleLabel(role: string): string {
     const labels: Record<string, string> = {
-      ADMIN: 'Administrator', MANAGER: 'Manager', DOCTOR: 'Medic',
-      ASSISTANT: 'Asistent', RECEPTIONIST: 'Recepționer',
+      ADMIN: 'Administrator', MANAGER: 'Manager', DOCTOR: 'Doctor',
+      ASSISTANT: 'Assistant', RECEPTIONIST: 'Receptionist',
     };
     return labels[role] ?? role;
   }

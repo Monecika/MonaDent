@@ -1,8 +1,8 @@
 <app-base-form
   (close)="close.emit()"
   (submit)="submitForm()"
-  [formTitle]="'Creează vizită'"
-  [submitButton]="(isSubmitting() ? 'Se salvează...' : 'Creează vizită')"
+  [formTitle]="'Create visit'"
+  [submitButton]="(isSubmitting() ? 'Saving...' : 'Create visit')"
   [submitDisabled]="isSubmitting()"
 >
   <ng-container [formGroup]="form">
@@ -15,7 +15,7 @@
     }
 
     <div>
-      <label>{{ 'Data' }}</label>
+      <label>{{ 'Date' }}</label>
       <app-custom-calendar
         [selectedDate]="form.controls.selectedDate.value"
         [maxYear]="currentYear + 5"
@@ -24,9 +24,9 @@
     </div>
 
     <div>
-      <label>{{ 'Ora' }}</label>
+      <label>{{ 'Time' }}</label>
       <app-custom-select-input
-        [placeholder]="'Selectează ora'"
+        [placeholder]="'Select a time'"
         [options]="timeOptions"
         [value]="form.controls.time.value"
         (valueChange)="form.controls.time.setValue($event)"
@@ -36,7 +36,7 @@
     <div>
       <label>{{ 'Durata' }}</label>
       <app-custom-select-input
-        [placeholder]="'Selectează durata'"
+        [placeholder]="'Select a duration'"
         [options]="durationOptions"
         [value]="form.controls.duration.value"
         (valueChange)="form.controls.duration.setValue($event)"
@@ -44,9 +44,9 @@
     </div>
 
     <div>
-      <label>{{ 'Medic' }}</label>
+      <label>{{ 'Doctor' }}</label>
       <app-custom-select-input
-        [placeholder]="'Selectează medicul'"
+        [placeholder]="'Select a doctor'"
         [options]="doctorOptions"
         [value]="form.controls.doctorId.value"
         (valueChange)="form.controls.doctorId.setValue($event)"
@@ -59,7 +59,7 @@
     </div>
 
     <div>
-      <label for="visit-notes">{{ 'Note' }}</label>
+      <label for="visit-notes">{{ 'Notes' }}</label>
       <input id="visit-notes" type="text" formControlName="notes" />
     </div>
   </ng-container>

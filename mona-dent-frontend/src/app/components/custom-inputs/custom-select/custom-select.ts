@@ -9,7 +9,6 @@ import { UserStore } from '../../../core/stores/user-store';
   selector: 'app-custom-select',
   imports: [LucideBuildingComplex, LucideChevronDown, Loader],
   templateUrl: './custom-select.html',
-  styleUrl: './custom-select.css',
   host: {
     '(document:click)': 'closeOnOutsideClick($event)',
     '(document:keydown.escape)': 'isOpen = false',

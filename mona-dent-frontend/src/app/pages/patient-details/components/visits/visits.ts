@@ -1,15 +1,14 @@
 import { Component, computed, input, output } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { LucidePlus, LucideStethoscope } from '@lucide/angular';
 import { VisitResponse } from '../../../../core/models/visit';
 import { Container } from '../../../../components/container/container';
 import { Button } from '../../../../components/custom-inputs/button/button';
-import { LocalizedDatePipe } from '../../../../core/pipes/localized-date-pipe';
 
 @Component({
   selector: 'app-visits',
-  imports: [Container, LocalizedDatePipe, LucideStethoscope, Button, LucidePlus],
+  imports: [Container, DatePipe, LucideStethoscope, Button, LucidePlus],
   templateUrl: './visits.html',
-  styleUrl: './visits.css',
 })
 export class Visits {
   readonly visits = input<VisitResponse[]>([]);
@@ -22,6 +21,6 @@ export class Visits {
   );
 
   visitStatusLabel(status: VisitResponse['status']): string {
-    return status === 'IN_PROGRESS' ? 'În desfășurare' : 'Finalizată';
+    return status === 'IN_PROGRESS' ? 'In progress' : 'Completed';
   }
 }

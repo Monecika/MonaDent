@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '../../../../core/utils/api-error-message';
 import {
   Component,
   ChangeDetectorRef,
@@ -28,20 +29,18 @@ import {
 import { PatientToothService } from '../../../../core/services/patient-tooth-service';
 import {
   CustomSelectInput,
-  SelectOption,
 } from '../../../../components/custom-inputs/custom-select-input/custom-select-input';
+import { SelectOption } from '../../../../components/custom-inputs/custom-select-input/models/select-option';
 import { Container } from '../../../../components/container/container';
-import { HttpErrorService } from '../../../../core/services/http-error-service';
-import { ToothHistoryPanel } from './tooth-history-panel';
+import { ToothHistoryPanel } from '../tooth-history-panel/tooth-history-panel';
+import { Tooth, ToothRecord } from './models/tooth-chart';
 import {
   isMidline as toothIsMidline,
   sameToothPosition,
   teethInArch,
-  Tooth,
-  ToothRecord,
   toothOptions,
   toToothRecord,
-} from './tooth-chart.utils';
+} from './utils/tooth-chart.utils';
 
 @Component({
   selector: 'app-overview',
@@ -64,7 +63,6 @@ export class Overview {
   readonly initialToothHistoryError = input('');
 
   private readonly patientToothService = inject(PatientToothService);
-  private readonly httpErrorService = inject(HttpErrorService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly changeDetector = inject(ChangeDetectorRef);
 
@@ -111,8 +109,8 @@ export class Overview {
   readonly addToothError = signal('');
   readonly addToothMessage = signal('');
   readonly findingGroups: { title: string; findings: ToothFinding[] }[] = [
-    { title: 'Afecțiuni', findings: ['CARIES', 'PULPITIS', 'PERIODONTITIS', 'PERIODONTAL_DISEASE', 'ROOT_PROBLEM'] },
-    { title: 'Tratamente și restaurări', findings: ['FILLING', 'CROWN', 'IMPLANT'] },
+    { title: 'Conditions', findings: ['CARIES', 'PULPITIS', 'PERIODONTITIS', 'PERIODONTAL_DISEASE', 'ROOT_PROBLEM'] },
+    { title: 'Treatments and restorations', findings: ['FILLING', 'CROWN', 'IMPLANT'] },
   ];
   readonly findingOrder: ToothFinding[] = [
     'NOT_ASSESSED', 'HEALTHY', 'CARIES', 'PULPITIS', 'PERIODONTITIS', 'PERIODONTAL_DISEASE',
@@ -120,14 +118,14 @@ export class Overview {
   ];
   readonly assessmentStatusOptions = computed<SelectOption[]>(() => {
     return [
-      { value: 'NOT_ASSESSED', label: 'Neevaluat' },
-      { value: 'HEALTHY', label: 'Sănătos' },
-      { value: 'MISSING', label: 'Lipsește' },
+      { value: 'NOT_ASSESSED', label: 'Not assessed' },
+      { value: 'HEALTHY', label: 'Healthy' },
+      { value: 'MISSING', label: 'Missing' },
     ];
   });
   readonly mobilityOptions = computed<SelectOption[]>(() => {
     return [
-      { value: '', label: 'Fără mobilitate' },
+      { value: '', label: 'No mobility' },
       { value: '1', label: 'Mobilitate — gradul I' },
       { value: '2', label: 'Mobilitate — gradul II' },
       { value: '3', label: 'Mobilitate — gradul III' },
@@ -136,7 +134,7 @@ export class Overview {
   readonly toothTypeSelectOptions = computed<SelectOption[]>(() => {
     return [
       { value: 'PERMANENT', label: 'Permanent' },
-      { value: 'PRIMARY', label: 'Temporar' },
+      { value: 'PRIMARY', label: 'Primary' },
     ];
   });
   readonly upperTeeth = computed(() => teethInArch(Object.values(this.toothRecords()), 'upper'));
@@ -148,9 +146,9 @@ export class Overview {
     this.availableToothOptions().map((option) => {
         return {
         value: String(option.number),
-        label: `${'Dinte'} ${option.number}${
+        label: `${'Tooth'} ${option.number}${
           option.replacesToothNumber
-            ? ` (${'înlocuiește'} ${option.replacesToothNumber})`
+            ? ` (${'replaces'} ${option.replacesToothNumber})`
             : ''
         }`,
       };
@@ -239,7 +237,7 @@ export class Overview {
         error: (error) => {
           console.error('Failed to add patient tooth:', error);
           this.addToothError.set(
-            this.httpErrorService.message(error, 'Dintele nu a putut fi adăugat. Încearcă din nou.'),
+            getApiErrorMessage(error, 'Could not add the tooth. Try again.'),
           );
         },
       });
@@ -318,24 +316,24 @@ export class Overview {
 
   findingLabel(finding: ToothFinding): string {
     const labels: Record<ToothFinding, string> = {
-      NOT_ASSESSED: 'Neevaluat', HEALTHY: 'Sănătos', CARIES: 'Carie', PULPITIS: 'Pulpită',
-      PERIODONTITIS: 'Periodontită', PERIODONTAL_DISEASE: 'Parodontoză', ROOT_PROBLEM: 'Problemă la rădăcină',
-      FILLING: 'Plombă', CROWN: 'Coroană', IMPLANT: 'Implant', MISSING: 'Lipsește',
+      NOT_ASSESSED: 'Not assessed', HEALTHY: 'Healthy', CARIES: 'Caries', PULPITIS: 'Pulpitis',
+      PERIODONTITIS: 'Periodontitis', PERIODONTAL_DISEASE: 'Periodontal disease', ROOT_PROBLEM: 'Root problem',
+      FILLING: 'Filling', CROWN: 'Crown', IMPLANT: 'Implant', MISSING: 'Missing',
     };
     return labels[finding];
   }
 
   toothCaptionLabel(tooth: Tooth): string {
     const findings = this.findingsFor(tooth);
-    if (findings.includes('MISSING')) return 'Lipsește';
+    if (findings.includes('MISSING')) return 'Missing';
     const problem = findings.find((finding) => [
       'CARIES', 'PULPITIS', 'PERIODONTITIS', 'PERIODONTAL_DISEASE', 'ROOT_PROBLEM',
     ].includes(finding));
     if (problem) return this.findingLabel(problem);
     if (findings.includes('IMPLANT')) return 'Implant';
-    if (findings.includes('NOT_ASSESSED')) return 'Neevaluat';
-    if (findings.includes('HEALTHY')) return 'Sănătos';
-    if (findings.some((finding) => ['CROWN', 'FILLING'].includes(finding))) return 'Sănătos';
+    if (findings.includes('NOT_ASSESSED')) return 'Not assessed';
+    if (findings.includes('HEALTHY')) return 'Healthy';
+    if (findings.some((finding) => ['CROWN', 'FILLING'].includes(finding))) return 'Healthy';
     return this.findingLabel(findings[0]);
   }
 
@@ -354,7 +352,7 @@ export class Overview {
 
   mobilityLabel(tooth: Tooth): string {
     const grade = this.mobilityGradeFor(tooth);
-    return grade ? `Mobilitate — gradul ${['', 'I', 'II', 'III'][grade]}` : '';
+    return grade ? `Mobility — grade ${['', 'I', 'II', 'III'][grade]}` : '';
   }
 
   mobilityBadge(tooth: Tooth): string {
@@ -464,7 +462,7 @@ export class Overview {
     const current = this.selectedToothRecord();
     if (this.isSavingTooth()) return;
     if (!patientId || !current) {
-      this.toothError.set('Acest dinte nu este disponibil pentru editare.');
+      this.toothError.set('This tooth is not available for editing.');
       return;
     }
 
@@ -493,7 +491,7 @@ export class Overview {
         error: (error) => {
           console.error('Failed to save patient tooth:', error);
           this.toothError.set(
-            this.httpErrorService.message(error, 'Modificările nu s-au putut salva. Încearcă din nou.'),
+            getApiErrorMessage(error, 'Could not save changes. Try again.'),
           );
           this.changeDetector.detectChanges();
         },
@@ -509,7 +507,7 @@ export class Overview {
         catchError((error) => {
           console.error('Failed to refresh patient tooth history:', error);
           this.toothHistoryError.set(
-            this.httpErrorService.message(error, 'Istoricul dinților nu s-a putut actualiza.'),
+            getApiErrorMessage(error, 'Could not update tooth history.'),
           );
           return of(null);
         }),
