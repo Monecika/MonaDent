@@ -6,8 +6,9 @@ const FINDING_LABELS: Record<ToothFinding, string> = {
   CARIES: 'Carie',
   PULPITIS: 'Pulpită',
   PERIODONTITIS: 'Periodontită',
-  PERIODONTAL_DISEASE: 'Parodontoză',
-  ROOT_PROBLEM: 'Problemă la rădăcină',
+  PERIODONTAL_DISEASE: 'Boală parodontală',
+  ROOT_PROBLEM: 'Afectare radiculară (termen vechi; necesită clarificare)',
+  TRAUMA: 'Traumă',
   FILLING: 'Plombă',
   CROWN: 'Coroană',
   IMPLANT: 'Implant',
@@ -18,6 +19,8 @@ const EVENT_LABELS: Record<string, string> = {
   TOOTH_ADDED: 'Dinte adăugat',
   TOOTH_REPLACED: 'Dinte înlocuit',
   TOOTH_UPDATED: 'Dinte actualizat',
+  VISIT_DIAGNOSIS_RECORDED: 'Diagnostic din vizită',
+  VISIT_RESTORATION_RECORDED: 'Restaurare din vizită',
 };
 
 export function historyEventLabel(eventType: string): string {
@@ -50,7 +53,13 @@ export function historyEventDescription(event: PatientToothHistoryResponse): str
   }
 
   const changes: string[] = [];
-  if (!sameValues(event.oldFindings, event.newFindings)) {
+  if (!sameValues(event.oldConditions, event.newConditions)) {
+    changes.push(`Diagnosticele și starea clinică s-au schimbat din ${event.oldConditions.map(historyValueLabel).join(', ')} în ${event.newConditions.map(historyValueLabel).join(', ')}.`);
+  }
+  if (!sameValues(event.oldRestorations, event.newRestorations)) {
+    changes.push(`Restaurările s-au schimbat din ${event.oldRestorations.map(historyValueLabel).join(', ') || '—'} în ${event.newRestorations.map(historyValueLabel).join(', ') || '—'}.`);
+  }
+  if (!changes.length && !sameValues(event.oldFindings, event.newFindings)) {
     changes.push(`Constatările s-au schimbat din ${event.oldFindings.map(historyValueLabel).join(', ')} în ${event.newFindings.map(historyValueLabel).join(', ')}.`);
   }
   if (event.oldMobilityGrade !== event.newMobilityGrade) {
@@ -61,7 +70,21 @@ export function historyEventDescription(event: PatientToothHistoryResponse): str
 
 export function historyEventDescriptionHtml(event: PatientToothHistoryResponse): string {
   const changes: string[] = [];
-  if (!sameValues(event.oldFindings, event.newFindings)) {
+  if (!sameValues(event.oldConditions, event.newConditions)) {
+    changes.push(boldChange(
+      'Diagnosticele și starea clinică s-au schimbat din {old} în {new}.',
+      event.oldConditions.map(historyValueLabel).join(', '),
+      event.newConditions.map(historyValueLabel).join(', '),
+    ));
+  }
+  if (!sameValues(event.oldRestorations, event.newRestorations)) {
+    changes.push(boldChange(
+      'Restaurările s-au schimbat din {old} în {new}.',
+      event.oldRestorations.map(historyValueLabel).join(', ') || '—',
+      event.newRestorations.map(historyValueLabel).join(', ') || '—',
+    ));
+  }
+  if (!changes.length && !sameValues(event.oldFindings, event.newFindings)) {
     changes.push(boldChange(
       'Constatările s-au schimbat din {old} în {new}.',
       event.oldFindings.map(historyValueLabel).join(', '),
@@ -79,7 +102,10 @@ export function historyEventDescriptionHtml(event: PatientToothHistoryResponse):
 }
 
 function sameValues(first: string[], second: string[]): boolean {
-  return first.length === second.length && first.every((value, index) => value === second[index]);
+  if (first.length !== second.length) return false;
+  const firstSorted = [...first].sort();
+  const secondSorted = [...second].sort();
+  return firstSorted.every((value, index) => value === secondSorted[index]);
 }
 
 function boldChange(template: string, oldValue: string, newValue: string): string {

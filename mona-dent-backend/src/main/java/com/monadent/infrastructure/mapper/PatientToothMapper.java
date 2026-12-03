@@ -16,6 +16,9 @@ public interface PatientToothMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "patientId", ignore = true)
     @Mapping(target = "current", ignore = true)
+    @Mapping(target = "findings", ignore = true)
+    @Mapping(target = "conditions", ignore = true)
+    @Mapping(target = "restorations", ignore = true)
     @Mapping(target = "updatedBy", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
     PatientTooth toPatientTooth(CreatePatientToothRequest request);
@@ -26,6 +29,9 @@ public interface PatientToothMapper {
     @Mapping(target = "toothNumber", ignore = true)
     @Mapping(target = "toothType", ignore = true)
     @Mapping(target = "current", ignore = true)
+    @Mapping(target = "findings", ignore = true)
+    @Mapping(target = "conditions", ignore = true)
+    @Mapping(target = "restorations", ignore = true)
     @Mapping(target = "updatedBy", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
     void updatePatientTooth(UpdatePatientToothRequest request, @MappingTarget PatientTooth patientTooth);

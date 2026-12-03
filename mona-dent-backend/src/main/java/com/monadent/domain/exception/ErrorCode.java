@@ -17,6 +17,7 @@ public enum ErrorCode {
     DOCTOR_NOT_FOUND("Nu a fost găsit", "Medicul nu a fost găsit"),
     ASSIGNED_USER_NOT_FOUND("Nu a fost găsit", "Utilizatorul atribuit nu a fost găsit"),
     PATIENT_TOOTH_NOT_FOUND("Nu a fost găsit", "Dinte al pacientului nu a fost găsit"),
+    VISIT_NOT_FOUND("Nu a fost găsită", "Vizita clinică nu a fost găsită"),
     INVALID_BRANCH_UPDATE("Actualizare invalidă a filialei", "Trebuie furnizat cel puțin numele sau adresa"),
     BRANCH_IN_USE("Filiala este în uz", "Filiala nu poate fi ștearsă cât timp are programări sau vizite"),
     DATE_OF_BIRTH_IN_FUTURE("Dată de naștere invalidă", "Data nașterii nu poate fi în viitor"),

@@ -21,6 +21,7 @@ import { HttpErrorService } from '../../../../core/services/http-error-service';
 })
 export class VisitForm {
   readonly patientId = input.required<string>();
+  readonly initialToothNumber = input<number | null>(null);
   readonly close = output<void>();
   readonly saved = output<VisitResponse>();
 

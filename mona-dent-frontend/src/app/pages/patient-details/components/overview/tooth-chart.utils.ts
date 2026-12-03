@@ -1,7 +1,9 @@
 import {
   MobilityGrade,
   PatientToothResponse,
+  ToothCondition,
   ToothFinding,
+  ToothRestoration,
   ToothType,
 } from '../../../../core/models/patient-tooth';
 
@@ -17,7 +19,8 @@ export interface Tooth {
 
 export interface ToothRecord extends Tooth {
   toothId: string;
-  findings: ToothFinding[];
+  conditions: ToothCondition[];
+  restorations: ToothRestoration[];
   mobilityGrade: MobilityGrade | null;
   notes: string;
 }
@@ -30,13 +33,28 @@ export interface ToothOption {
 
 export function toToothRecord(tooth: PatientToothResponse): ToothRecord {
   const quadrant = Math.floor(tooth.toothNumber / 10);
+  const legacyConditions = (tooth.findings ?? ['NOT_ASSESSED']).filter(
+    (finding): finding is ToothCondition => !['FILLING', 'CROWN', 'IMPLANT'].includes(finding),
+  );
+  const currentConditions = tooth.conditions ?? [];
+  const currentConditionIsOnlyDefault = currentConditions.length === 1 && currentConditions[0] === 'NOT_ASSESSED';
+  const legacyHasAssessment = legacyConditions.some((finding) => finding !== 'NOT_ASSESSED');
+  const currentRestorations = tooth.restorations ?? [];
+  const legacyRestorations = (tooth.findings ?? []).filter((finding): finding is ToothRestoration =>
+    ['FILLING', 'CROWN', 'IMPLANT'].includes(finding),
+  );
   return {
     toothId: tooth.toothId,
     number: tooth.toothNumber,
     arch: [1, 2, 5, 6].includes(quadrant) ? 'upper' : 'lower',
     type: tooth.toothType,
     kind: toothKind(tooth.toothNumber % 10, tooth.toothType),
-    findings: tooth.findings ?? ['NOT_ASSESSED'],
+    // Older clients may have updated only `findings`; do not let the new
+    // default NOT_ASSESSED value hide a real legacy condition.
+    conditions: currentConditionIsOnlyDefault && legacyHasAssessment
+      ? [...legacyConditions]
+      : currentConditions.length ? [...currentConditions] : [...legacyConditions],
+    restorations: currentRestorations.length ? [...currentRestorations] : [...legacyRestorations],
     mobilityGrade: tooth.mobilityGrade ?? null,
     notes: tooth.notes ?? '',
   };

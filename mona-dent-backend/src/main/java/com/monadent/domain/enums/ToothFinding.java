@@ -8,6 +8,7 @@ public enum ToothFinding {
     PERIODONTITIS,
     PERIODONTAL_DISEASE,
     ROOT_PROBLEM,
+    TRAUMA,
     FILLING,
     CROWN,
     IMPLANT,

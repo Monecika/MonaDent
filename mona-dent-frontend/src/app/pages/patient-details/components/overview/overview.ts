@@ -6,24 +6,21 @@ import {
   effect,
   inject,
   input,
+  output,
   signal,
   untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import {
-  LucideCheck,
-  LucideStethoscope,
-  LucideX,
-} from '@lucide/angular';
+import { LucideStethoscope, LucideX } from '@lucide/angular';
 import { catchError, finalize, of } from 'rxjs';
 import {
   CreatePatientToothRequest,
   PatientToothHistoryResponse,
   PatientToothResponse,
-  MobilityGrade,
   ToothFinding,
+  ToothCondition,
+  ToothRestoration,
   ToothType,
-  UpdatePatientToothRequest,
 } from '../../../../core/models/patient-tooth';
 import { PatientToothService } from '../../../../core/services/patient-tooth-service';
 import {
@@ -32,7 +29,10 @@ import {
 } from '../../../../components/custom-inputs/custom-select-input/custom-select-input';
 import { Container } from '../../../../components/container/container';
 import { HttpErrorService } from '../../../../core/services/http-error-service';
+import { VisitDiagnosis, VisitResponse, TreatmentPlanItem, VisitToothAssessment } from '../../../../core/models/visit';
+import { LocalizedDatePipe } from '../../../../core/pipes/localized-date-pipe';
 import { ToothHistoryPanel } from './tooth-history-panel';
+import { historyEventDescription, historyEventDescriptionHtml } from './tooth-history-presentation';
 import {
   isMidline as toothIsMidline,
   sameToothPosition,
@@ -49,7 +49,7 @@ import {
     Container,
     CustomSelectInput,
     ToothHistoryPanel,
-    LucideCheck,
+    LocalizedDatePipe,
     LucideStethoscope,
     LucideX,
   ],
@@ -62,11 +62,20 @@ export class Overview {
   readonly initialToothHistory = input.required<PatientToothHistoryResponse[]>();
   readonly initialToothError = input('');
   readonly initialToothHistoryError = input('');
+  readonly visits = input<VisitResponse[]>([]);
+  readonly activeDiagnoses = input<VisitDiagnosis[]>([]);
+  readonly treatmentPlan = input<TreatmentPlanItem[]>([]);
+  readonly toothAssessments = input<VisitToothAssessment[]>([]);
+  readonly openVisitRecord = output<{ visitId: string; toothNumber?: number }>();
+  readonly createVisit = output<void>();
+  readonly createVisitForTooth = output<number>();
+  readonly openVisitForTooth = output<{ visitId: string; toothNumber: number }>();
 
   private readonly patientToothService = inject(PatientToothService);
   private readonly httpErrorService = inject(HttpErrorService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly changeDetector = inject(ChangeDetectorRef);
+  private previousPatientId = '';
 
   readonly toothHistory = signal<PatientToothHistoryResponse[]>([]);
   readonly toothHistoryFilter = signal<number | null>(null);
@@ -75,12 +84,16 @@ export class Overview {
 
   constructor() {
     effect(() => {
-      this.patientId();
+      const patientId = this.patientId();
+      const samePatient = patientId === this.previousPatientId;
+      const previousSelection = untracked(() => this.selectedToothNumber());
+      this.previousPatientId = patientId;
       const teeth = this.initialTeeth();
       this.toothHistory.set(this.initialToothHistory());
-      this.toothHistoryFilter.set(null);
+      this.toothHistoryFilter.set(samePatient && previousSelection ? previousSelection : null);
       this.toothError.set(this.initialToothError());
       this.toothHistoryError.set(this.initialToothHistoryError());
+      this.selectedVisitId.set('');
       this.toothRecords.set(
         Object.fromEntries(teeth.map((tooth) => [tooth.toothNumber, toToothRecord(tooth)])),
       );
@@ -90,15 +103,10 @@ export class Overview {
           teethInArch(Object.values(this.toothRecords()), 'lower')[0] ??
           null,
       );
-      this.selectedToothNumber.set(firstTooth?.number ?? 0);
-      this.toothNotesDraft.set(
-        firstTooth?.number
-          ? (teeth.find((tooth) => tooth.toothNumber === firstTooth.number)?.notes ?? '')
-          : '',
-      );
-      this.toothFindingsDraft.set(null);
-      this.toothMobilityDraft.set(null);
-      this.toothSaveMessage.set('');
+      const selectedTooth = samePatient
+        ? this.toothRecords()[previousSelection] ?? firstTooth
+        : firstTooth;
+      this.selectedToothNumber.set(selectedTooth?.number ?? 0);
     });
   }
 
@@ -110,29 +118,6 @@ export class Overview {
   readonly isAddingTooth = signal(false);
   readonly addToothError = signal('');
   readonly addToothMessage = signal('');
-  readonly findingGroups: { title: string; findings: ToothFinding[] }[] = [
-    { title: 'Afecțiuni', findings: ['CARIES', 'PULPITIS', 'PERIODONTITIS', 'PERIODONTAL_DISEASE', 'ROOT_PROBLEM'] },
-    { title: 'Tratamente și restaurări', findings: ['FILLING', 'CROWN', 'IMPLANT'] },
-  ];
-  readonly findingOrder: ToothFinding[] = [
-    'NOT_ASSESSED', 'HEALTHY', 'CARIES', 'PULPITIS', 'PERIODONTITIS', 'PERIODONTAL_DISEASE',
-    'ROOT_PROBLEM', 'FILLING', 'CROWN', 'IMPLANT', 'MISSING',
-  ];
-  readonly assessmentStatusOptions = computed<SelectOption[]>(() => {
-    return [
-      { value: 'NOT_ASSESSED', label: 'Neevaluat' },
-      { value: 'HEALTHY', label: 'Sănătos' },
-      { value: 'MISSING', label: 'Lipsește' },
-    ];
-  });
-  readonly mobilityOptions = computed<SelectOption[]>(() => {
-    return [
-      { value: '', label: 'Fără mobilitate' },
-      { value: '1', label: 'Mobilitate — gradul I' },
-      { value: '2', label: 'Mobilitate — gradul II' },
-      { value: '3', label: 'Mobilitate — gradul III' },
-    ];
-  });
   readonly toothTypeSelectOptions = computed<SelectOption[]>(() => {
     return [
       { value: 'PERMANENT', label: 'Permanent' },
@@ -157,21 +142,79 @@ export class Overview {
     }),
   );
   readonly selectedTooth = computed(() => this.toothRecords()[this.selectedToothNumber()] ?? null);
-  readonly selectedToothRecord = computed(
-    () => this.toothRecords()[this.selectedToothNumber()] ?? null,
-  );
-  readonly toothNotesDraft = signal('');
-  readonly toothFindingsDraft = signal<ToothFinding[] | null>(null);
-  readonly toothMobilityDraft = signal<MobilityGrade | 0 | null>(null);
-  readonly isSavingTooth = signal(false);
-  readonly toothSaveMessage = signal('');
+  readonly selectedToothDiagnoses = computed(() => this.activeDiagnoses().filter(
+    (diagnosis) => diagnosis.toothNumber === this.selectedToothNumber(),
+  ));
+  readonly selectedToothPlan = computed(() => this.openPlanItems().filter(
+    (item) => item.toothNumber === this.selectedToothNumber(),
+  ));
+  readonly openPlanItems = computed(() => this.treatmentPlan().filter(
+    (item) => !['COMPLETED', 'DECLINED', 'CANCELLED'].includes(item.status),
+  ));
+  readonly recentVisits = computed(() => [...this.visits()]
+    .sort((a, b) => Date.parse(b.visitDate) - Date.parse(a.visitDate))
+    .slice(0, 3));
+  readonly visitSelectOptions = computed<SelectOption[]>(() => [...this.visits()]
+    .sort((a, b) => Date.parse(b.visitDate) - Date.parse(a.visitDate))
+    .map((visit) => ({
+      value: visit.visitId,
+      label: `${new Date(visit.visitDate).toLocaleDateString('ro-RO')} · ${visit.doctorName} ${visit.doctorSurname} · ${visit.status === 'IN_PROGRESS' ? 'În desfășurare' : 'Finalizată'}`,
+    })));
+  readonly selectedVisitId = signal('');
   selectTooth(tooth: Tooth): void {
     this.selectedToothNumber.set(tooth.number);
     this.toothHistoryFilter.set(tooth.number);
-    this.toothNotesDraft.set(this.toothRecords()[tooth.number]?.notes ?? '');
-    this.toothFindingsDraft.set(null);
-    this.toothMobilityDraft.set(null);
-    this.toothSaveMessage.set('');
+  }
+
+  openDiagnosisRecord(diagnosis: VisitDiagnosis): void {
+    if (!diagnosis.visitId) return;
+    this.openVisitRecord.emit({ visitId: diagnosis.visitId, toothNumber: diagnosis.toothNumber ?? undefined });
+  }
+
+  toothHistorySummary(event: PatientToothHistoryResponse): string {
+    return historyEventDescription(event);
+  }
+
+  toothHistorySummaryHtml(event: PatientToothHistoryResponse): string {
+    return historyEventDescriptionHtml(event);
+  }
+
+  openPlanRecord(item: TreatmentPlanItem): void {
+    this.openVisitRecord.emit({ visitId: item.sourceVisitId, toothNumber: item.toothNumber ?? undefined });
+  }
+
+  createVisitForSelectedTooth(): void {
+    const toothNumber = this.selectedToothNumber();
+    if (toothNumber) this.createVisitForTooth.emit(toothNumber);
+  }
+
+  openSelectedToothInVisit(): void {
+    const visitId = this.selectedVisitId();
+    const toothNumber = this.selectedToothNumber();
+    if (visitId && toothNumber) this.openVisitForTooth.emit({ visitId, toothNumber });
+  }
+
+  toothSummaryLabels(tooth: Tooth): string[] {
+    const record = this.toothRecords()[tooth.number];
+    if (!record) return [];
+    const labels = record.conditions
+      .filter((condition) => condition !== 'NOT_ASSESSED')
+      .map((condition) => this.conditionLabel(condition));
+    labels.push(...record.restorations.map((restoration) => this.restorationLabel(restoration)));
+    if (record.mobilityGrade) labels.push(`Mobilitate · gradul ${record.mobilityGrade}`);
+    return labels;
+  }
+
+  latestToothEvent(toothNumber: number): PatientToothHistoryResponse | null {
+    return this.toothHistory()
+      .filter((event) => event.toothNumber === toothNumber)
+      .sort((a, b) => Date.parse(b.changedAt) - Date.parse(a.changedAt))[0] ?? null;
+  }
+
+  latestToothAssessment(toothNumber: number): VisitToothAssessment | null {
+    return this.toothAssessments()
+      .filter((assessment) => assessment.toothNumber === toothNumber)
+      .sort((a, b) => Date.parse(b.assessedAt) - Date.parse(a.assessedAt))[0] ?? null;
   }
 
   showAllToothHistory(): void {
@@ -201,7 +244,8 @@ export class Overview {
     const request: CreatePatientToothRequest = {
       toothNumber: option.number,
       toothType: option.type,
-      findings: ['NOT_ASSESSED'],
+      conditions: ['NOT_ASSESSED'],
+      restorations: [],
     };
 
     this.isAddingTooth.set(true);
@@ -225,15 +269,12 @@ export class Overview {
           });
           this.selectedToothNumber.set(addedTooth.toothNumber);
           this.toothHistoryFilter.set(addedTooth.toothNumber);
-          this.toothNotesDraft.set(addedTooth.notes ?? '');
-          this.toothFindingsDraft.set(null);
-          this.toothMobilityDraft.set(null);
           this.newToothNumber.set(null);
           this.refreshToothHistory(patientId);
           this.addToothMessage.set(
             option.replacesToothNumber
-              ? `Tooth ${option.replacesToothNumber} was replaced by tooth ${addedTooth.toothNumber}.`
-              : `Tooth ${addedTooth.toothNumber} was added.`,
+              ? `Dintele ${option.replacesToothNumber} a fost înlocuit cu dintele ${addedTooth.toothNumber}.`
+              : `Dintele ${addedTooth.toothNumber} a fost adăugat.`,
           );
         },
         error: (error) => {
@@ -245,98 +286,49 @@ export class Overview {
       });
   }
 
-  toggleFinding(finding: ToothFinding, checked: boolean): void {
-    const record = this.selectedToothRecord();
-    if (!record) return;
-    let findings = [...(this.toothFindingsDraft() ?? record.findings)];
-    if (checked) {
-      if (finding === 'IMPLANT') {
-        findings = findings.filter((item) => item === 'HEALTHY');
-      } else if (finding === 'CROWN') {
-        findings = findings.filter((item) => item !== 'IMPLANT' && item !== 'NOT_ASSESSED' && item !== 'MISSING');
-      } else if (['CARIES', 'PULPITIS', 'PERIODONTITIS', 'PERIODONTAL_DISEASE', 'ROOT_PROBLEM'].includes(finding)) {
-        findings = findings.filter((item) => !['HEALTHY', 'NOT_ASSESSED', 'MISSING', 'IMPLANT'].includes(item));
-      } else if (finding === 'FILLING') {
-        findings = findings.filter((item) => !['NOT_ASSESSED', 'MISSING', 'IMPLANT'].includes(item));
-      }
-      if (!findings.includes(finding)) findings.push(finding);
-    } else {
-      findings = findings.filter((item) => item !== finding);
-      if (!findings.length) findings = ['NOT_ASSESSED'];
-    }
-    findings.sort((a, b) => this.findingOrder.indexOf(a) - this.findingOrder.indexOf(b));
-    this.toothFindingsDraft.set(findings);
-    this.toothSaveMessage.set('');
-  }
-
-  assessmentStatusValue(): string {
-    const findings = this.selectedToothRecord()?.findings ?? [];
-    const draft = this.toothFindingsDraft();
-    const current = draft ?? findings;
-    if (current.includes('MISSING')) return 'MISSING';
-    if (current.includes('HEALTHY')) return 'HEALTHY';
-    if (current.includes('NOT_ASSESSED')) return 'NOT_ASSESSED';
-    return '';
-  }
-
-  changeAssessmentStatus(value: string): void {
-    if (value !== 'NOT_ASSESSED' && value !== 'HEALTHY' && value !== 'MISSING') return;
-    const record = this.selectedToothRecord();
-    if (!record) return;
-    let findings = [...(this.toothFindingsDraft() ?? record.findings)];
-    if (value === 'NOT_ASSESSED' || value === 'MISSING') {
-      findings = [value];
-      this.toothMobilityDraft.set(0);
-    } else {
-      findings = findings.filter((item) => ![
-        'NOT_ASSESSED', 'MISSING', 'CARIES', 'PULPITIS', 'PERIODONTITIS', 'PERIODONTAL_DISEASE', 'ROOT_PROBLEM',
-      ].includes(item));
-      if (!findings.includes('HEALTHY')) findings.push('HEALTHY');
-    }
-    findings.sort((a, b) => this.findingOrder.indexOf(a) - this.findingOrder.indexOf(b));
-    this.toothFindingsDraft.set(findings);
-    this.toothSaveMessage.set('');
-  }
-
-  isFindingSelected(finding: ToothFinding): boolean {
-    const record = this.selectedToothRecord();
-    return (this.toothFindingsDraft() ?? record?.findings ?? []).includes(finding);
-  }
-
-  changeMobilityGrade(value: string): void {
-    if (value !== '' && value !== '1' && value !== '2' && value !== '3') return;
-    this.toothMobilityDraft.set(value ? Number(value) as MobilityGrade : 0);
-    this.toothSaveMessage.set('');
-  }
-
-  selectedMobilityGradeValue(): string {
-    const record = this.selectedToothRecord();
-    const draft = this.toothMobilityDraft();
-    const grade = draft === null ? record?.mobilityGrade ?? null : draft;
-    return grade ? String(grade) : '';
-  }
-
   findingLabel(finding: ToothFinding): string {
     const labels: Record<ToothFinding, string> = {
       NOT_ASSESSED: 'Neevaluat', HEALTHY: 'Sănătos', CARIES: 'Carie', PULPITIS: 'Pulpită',
-      PERIODONTITIS: 'Periodontită', PERIODONTAL_DISEASE: 'Parodontoză', ROOT_PROBLEM: 'Problemă la rădăcină',
+      PERIODONTITIS: 'Periodontită', PERIODONTAL_DISEASE: 'Boală parodontală', ROOT_PROBLEM: 'Afectare radiculară (termen vechi)', TRAUMA: 'Traumă',
       FILLING: 'Plombă', CROWN: 'Coroană', IMPLANT: 'Implant', MISSING: 'Lipsește',
     };
     return labels[finding];
+  }
+
+  conditionLabel(condition: ToothCondition): string {
+    return this.findingLabel(condition);
+  }
+
+  restorationLabel(restoration: ToothRestoration): string {
+    return this.findingLabel(restoration);
   }
 
   toothCaptionLabel(tooth: Tooth): string {
     const findings = this.findingsFor(tooth);
     if (findings.includes('MISSING')) return 'Lipsește';
     const problem = findings.find((finding) => [
-      'CARIES', 'PULPITIS', 'PERIODONTITIS', 'PERIODONTAL_DISEASE', 'ROOT_PROBLEM',
+      'CARIES', 'PULPITIS', 'PERIODONTITIS', 'PERIODONTAL_DISEASE', 'ROOT_PROBLEM', 'TRAUMA',
     ].includes(finding));
     if (problem) return this.findingLabel(problem);
     if (findings.includes('IMPLANT')) return 'Implant';
     if (findings.includes('NOT_ASSESSED')) return 'Neevaluat';
     if (findings.includes('HEALTHY')) return 'Sănătos';
-    if (findings.some((finding) => ['CROWN', 'FILLING'].includes(finding))) return 'Sănătos';
+    if (findings.some((finding) => ['CROWN', 'FILLING'].includes(finding))) return 'Restaurat';
     return this.findingLabel(findings[0]);
+  }
+
+  toothCaptionColor(tooth: Tooth): string {
+    if (this.hasAbsentTooth(tooth)) return 'var(--color-secondary)';
+    if (this.hasFinding(tooth, 'CARIES')) return 'var(--odontogram-caries)';
+    if (this.hasFinding(tooth, 'PULPITIS')) return 'var(--odontogram-pulpitis)';
+    if (this.hasFinding(tooth, 'PERIODONTITIS', 'ROOT_PROBLEM')) return 'var(--odontogram-apical)';
+    if (this.hasFinding(tooth, 'PERIODONTAL_DISEASE')) return 'var(--odontogram-periodontal)';
+    if (this.hasFinding(tooth, 'TRAUMA')) return 'var(--odontogram-trauma)';
+    if (this.hasFinding(tooth, 'IMPLANT')) return 'var(--odontogram-implant)';
+    if (this.isNotAssessed(tooth)) return 'var(--odontogram-unassessed-border)';
+    if (this.hasFinding(tooth, 'HEALTHY')) return 'var(--odontogram-healthy)';
+    if (this.hasFinding(tooth, 'CROWN', 'FILLING')) return 'var(--odontogram-restoration)';
+    return 'var(--color-secondary)';
   }
 
   findingSummary(tooth: Tooth): string {
@@ -363,58 +355,35 @@ export class Overview {
   }
 
   isNotAssessed(tooth: Tooth): boolean {
-    const findings = this.findingsFor(tooth);
-    return findings.includes('NOT_ASSESSED');
+    return this.conditionsFor(tooth).includes('NOT_ASSESSED');
   }
 
   private findingsFor(tooth: Tooth): ToothFinding[] {
-    const stored = this.toothRecords()[tooth.number]?.findings ?? ['NOT_ASSESSED'];
-    return this.selectedToothNumber() === tooth.number ? this.toothFindingsDraft() ?? stored : stored;
+    const record = this.toothRecords()[tooth.number];
+    return record ? [...this.conditionsFor(tooth), ...this.restorationsFor(tooth)] : ['NOT_ASSESSED'];
   }
 
-  private mobilityGradeFor(tooth: Tooth): MobilityGrade | null {
-    const stored = this.toothRecords()[tooth.number]?.mobilityGrade ?? null;
-    if (this.selectedToothNumber() !== tooth.number || this.toothMobilityDraft() === null) return stored;
-    return this.toothMobilityDraft() || null;
+  private conditionsFor(tooth: Tooth): ToothCondition[] {
+    const stored = this.toothRecords()[tooth.number]?.conditions ?? ['NOT_ASSESSED'];
+    const activeDiagnoses = this.activeDiagnoses()
+      .filter((diagnosis) => diagnosis.clinicalStatus === 'ACTIVE' && diagnosis.toothNumber === tooth.number)
+      .map((diagnosis) => diagnosis.toothCondition)
+      .filter((condition): condition is ToothCondition => condition !== null && condition !== undefined);
+    if (!activeDiagnoses.length) return stored;
+    const existing = stored.filter((condition) => !['NOT_ASSESSED', 'HEALTHY', 'MISSING'].includes(condition));
+    return [...new Set([...existing, ...activeDiagnoses])];
+  }
+
+  private restorationsFor(tooth: Tooth): ToothRestoration[] {
+    return this.toothRecords()[tooth.number]?.restorations ?? [];
+  }
+
+  private mobilityGradeFor(tooth: Tooth): number | null {
+    return this.toothRecords()[tooth.number]?.mobilityGrade ?? null;
   }
 
   isProblem(tooth: Tooth): boolean {
-    return this.hasFinding(tooth, 'CARIES', 'PULPITIS', 'PERIODONTITIS', 'PERIODONTAL_DISEASE', 'ROOT_PROBLEM');
-  }
-
-  updateToothNotes(event: Event): void {
-    const target = event.target;
-    if (target instanceof HTMLTextAreaElement) {
-      this.toothNotesDraft.set(target.value);
-      this.toothSaveMessage.set('');
-    }
-  }
-
-  saveToothChanges(): void {
-    const current = this.selectedToothRecord();
-    if (!current) return;
-    this.saveTooth({
-      findings: this.toothFindingsDraft() ?? current.findings,
-      mobilityGrade: this.toothMobilityDraft() === null
-        ? current.mobilityGrade ?? null
-        : this.toothMobilityDraft() || null,
-      notes: this.toothNotesDraft(),
-    });
-  }
-
-  toothNotesUnchanged(): boolean {
-    return this.toothNotesDraft() === (this.selectedToothRecord()?.notes ?? '');
-  }
-
-  toothChangesUnchanged(): boolean {
-    const current = this.selectedToothRecord();
-    return (
-      !!current &&
-      this.toothNotesUnchanged() &&
-      JSON.stringify(this.toothFindingsDraft() ?? current.findings) === JSON.stringify(current.findings) &&
-      (this.toothMobilityDraft() === null ? current.mobilityGrade ?? null : this.toothMobilityDraft() || null) ===
-        (current.mobilityGrade ?? null)
-    );
+    return this.hasFinding(tooth, 'CARIES', 'PULPITIS', 'PERIODONTITIS', 'PERIODONTAL_DISEASE', 'ROOT_PROBLEM', 'TRAUMA');
   }
 
   hasAbsentTooth(tooth: Tooth): boolean {
@@ -422,17 +391,19 @@ export class Overview {
   }
 
   toothCrownFill(tooth: Tooth): string {
-    if (this.isProblem(tooth)) return 'var(--color-error)';
+    if (this.hasFinding(tooth, 'CARIES')) return '#fecaca';
+    if (this.hasFinding(tooth, 'TRAUMA')) return '#ddd6fe';
     if (this.hasFinding(tooth, 'CROWN')) return '#e0f2fe';
-    if (this.isNotAssessed(tooth)) return '#f8f6ee';
-    if (this.hasFinding(tooth, 'CARIES')) return 'var(--color-error)';
-    return 'var(--color-success)';
+    if (this.isNotAssessed(tooth)) return 'var(--odontogram-unassessed)';
+    return 'var(--odontogram-healthy)';
   }
 
   toothRootFill(tooth: Tooth): string {
-    if (this.hasFinding(tooth, 'ROOT_PROBLEM', 'PERIODONTITIS')) return 'var(--color-error)';
-    if (this.isNotAssessed(tooth)) return '#f8f6ee';
-    return 'var(--color-success)';
+    if (this.hasFinding(tooth, 'ROOT_PROBLEM', 'PERIODONTITIS')) return '#fed7aa';
+    if (this.hasFinding(tooth, 'PULPITIS')) return '#c4b5fd';
+    if (this.hasFinding(tooth, 'PERIODONTAL_DISEASE')) return '#fde68a';
+    if (this.isNotAssessed(tooth)) return 'var(--odontogram-unassessed)';
+    return 'var(--odontogram-healthy)';
   }
 
   hasRootProblem(tooth: Tooth): boolean {
@@ -457,47 +428,6 @@ export class Overview {
 
   hasFilling(tooth: Tooth): boolean {
     return this.hasFinding(tooth, 'FILLING');
-  }
-
-  private saveTooth(request: UpdatePatientToothRequest): void {
-    const patientId = this.patientId();
-    const current = this.selectedToothRecord();
-    if (this.isSavingTooth()) return;
-    if (!patientId || !current) {
-      this.toothError.set('Acest dinte nu este disponibil pentru editare.');
-      return;
-    }
-
-    this.isSavingTooth.set(true);
-    this.toothError.set('');
-    this.toothSaveMessage.set('');
-    this.patientToothService
-      .updatePatientTooth(patientId, current.toothId, request)
-      .pipe(
-        finalize(() => this.isSavingTooth.set(false)),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe({
-        next: (updatedTooth) => {
-          this.toothRecords.update((records) => ({
-            ...records,
-          [updatedTooth.toothNumber]: toToothRecord(updatedTooth),
-          }));
-          this.toothFindingsDraft.set(null);
-          this.toothMobilityDraft.set(null);
-          this.toothNotesDraft.set(updatedTooth.notes ?? '');
-          this.toothSaveMessage.set(`Changes saved for tooth ${updatedTooth.toothNumber}`);
-          this.changeDetector.detectChanges();
-          this.refreshToothHistory(patientId);
-        },
-        error: (error) => {
-          console.error('Failed to save patient tooth:', error);
-          this.toothError.set(
-            this.httpErrorService.message(error, 'Modificările nu s-au putut salva. Încearcă din nou.'),
-          );
-          this.changeDetector.detectChanges();
-        },
-      });
   }
 
   private refreshToothHistory(patientId: string): void {

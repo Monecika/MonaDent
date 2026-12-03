@@ -76,6 +76,11 @@
               </td>
               <td class="px-3 py-4">
                 <p [innerHTML]="historyEventDescriptionHtml(event)"></p>
+                @if (event.visitId) {
+                  <span class="mt-2 inline-flex rounded-full bg-accent-bg px-2.5 py-1 text-[11px] font-medium text-accent">
+                    {{ 'Asociat unei vizite clinice' }}
+                  </span>
+                }
                 @if (event.notes) {
                   <p
                     class="mt-2 whitespace-pre-wrap rounded-md bg-background px-3 py-2 text-xs text-secondary"
@@ -85,6 +90,9 @@
                 }
               </td>
               <td class="whitespace-nowrap px-3 py-4 text-secondary">
+                @if (event.clinicalActorName) {
+                  <span class="block text-xs text-primary">{{ 'Medic' }}: {{ event.clinicalActorName }}</span>
+                }
                 {{ event.changedByName }}
               </td>
             </tr>

@@ -34,6 +34,10 @@ export class ApiClient {
     return this.httpClient.put<TResponse>(`${this.apiUrl}/${endpoint}`, data);
   }
 
+  patch<TResponse, TRequest>(endpoint: string, data: TRequest): Observable<TResponse> {
+    return this.httpClient.patch<TResponse>(`${this.apiUrl}/${endpoint}`, data);
+  }
+
   delete(path: string): Observable<void> {
     return this.httpClient.delete<void>(`${this.apiUrl}/${path}`);
   }

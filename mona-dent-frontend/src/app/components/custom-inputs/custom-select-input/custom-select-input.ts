@@ -32,6 +32,7 @@ export class CustomSelectInput {
   selectionChange = output<SelectOption>();
 
   isOpen = false;
+  openAbove = false;
   searchTerm = '';
 
   constructor(private elementRef: ElementRef<HTMLElement>) {}
@@ -56,6 +57,9 @@ export class CustomSelectInput {
     this.isOpen = !this.isOpen;
     this.searchTerm = '';
     if (this.isOpen) {
+      const bounds = this.elementRef.nativeElement.getBoundingClientRect();
+      const panelHeight = 280;
+      this.openAbove = window.innerHeight - bounds.bottom < panelHeight && bounds.top > panelHeight;
       setTimeout(() => {
         this.searchInput()?.nativeElement.focus();
         this.scrollSelectedOptionIntoView();

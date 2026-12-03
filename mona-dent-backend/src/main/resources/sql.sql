@@ -168,6 +168,8 @@ CREATE TABLE patient_teeth
     tooth_number    INTEGER     NOT NULL,
     tooth_type      VARCHAR(20) NOT NULL,
     findings        JSONB       NOT NULL DEFAULT '["NOT_ASSESSED"]'::jsonb,
+    conditions      JSONB       NOT NULL DEFAULT '["NOT_ASSESSED"]'::jsonb,
+    restorations    JSONB       NOT NULL DEFAULT '[]'::jsonb,
     mobility_grade  INTEGER,
     is_current      BOOLEAN     NOT NULL DEFAULT TRUE,
     notes           TEXT,
@@ -186,16 +188,16 @@ CREATE TABLE patient_teeth
                                                         81, 82, 83, 84, 85)),
 
     CONSTRAINT chk_patient_tooth_findings_array CHECK (jsonb_typeof(findings) = 'array'),
-    CONSTRAINT chk_patient_tooth_findings_compatible CHECK (
-        (NOT (findings ? 'NOT_ASSESSED') OR jsonb_array_length(findings) = 1)
-        AND (NOT (findings ? 'MISSING') OR jsonb_array_length(findings) = 1)
-        AND (NOT (findings ? 'HEALTHY') OR NOT (findings ?| ARRAY[
-            'CARIES', 'PULPITIS', 'PERIODONTITIS', 'PERIODONTAL_DISEASE', 'ROOT_PROBLEM'
-        ]))
-        AND (NOT (findings ? 'IMPLANT') OR NOT (findings ?| ARRAY[
-            'CARIES', 'PULPITIS', 'PERIODONTITIS', 'PERIODONTAL_DISEASE', 'ROOT_PROBLEM', 'FILLING', 'CROWN'
+    CONSTRAINT chk_patient_tooth_conditions_array CHECK (jsonb_typeof(conditions) = 'array'),
+    CONSTRAINT chk_patient_tooth_restorations_array CHECK (jsonb_typeof(restorations) = 'array'),
+    CONSTRAINT chk_patient_tooth_conditions_compatible CHECK (
+        (NOT (conditions ? 'NOT_ASSESSED') OR jsonb_array_length(conditions) = 1)
+        AND (NOT (conditions ? 'MISSING') OR jsonb_array_length(conditions) = 1)
+        AND (NOT (conditions ? 'HEALTHY') OR NOT (conditions ?| ARRAY[
+            'CARIES', 'PULPITIS', 'PERIODONTITIS', 'PERIODONTAL_DISEASE', 'ROOT_PROBLEM', 'TRAUMA'
         ]))
     ),
+    CONSTRAINT chk_patient_tooth_restorations_values CHECK (restorations <@ '["FILLING", "CROWN", "IMPLANT"]'::jsonb),
     CONSTRAINT chk_patient_tooth_mobility_grade CHECK (
         (mobility_grade IS NULL OR mobility_grade BETWEEN 1 AND 3)
         AND (mobility_grade IS NULL OR NOT (findings ? 'MISSING'))
@@ -332,8 +334,13 @@ CREATE TABLE tooth_history
     id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     patient_tooth_id    UUID        NOT NULL REFERENCES patient_teeth (id) ON DELETE CASCADE,
     visit_id            UUID REFERENCES visits (id),
+    clinical_actor_id   UUID REFERENCES users (id),
     old_findings        JSONB       NOT NULL DEFAULT '["NOT_ASSESSED"]'::jsonb,
     new_findings        JSONB       NOT NULL DEFAULT '["NOT_ASSESSED"]'::jsonb,
+    old_conditions      JSONB       NOT NULL DEFAULT '["NOT_ASSESSED"]'::jsonb,
+    new_conditions      JSONB       NOT NULL DEFAULT '["NOT_ASSESSED"]'::jsonb,
+    old_restorations    JSONB       NOT NULL DEFAULT '[]'::jsonb,
+    new_restorations    JSONB       NOT NULL DEFAULT '[]'::jsonb,
     old_mobility_grade  INTEGER,
     new_mobility_grade  INTEGER,
     event_type          VARCHAR(40),
@@ -353,6 +360,84 @@ CREATE TABLE tooth_history
     CONSTRAINT chk_tooth_history_new_mobility_grade CHECK (new_mobility_grade IS NULL OR new_mobility_grade BETWEEN 1 AND 3)
 );
 
+-- Visit diagnoses and procedures are independent: both can be recorded for the
+-- same tooth at the same encounter.
+CREATE TABLE visit_diagnoses
+(
+    id               UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    visit_id         UUID NOT NULL REFERENCES visits (id) ON DELETE CASCADE,
+    patient_tooth_id UUID REFERENCES patient_teeth (id),
+    tooth_number     INTEGER,
+    diagnosis_name   VARCHAR(255) NOT NULL,
+    diagnosis_code   VARCHAR(50),
+    tooth_condition  VARCHAR(40),
+    code_system      VARCHAR(50),
+    classification   VARCHAR(150),
+    classification_system VARCHAR(80),
+    diagnosis_category VARCHAR(80),
+    affected_area    TEXT,
+    notes            TEXT,
+    diagnosed_by     UUID NOT NULL REFERENCES users (id),
+    recorded_by      UUID NOT NULL REFERENCES users (id),
+    diagnosed_at     TIMESTAMPTZ NOT NULL,
+    created_at       TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    clinical_status  VARCHAR(16) NOT NULL DEFAULT 'ACTIVE',
+    resolved_at      TIMESTAMPTZ,
+    resolved_by      UUID REFERENCES users (id),
+    resolved_in_visit_id UUID REFERENCES visits (id),
+    CONSTRAINT chk_visit_diagnosis_tooth_number CHECK (tooth_number IS NULL OR tooth_number BETWEEN 11 AND 85)
+);
+
+CREATE TABLE visit_procedures
+(
+    id               UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    visit_id         UUID NOT NULL REFERENCES visits (id) ON DELETE CASCADE,
+    patient_tooth_id UUID REFERENCES patient_teeth (id),
+    tooth_number     INTEGER,
+    procedure_name   VARCHAR(255) NOT NULL,
+    procedure_code   VARCHAR(50),
+    diagnosis_id     UUID REFERENCES visit_diagnoses (id),
+    treatment_plan_item_id UUID,
+    resulting_restoration VARCHAR(40),
+    code_system      VARCHAR(50),
+    affected_area    TEXT,
+    materials        TEXT,
+    outcome          TEXT,
+    notes            TEXT,
+    performed_by     UUID NOT NULL REFERENCES users (id),
+    recorded_by      UUID NOT NULL REFERENCES users (id),
+    performed_at     TIMESTAMPTZ NOT NULL,
+    created_at       TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT chk_visit_procedure_tooth_number CHECK (tooth_number IS NULL OR tooth_number BETWEEN 11 AND 85)
+);
+
+CREATE TABLE treatment_plan_items
+(
+    id               UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    patient_id       UUID NOT NULL REFERENCES patients (id) ON DELETE CASCADE,
+    source_visit_id  UUID NOT NULL REFERENCES visits (id) ON DELETE CASCADE,
+    diagnosis_id     UUID REFERENCES visit_diagnoses (id),
+    patient_tooth_id UUID REFERENCES patient_teeth (id),
+    tooth_number     INTEGER,
+    name             VARCHAR(255) NOT NULL,
+    category         VARCHAR(80),
+    affected_area    TEXT,
+    priority         VARCHAR(16) NOT NULL DEFAULT 'NORMAL',
+    status           VARCHAR(16) NOT NULL DEFAULT 'PROPOSED',
+    planned_for      TIMESTAMPTZ,
+    notes            TEXT,
+    created_by       UUID NOT NULL REFERENCES users (id),
+    updated_by       UUID NOT NULL REFERENCES users (id),
+    created_at       TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at       TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT chk_treatment_plan_priority CHECK (priority IN ('URGENT', 'HIGH', 'NORMAL', 'LOW')),
+    CONSTRAINT chk_treatment_plan_status CHECK (status IN ('PROPOSED', 'ACCEPTED', 'SCHEDULED', 'IN_PROGRESS', 'COMPLETED', 'DECLINED', 'CANCELLED')),
+    CONSTRAINT chk_treatment_plan_tooth CHECK (tooth_number IS NULL OR tooth_number BETWEEN 11 AND 85)
+);
+
+ALTER TABLE visit_procedures ADD CONSTRAINT fk_visit_procedure_plan_item
+    FOREIGN KEY (treatment_plan_item_id) REFERENCES treatment_plan_items (id);
+
 
 -- ---------------------------------------------------------------------
 -- Indexes
@@ -369,3 +454,10 @@ CREATE INDEX idx_visits_patient_date ON visits (patient_id, visit_date);
 CREATE INDEX idx_patient_files_patient_id ON patient_files (patient_id);
 
 CREATE INDEX idx_tooth_history_tooth_changed ON tooth_history (patient_tooth_id, changed_at DESC);
+
+CREATE INDEX idx_visit_diagnoses_visit_date ON visit_diagnoses (visit_id, diagnosed_at DESC);
+
+CREATE INDEX idx_visit_procedures_visit_date ON visit_procedures (visit_id, performed_at DESC);
+CREATE INDEX idx_diagnoses_patient_tooth_status ON visit_diagnoses (patient_tooth_id, clinical_status, diagnosed_at DESC);
+CREATE INDEX idx_treatment_plan_patient_status ON treatment_plan_items (patient_id, status, created_at DESC);
+CREATE INDEX idx_treatment_plan_diagnosis ON treatment_plan_items (diagnosis_id);

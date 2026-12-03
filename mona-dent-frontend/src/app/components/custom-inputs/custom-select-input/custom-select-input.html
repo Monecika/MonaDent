@@ -45,7 +45,11 @@
 
   @if (isOpen) {
     <div
-      class="absolute left-0 top-full z-50 mt-2 rounded-xl border border-border bg-white p-1 shadow-lg"
+      class="absolute left-0 z-50 rounded-xl border border-border bg-white p-1 shadow-lg"
+      [class.top-full]="!openAbove"
+      [class.mt-2]="!openAbove"
+      [class.bottom-full]="openAbove"
+      [class.mb-2]="openAbove"
       [class.w-full]="!widePanel()"
       [class.doctor-filter-panel]="widePanel()"
     >

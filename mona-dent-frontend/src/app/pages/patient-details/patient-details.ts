@@ -18,7 +18,7 @@ import { AppointmentResponse } from '../../core/models/appointment';
 import { PatientResponse } from '../../core/models/patient';
 import { AppointmentService } from '../../core/services/appointment-service';
 import { PatientService } from '../../core/services/patient-service';
-import { VisitResponse } from '../../core/models/visit';
+import { VisitDiagnosis, VisitResponse, TreatmentPlanItem, VisitToothAssessment } from '../../core/models/visit';
 import { VisitService } from '../../core/services/visit-service';
 import { PatientToothHistoryResponse, PatientToothResponse } from '../../core/models/patient-tooth';
 import { PatientToothService } from '../../core/services/patient-tooth-service';
@@ -81,12 +81,18 @@ export class PatientDetails {
   readonly patient = signal<PatientResponse | null>(null);
   readonly appointments = signal<AppointmentResponse[]>([]);
   readonly visits = signal<VisitResponse[]>([]);
+  readonly activeDiagnoses = signal<VisitDiagnosis[]>([]);
+  readonly treatmentPlan = signal<TreatmentPlanItem[]>([]);
+  readonly toothAssessments = signal<VisitToothAssessment[]>([]);
+  readonly visitRecordRequest = signal<{ visitId: string; requestId: number; toothNumber?: number } | null>(null);
   readonly isAppointmentFormOpen = signal(false);
   readonly appointmentFormData = signal<AppointmentFormData | null>(null);
   readonly isVisitFormOpen = signal(false);
+  readonly pendingVisitToothNumber = signal<number | null>(null);
   readonly isPatientFormOpen = signal(false);
   readonly errorMessage = signal('');
   readonly initialTeeth = signal<PatientToothResponse[]>([]);
+  private visitRecordRequestId = 0;
 
   constructor() {
     this.route.paramMap
@@ -157,6 +163,7 @@ export class PatientDetails {
         this.visits.set(visits);
         this.toothHistory.set(toothHistory);
         this.initialTeeth.set(teeth);
+        this.loadClinicalOverview(patient.patientId);
         if (!patient) this.errorMessage.set('Pacientul nu a fost găsit.');
       });
   }
@@ -216,7 +223,72 @@ export class PatientDetails {
   }
 
   onVisitSaved(visit: VisitResponse): void {
-    this.visits.update((visits) => [...visits, visit]);
+    this.visits.update((visits) => [visit, ...visits.filter((item) => item.visitId !== visit.visitId)]);
+    this.isVisitFormOpen.set(false);
+    this.requestVisitRecord(visit.visitId, this.pendingVisitToothNumber() ?? undefined);
+    this.pendingVisitToothNumber.set(null);
+  }
+
+  openVisitForm(toothNumber?: number): void {
+    this.pendingVisitToothNumber.set(toothNumber ?? null);
+    this.isVisitFormOpen.set(true);
+  }
+
+  closeVisitForm(): void {
+    this.isVisitFormOpen.set(false);
+    this.pendingVisitToothNumber.set(null);
+  }
+
+  requestVisitRecord(visitId: string, toothNumber?: number): void {
+    this.visitRecordRequest.set({ visitId, requestId: ++this.visitRecordRequestId, toothNumber });
+  }
+
+  private loadClinicalOverview(patientId: string): void {
+    const visitList = this.visits();
+    const assessments$ = visitList.length
+      ? forkJoin(visitList.map((visit) => this.visitService.getToothAssessments(visit.visitId).pipe(
+          catchError((error) => {
+            console.error('Failed to load visit tooth assessments:', error);
+            return of([] as VisitToothAssessment[]);
+          }),
+        )))
+      : of([] as VisitToothAssessment[][]);
+    forkJoin({
+      diagnoses: this.visitService.getActiveDiagnoses(patientId).pipe(
+        catchError((error) => {
+          console.error('Failed to load active patient diagnoses:', error);
+          return of([] as VisitDiagnosis[]);
+        }),
+      ),
+      plan: this.visitService.getTreatmentPlan(patientId).pipe(
+        catchError((error) => {
+          console.error('Failed to load patient treatment plan:', error);
+          return of([] as TreatmentPlanItem[]);
+        }),
+      ),
+      assessments: assessments$,
+    }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ diagnoses, plan, assessments }) => {
+      if (this.patient()?.patientId !== patientId) return;
+      this.activeDiagnoses.set(diagnoses);
+      this.treatmentPlan.set(plan);
+      this.toothAssessments.set(assessments.flat());
+    });
+  }
+
+  refreshClinicalData(): void {
+    const patientId = this.patient()?.patientId;
+    if (!patientId) return;
+    this.loadClinicalOverview(patientId);
+    forkJoin({
+      teeth: this.patientToothService.getPatientTeeth(patientId),
+      history: this.patientToothService.getPatientToothHistory(patientId),
+    }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: ({ teeth, history }) => {
+        this.initialTeeth.set(teeth);
+        this.toothHistory.set(history);
+      },
+      error: (error) => this.toothError.set(this.httpErrorService.message(error, 'Fișa dentară nu s-a putut actualiza.')),
+    });
   }
 
   onPatientUpdated(patient: PatientResponse): void {

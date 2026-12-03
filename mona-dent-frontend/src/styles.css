@@ -65,6 +65,50 @@ app-root {
   min-height: 100vh;
 }
 
+app-overview {
+  --odontogram-healthy: #22a06b;
+  --odontogram-caries: #b91c1c;
+  --odontogram-pulpitis: #8b5cf6;
+  --odontogram-apical: #f97316;
+  --odontogram-periodontal: #d97706;
+  --odontogram-trauma: #6d28d9;
+  --odontogram-restoration: #0ea5e9;
+  --odontogram-implant: #0284c7;
+  --odontogram-unassessed: #f8f6ee;
+  --odontogram-unassessed-border: #aa9566;
+}
+
+app-overview .tooth-legend-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 9999px;
+}
+
+app-overview .tooth-legend-healthy { background: var(--odontogram-healthy); }
+app-overview .tooth-legend-caries { background: var(--odontogram-caries); }
+app-overview .tooth-legend-pulpitis { background: var(--odontogram-pulpitis); }
+app-overview .tooth-legend-apical { background: var(--odontogram-apical); }
+app-overview .tooth-legend-periodontal { background: var(--odontogram-periodontal); }
+app-overview .tooth-legend-trauma { background: var(--odontogram-trauma); }
+app-overview .tooth-legend-restoration { background: var(--odontogram-restoration); }
+app-overview .tooth-legend-implant { background: var(--odontogram-implant); }
+app-overview .tooth-legend-unassessed {
+  border: 1px solid var(--odontogram-unassessed-border);
+  background: var(--odontogram-unassessed);
+}
+
+app-overview .tooth-root-problem-mark,
+app-overview .tooth-periodontitis-mark { fill: var(--odontogram-apical); }
+app-overview .tooth-trauma-mark { fill: var(--odontogram-trauma); }
+app-overview .tooth-implant-mark { color: var(--odontogram-implant); }
+app-overview .tooth-implant-mark svg { stroke: var(--odontogram-implant); }
+app-overview .tooth-implant-mark .implant-crown { fill: #e0f2fe; stroke: var(--odontogram-implant); }
+app-overview .tooth-implant-mark .implant-abutment { fill: #7dd3fc; }
+app-overview .tooth-implant-mark .implant-fixture { fill: #38bdf8; stroke: var(--odontogram-implant); }
+app-overview .tooth-implant-mark .implant-thread,
+app-overview .tooth-implant-mark .implant-detail { stroke: var(--odontogram-implant); }
+
 button,
 input,
 select,

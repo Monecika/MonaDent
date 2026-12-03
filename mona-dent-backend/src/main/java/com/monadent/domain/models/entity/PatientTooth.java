@@ -1,6 +1,8 @@
 package com.monadent.domain.models.entity;
 
 import com.monadent.domain.enums.ToothFinding;
+import com.monadent.domain.enums.ToothCondition;
+import com.monadent.domain.enums.ToothRestoration;
 import com.monadent.domain.enums.ToothType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -45,6 +47,16 @@ public class PatientTooth {
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "findings", columnDefinition = "jsonb", nullable = false)
     private List<ToothFinding> findings = new ArrayList<>(List.of(ToothFinding.NOT_ASSESSED));
+
+    @NotNull
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "conditions", columnDefinition = "jsonb", nullable = false)
+    private List<ToothCondition> conditions = new ArrayList<>(List.of(ToothCondition.NOT_ASSESSED));
+
+    @NotNull
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "restorations", columnDefinition = "jsonb", nullable = false)
+    private List<ToothRestoration> restorations = new ArrayList<>();
 
     @Column(name = "mobility_grade")
     private Integer mobilityGrade;

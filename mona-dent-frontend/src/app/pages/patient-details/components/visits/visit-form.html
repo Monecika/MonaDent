@@ -6,6 +6,11 @@
   [submitDisabled]="isSubmitting()"
 >
   <ng-container [formGroup]="form">
+    @if (initialToothNumber(); as toothNumber) {
+      <p class="col-span-full rounded-lg bg-accent-bg px-3 py-2 text-sm text-accent">
+        Fișa clinică va fi deschisă pentru dintele {{ toothNumber }} după crearea vizitei.
+      </p>
+    }
     @if (validationError) {
       <p class="col-span-full text-sm text-error">{{ validationError }}</p>
     }

@@ -13,4 +13,8 @@ public interface PatientToothJpaRepository extends JpaRepository<PatientTooth, U
     List<PatientTooth> findAllByPatientIdAndCurrentTrueOrderByToothNumber(UUID patientId);
 
     Optional<PatientTooth> findByIdAndPatientIdAndCurrentTrue(UUID id, UUID patientId);
+
+    Optional<PatientTooth> findByIdAndPatientId(UUID id, UUID patientId);
+
+    Optional<PatientTooth> findByPatientIdAndToothNumberAndCurrentTrue(UUID patientId, int toothNumber);
 }

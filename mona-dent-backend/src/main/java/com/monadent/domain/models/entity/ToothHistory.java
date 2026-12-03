@@ -1,6 +1,8 @@
 package com.monadent.domain.models.entity;
 
 import com.monadent.domain.enums.ToothFinding;
+import com.monadent.domain.enums.ToothCondition;
+import com.monadent.domain.enums.ToothRestoration;
 import com.monadent.domain.enums.ToothType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Column;
@@ -35,6 +37,8 @@ public class ToothHistory {
 
     private UUID visitId;
 
+    private UUID clinicalActorId;
+
     @NotNull
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "old_findings", columnDefinition = "jsonb", nullable = false)
@@ -44,6 +48,26 @@ public class ToothHistory {
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "new_findings", columnDefinition = "jsonb", nullable = false)
     private List<ToothFinding> newFindings;
+
+    @NotNull
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "old_conditions", columnDefinition = "jsonb", nullable = false)
+    private List<ToothCondition> oldConditions;
+
+    @NotNull
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "new_conditions", columnDefinition = "jsonb", nullable = false)
+    private List<ToothCondition> newConditions;
+
+    @NotNull
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "old_restorations", columnDefinition = "jsonb", nullable = false)
+    private List<ToothRestoration> oldRestorations;
+
+    @NotNull
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "new_restorations", columnDefinition = "jsonb", nullable = false)
+    private List<ToothRestoration> newRestorations;
 
     @Column(name = "old_mobility_grade")
     private Integer oldMobilityGrade;

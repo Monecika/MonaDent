@@ -50,6 +50,29 @@ paths:
                   $ref: '#/components/schemas/VisitResponse'
         '404':
           description: Patient not found
+  /visits/patient/{patientId}/active-diagnoses:
+    get:
+      tags: [Visits]
+      operationId: getPatientActiveDiagnoses
+      summary: Get unresolved diagnoses across the patient's visits
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: patientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Active diagnosis episodes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/VisitDiagnosisResponse'
   /visits/patient/{patientId}/last:
     get:
       tags:
@@ -76,18 +99,265 @@ paths:
           description: Patient has no visits
         '404':
           description: Patient not found
+  /visits/{visitId}/diagnoses:
+    get:
+      tags:
+        - Visits
+      operationId: getVisitDiagnoses
+      summary: Get diagnoses recorded for a visit
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/visitId'
+      responses:
+        '200':
+          description: Diagnoses for the visit
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/VisitDiagnosisResponse'
+    post:
+      tags:
+        - Visits
+      operationId: addVisitDiagnosis
+      summary: Record a diagnosis for a visit
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/visitId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateVisitDiagnosisRequest'
+      responses:
+        '201':
+          description: Diagnosis recorded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VisitDiagnosisResponse'
+  /visits/{visitId}/tooth-assessments:
+    get:
+      tags: [Visits]
+      operationId: getVisitToothAssessments
+      summary: Get tooth examinations recorded during a visit
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/visitId'
+      responses:
+        '200':
+          description: Tooth examinations for this visit
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/VisitToothAssessmentResponse'
+    post:
+      tags: [Visits]
+      operationId: saveVisitToothAssessment
+      summary: Record or update an examination of a tooth during a visit
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/visitId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateVisitToothAssessmentRequest'
+      responses:
+        '200':
+          description: Tooth examination saved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VisitToothAssessmentResponse'
+  /visits/{visitId}/diagnoses/{diagnosisId}/resolve:
+    patch:
+      tags: [Visits]
+      operationId: resolveVisitDiagnosis
+      summary: Mark a previously recorded diagnosis as resolved
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/visitId'
+        - name: diagnosisId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResolveVisitDiagnosisRequest'
+      responses:
+        '200':
+          description: Resolved diagnosis
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VisitDiagnosisResponse'
+  /visits/patient/{patientId}/treatment-plan:
+    get:
+      tags: [Visits]
+      operationId: getPatientTreatmentPlan
+      summary: Get the patient's treatment plan
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: patientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Treatment plan items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TreatmentPlanItemResponse'
+  /visits/{visitId}/treatment-plan:
+    post:
+      tags: [Visits]
+      operationId: addTreatmentPlanItem
+      summary: Add a planned treatment independently of performed procedures
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/visitId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTreatmentPlanItemRequest'
+      responses:
+        '201':
+          description: Treatment plan item created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TreatmentPlanItemResponse'
+  /treatment-plan/{itemId}/status:
+    patch:
+      tags: [Visits]
+      operationId: updateTreatmentPlanItemStatus
+      summary: Update a treatment plan item's workflow status
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTreatmentPlanStatusRequest'
+      responses:
+        '200':
+          description: Updated treatment plan item
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TreatmentPlanItemResponse'
+  /visits/{visitId}/procedures:
+    get:
+      tags:
+        - Visits
+      operationId: getVisitProcedures
+      summary: Get procedures performed during a visit
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/visitId'
+      responses:
+        '200':
+          description: Procedures for the visit
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/VisitProcedureResponse'
+    post:
+      tags:
+        - Visits
+      operationId: addVisitProcedure
+      summary: Record a procedure performed during a visit
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/visitId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateVisitProcedureRequest'
+      responses:
+        '201':
+          description: Procedure recorded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VisitProcedureResponse'
 components:
   securitySchemes:
     bearerAuth:
       type: http
       scheme: bearer
       bearerFormat: JWT
+  parameters:
+    visitId:
+      name: visitId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
   schemas:
     VisitStatus:
       type: string
       enum:
         - IN_PROGRESS
         - COMPLETED
+    ToothConditionCode:
+      type: string
+      enum:
+        - NOT_ASSESSED
+        - HEALTHY
+        - CARIES
+        - PULPITIS
+        - PERIODONTITIS
+        - PERIODONTAL_DISEASE
+        - ROOT_PROBLEM
+        - TRAUMA
+        - MISSING
+    ToothRestorationCode:
+      type: string
+      enum:
+        - FILLING
+        - CROWN
+        - IMPLANT
     CreateVisitRequest:
       type: object
       required:
@@ -163,3 +433,284 @@ components:
           type: string
         status:
           $ref: '#/components/schemas/VisitStatus'
+    CreateVisitToothAssessmentRequest:
+      type: object
+      required: [toothNumber, assessedAt]
+      properties:
+        toothNumber:
+          type: integer
+        notes:
+          type: string
+          maxLength: 4000
+        assessedBy:
+          type: string
+          format: uuid
+          nullable: true
+        assessedAt:
+          type: string
+          format: date-time
+    VisitToothAssessmentResponse:
+      allOf:
+        - $ref: '#/components/schemas/CreateVisitToothAssessmentRequest'
+        - type: object
+          required: [assessmentId, visitId, result, assessedByName, recordedByName, updatedAt]
+          properties:
+            assessmentId:
+              type: string
+              format: uuid
+            visitId:
+              type: string
+              format: uuid
+            result:
+              type: string
+              enum: [NO_NEW_FINDING]
+            assessedByName:
+              type: string
+            recordedByName:
+              type: string
+            updatedAt:
+              type: string
+              format: date-time
+    CreateVisitDiagnosisRequest:
+      type: object
+      required:
+        - diagnosisName
+        - diagnosedAt
+      properties:
+        patientToothId:
+          type: string
+          format: uuid
+          nullable: true
+        toothNumber:
+          type: integer
+          nullable: true
+        diagnosisName:
+          type: string
+          minLength: 1
+          maxLength: 255
+        diagnosisCode:
+          type: string
+          maxLength: 50
+        toothCondition:
+          $ref: '#/components/schemas/ToothConditionCode'
+        codeSystem:
+          type: string
+          maxLength: 50
+        classification:
+          type: string
+          maxLength: 150
+          description: Named clinical classification (for example Moldova curriculum caries stage or ICDAS code); preserve the classification system in classificationSystem.
+        classificationSystem:
+          type: string
+          maxLength: 80
+          description: Explicit system used for the classification value. Do not mix local topographic stages and ICDAS grades.
+        diagnosisCategory:
+          type: string
+          maxLength: 80
+          description: Configurable category such as CARIES, PULPAL, PERIODONTAL, TRAUMA, DEVELOPMENTAL, or OTHER.
+        affectedArea:
+          type: string
+          description: Free text until the clinic approves its tooth-surface notation
+        notes:
+          type: string
+        diagnosedBy:
+          type: string
+          format: uuid
+          nullable: true
+        diagnosedAt:
+          type: string
+          format: date-time
+    VisitDiagnosisResponse:
+      allOf:
+        - $ref: '#/components/schemas/CreateVisitDiagnosisRequest'
+        - type: object
+          required:
+            - diagnosisId
+            - diagnosedByName
+            - recordedBy
+            - recordedByName
+            - createdAt
+            - clinicalStatus
+          properties:
+            diagnosisId:
+              type: string
+              format: uuid
+            visitId:
+              type: string
+              format: uuid
+              nullable: true
+            diagnosedByName:
+              type: string
+            recordedByName:
+              type: string
+            recordedBy:
+              type: string
+              format: uuid
+            createdAt:
+              type: string
+              format: date-time
+            clinicalStatus:
+              type: string
+              enum: [ACTIVE, RESOLVED]
+            resolvedAt:
+              type: string
+              format: date-time
+              nullable: true
+            resolvedByName:
+              type: string
+              nullable: true
+            resolvedInVisitId:
+              type: string
+              format: uuid
+              nullable: true
+    ResolveVisitDiagnosisRequest:
+      type: object
+      properties:
+        resolvedAt:
+          type: string
+          format: date-time
+    CreateVisitProcedureRequest:
+      type: object
+      required:
+        - procedureName
+        - performedAt
+      properties:
+        patientToothId:
+          type: string
+          format: uuid
+          nullable: true
+        toothNumber:
+          type: integer
+          nullable: true
+        procedureName:
+          type: string
+          minLength: 1
+          maxLength: 255
+        diagnosisId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Existing diagnosis episode this procedure addresses.
+        treatmentPlanItemId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Planned item fulfilled by this performed procedure.
+        procedureCode:
+          type: string
+          maxLength: 50
+        resultingRestoration:
+          $ref: '#/components/schemas/ToothRestorationCode'
+        codeSystem:
+          type: string
+          maxLength: 50
+        affectedArea:
+          type: string
+          description: Free text until the clinic approves its tooth-surface notation
+        materials:
+          type: string
+        outcome:
+          type: string
+        notes:
+          type: string
+        performedBy:
+          type: string
+          format: uuid
+          nullable: true
+        performedAt:
+          type: string
+          format: date-time
+    VisitProcedureResponse:
+      allOf:
+        - $ref: '#/components/schemas/CreateVisitProcedureRequest'
+        - type: object
+          required:
+            - procedureId
+            - visitId
+            - performedByName
+            - recordedBy
+            - recordedByName
+            - createdAt
+          properties:
+            procedureId:
+              type: string
+              format: uuid
+            visitId:
+              type: string
+              format: uuid
+            performedByName:
+              type: string
+            recordedByName:
+              type: string
+            recordedBy:
+              type: string
+              format: uuid
+            createdAt:
+              type: string
+              format: date-time
+    TreatmentPlanStatus:
+      type: string
+      enum: [PROPOSED, ACCEPTED, SCHEDULED, IN_PROGRESS, COMPLETED, DECLINED, CANCELLED]
+    CreateTreatmentPlanItemRequest:
+      type: object
+      required: [name]
+      properties:
+        diagnosisId:
+          type: string
+          format: uuid
+          nullable: true
+        toothNumber:
+          type: integer
+          nullable: true
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        category:
+          type: string
+          maxLength: 80
+        affectedArea:
+          type: string
+        priority:
+          type: string
+          enum: [URGENT, HIGH, NORMAL, LOW]
+        status:
+          $ref: '#/components/schemas/TreatmentPlanStatus'
+        plannedFor:
+          type: string
+          format: date-time
+        notes:
+          type: string
+    UpdateTreatmentPlanStatusRequest:
+      type: object
+      required: [status]
+      properties:
+        status:
+          $ref: '#/components/schemas/TreatmentPlanStatus'
+    TreatmentPlanItemResponse:
+      allOf:
+        - $ref: '#/components/schemas/CreateTreatmentPlanItemRequest'
+        - type: object
+          required: [itemId, patientId, sourceVisitId, status, createdByName, createdAt]
+          properties:
+            itemId:
+              type: string
+              format: uuid
+            patientId:
+              type: string
+              format: uuid
+            sourceVisitId:
+              type: string
+              format: uuid
+            status:
+              $ref: '#/components/schemas/TreatmentPlanStatus'
+            createdByName:
+              type: string
+            updatedByName:
+              type: string
+            createdAt:
+              type: string
+              format: date-time
+            updatedAt:
+              type: string
+              format: date-time

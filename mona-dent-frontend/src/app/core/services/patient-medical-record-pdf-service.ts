@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { PatientResponse } from '../models/patient';
 import { PatientToothHistoryResponse, PatientToothResponse } from '../models/patient-tooth';
-import { VisitResponse } from '../models/visit';
+import { VisitDiagnosis, VisitProcedure, VisitResponse } from '../models/visit';
 import { OrganizationSettings } from '../models/organization';
 
 const labels: Record<string, string> = {
@@ -14,8 +14,8 @@ const labels: Record<string, string> = {
     treatment: 'Tratament / procedură', notes: 'Note', currentTeeth: 'Starea curentă a dinților', tooth: 'Dinte',
     history: 'Istoricul modificărilor dentare în perioadă', noHistory: 'Nu există modificări dentare în această perioadă.',
     change: 'Modificare', from: 'din', to: 'în', notAssessed: 'Neevaluat', healthy: 'Sănătos',
-    caries: 'Carie', pulpitis: 'Pulpită', periodontitis: 'Periodontită', periodontalDisease: 'Parodontoză',
-    rootProblem: 'Rădăcină', filling: 'Plombat', implant: 'Implant', crown: 'Coroană', missing: 'Lipsește', primary: 'Temporar', permanent: 'Permanent',
+    caries: 'Carie', pulpitis: 'Pulpită', periodontitis: 'Periodontită', periodontalDisease: 'Boală parodontală',
+    rootProblem: 'Afectare radiculară', trauma: 'Traumă', filling: 'Plombat', implant: 'Implant', crown: 'Coroană', missing: 'Lipsește', primary: 'Temporar', permanent: 'Permanent',
     scheduled: 'Programată', inProgress: 'În desfășurare', completed: 'Finalizată', cancelled: 'Anulată', noShow: 'Neprezentare',
     findingsChange: 'Constatări: {old} → {new}.', mobilityChange: 'Mobilitate: {old} → {new}.',
     toothAdded: 'A fost adăugat dintele {type} {number}.',
@@ -29,11 +29,43 @@ const labels: Record<string, string> = {
 
 @Injectable({ providedIn: 'root' })
 export class PatientMedicalRecordPdfService {
+  writeVisitPrintView(
+    printWindow: Window,
+    patient: PatientResponse,
+    organization: OrganizationSettings,
+    visit: VisitResponse,
+    diagnoses: VisitDiagnosis[],
+    procedures: VisitProcedure[],
+    treatmentPlan: import('../models/visit').TreatmentPlanItem[],
+    toothAssessments: import('../models/visit').VisitToothAssessment[],
+  ): void {
+    const escape = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, (character) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+    })[character]!);
+    const date = (value: string) => {
+      const parsed = new Date(value);
+      return Number.isNaN(parsed.getTime()) ? '—' : new Intl.DateTimeFormat('ro-RO', { dateStyle: 'medium', timeStyle: 'short' }).format(parsed);
+    };
+    const diagnosisRows = diagnoses.map((item) => `<article><h3>${escape(item.diagnosisName)}${item.toothNumber ? ` · dintele ${item.toothNumber}` : ''}</h3><p>${escape([item.diagnosisCode, item.classificationSystem, item.classification, item.affectedArea].filter(Boolean).join(' · ') || 'Diagnostic / constatare')}</p>${item.toothCondition ? `<p>Starea dintelui: ${escape(item.toothCondition)}</p>` : ''}${item.notes ? `<p>${escape(item.notes)}</p>` : ''}<small>${item.clinicalStatus === 'RESOLVED' ? 'Rezolvat' : 'Activ'} · ${escape(item.diagnosedByName)} · ${escape(date(item.diagnosedAt))}${item.resolvedAt ? ` · rezolvat la ${escape(date(item.resolvedAt))} de ${escape(item.resolvedByName)}` : ''}</small></article>`).join('');
+    const procedureRows = procedures.map((item) => `<article><h3>${escape(item.procedureName)}${item.toothNumber ? ` · dintele ${item.toothNumber}` : ''}</h3><p>${escape([item.affectedArea, item.materials, item.resultingRestoration].filter(Boolean).join(' · ') || 'Procedură efectuată')}</p>${item.outcome || item.notes ? `<p>${escape(item.outcome || item.notes)}</p>` : ''}<small>Efectuată de ${escape(item.performedByName)} · ${escape(date(item.performedAt))}</small></article>`).join('');
+    const planRows = treatmentPlan.map((item) => `<article><h3>${escape(item.name)}${item.toothNumber ? ` · dintele ${item.toothNumber}` : ''}</h3><p>${escape([item.category, item.affectedArea, item.priority, item.status].filter(Boolean).join(' · '))}</p>${item.notes ? `<p>${escape(item.notes)}</p>` : ''}</article>`).join('');
+    const assessmentRows = toothAssessments.map((item) => `<article><h3>Dintele ${item.toothNumber} · examinat, fără constatare nouă</h3>${item.notes ? `<p>${escape(item.notes)}</p>` : ''}<small>Examinat de ${escape(item.assessedByName)} · ${escape(date(item.assessedAt))}</small></article>`).join('');
+    const hasToothRecord = [...diagnoses, ...procedures, ...treatmentPlan].some((item) => item.toothNumber != null) || toothAssessments.length > 0;
+    const section = (title: string, rows: string) => `<section><h2>${title}</h2>${rows || '<p class="empty">Nicio înregistrare pentru această vizită.</p>'}</section>`;
+    printWindow.document.open();
+    printWindow.document.write(`<!doctype html><html lang="ro"><head><meta charset="utf-8"><title>Fișa vizitei - ${escape(patient.name)} ${escape(patient.surname)}</title><style>
+      @page{size:A4;margin:16mm}*{box-sizing:border-box}body{color:#172033;font:11pt/1.5 Arial,sans-serif;margin:0}header{border-bottom:2px solid #315eea;padding-bottom:14px}h1{font-size:20pt;margin:20px 0 4px}h2{font-size:14pt;border-bottom:1px solid #cbd5e1;padding-bottom:5px;margin:24px 0 10px}h3{font-size:11pt;margin:0 0 5px}p{margin:4px 0}small,.empty{color:#59677b}article{border:1px solid #d5deed;border-radius:8px;padding:10px 12px;margin:8px 0;break-inside:avoid}.meta{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px;margin-top:12px}.clinic{white-space:pre-wrap}@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+      </style></head><body><header><strong>${escape(organization.name)} · IDNO ${escape(organization.idno)}</strong><h1>Fișa clinică a vizitei</h1><p>${escape(date(visit.visitDate))} · Dr. ${escape(visit.doctorName)} ${escape(visit.doctorSurname)}</p></header><div class="meta"><p><b>Pacient:</b> ${escape(patient.name)} ${escape(patient.surname)} · #${escape(patient.patientNumber)}</p><p><b>Durata:</b> ${visit.durationMinutes} min</p><p><b>Motivul vizitei:</b> ${escape(visit.description || '—')}</p><p><b>Starea vizitei:</b> ${visit.status === 'IN_PROGRESS' ? 'În desfășurare' : 'Finalizată'}</p></div>${visit.notes ? `<section><h2>Notele vizitei</h2><p class="clinic">${escape(visit.notes)}</p></section>` : ''}<p class="empty">${hasToothRecord ? '' : 'Niciun dinte nu a fost examinat sau asociat cu constatări în această vizită.'}</p>${section('Examinări dentare', assessmentRows)}${section('Diagnostice și constatări', diagnosisRows)}${section('Proceduri și tratamente efectuate', procedureRows)}${section('Planul stabilit în această vizită', planRows)}<script>window.addEventListener('load',function(){setTimeout(function(){window.focus();window.print()},250)});</script></body></html>`);
+    printWindow.document.close();
+  }
+
   writePrintView(
     printWindow: Window,
     patient: PatientResponse,
     organization: OrganizationSettings,
     visits: VisitResponse[],
+    diagnoses: VisitDiagnosis[],
+    procedures: VisitProcedure[],
     teeth: PatientToothResponse[],
     toothHistory: PatientToothHistoryResponse[],
     dateFrom: string,
@@ -94,7 +126,7 @@ export class PatientMedicalRecordPdfService {
     );
     const statusLabel = (status: string) => t(({ NOT_ASSESSED: 'notAssessed', HEALTHY: 'healthy', CARIES: 'caries',
       PULPITIS: 'pulpitis', PERIODONTITIS: 'periodontitis', PERIODONTAL_DISEASE: 'periodontalDisease',
-      ROOT_PROBLEM: 'rootProblem', FILLING: 'filling', IMPLANT: 'implant', CROWN: 'crown',
+      ROOT_PROBLEM: 'rootProblem', TRAUMA: 'trauma', FILLING: 'filling', IMPLANT: 'implant', CROWN: 'crown',
       MISSING: 'missing',
       PRIMARY: 'primary', PERMANENT: 'permanent', SCHEDULED: 'scheduled', IN_PROGRESS: 'inProgress', COMPLETED: 'completed',
       CANCELLED: 'cancelled', NO_SHOW: 'noShow',
@@ -106,7 +138,7 @@ export class PatientMedicalRecordPdfService {
       if (findings.includes('MISSING')) {
         return { mark: '×', label: t('missingMark'), kind: 'missing' };
       }
-      if (findings.some((finding) => ['CARIES', 'PULPITIS', 'PERIODONTITIS', 'PERIODONTAL_DISEASE', 'ROOT_PROBLEM'].includes(finding))) {
+      if (findings.some((finding) => ['CARIES', 'PULPITIS', 'PERIODONTITIS', 'PERIODONTAL_DISEASE', 'ROOT_PROBLEM', 'TRAUMA'].includes(finding))) {
         return { mark: '⚠', label: t('problemMark'), kind: 'problem' };
       }
       if (findings.includes('HEALTHY') || findings.includes('FILLING') || findings.includes('CROWN')) {
@@ -149,7 +181,7 @@ export class PatientMedicalRecordPdfService {
       const findings = findingsForTooth(item);
       if (findings.includes('MISSING')) return 'L';
       const hasProblem = findings.some((finding) =>
-        ['CARIES', 'PULPITIS', 'PERIODONTITIS', 'PERIODONTAL_DISEASE', 'ROOT_PROBLEM'].includes(finding),
+        ['CARIES', 'PULPITIS', 'PERIODONTITIS', 'PERIODONTAL_DISEASE', 'ROOT_PROBLEM', 'TRAUMA'].includes(finding),
       );
       if (!hasProblem && findings.includes('NOT_ASSESSED')) {
         return '';
@@ -158,7 +190,7 @@ export class PatientMedicalRecordPdfService {
         .filter((finding) => !hasProblem || finding !== 'HEALTHY')
         .map((finding) => ({
           HEALTHY: '✓',
-          CARIES: 'C', PULPITIS: 'P', PERIODONTITIS: 'Pt', PERIODONTAL_DISEASE: 'A', ROOT_PROBLEM: 'R',
+          CARIES: 'C', PULPITIS: 'P', PERIODONTITIS: 'Pt', PERIODONTAL_DISEASE: 'A', ROOT_PROBLEM: 'R', TRAUMA: 'T',
           FILLING: 'Pl', CROWN: 'Cr', IMPLANT: 'I',
         } as Record<string, string>)[finding] ?? '')
         .filter(Boolean)
@@ -188,7 +220,13 @@ export class PatientMedicalRecordPdfService {
       const changes: string[] = [];
       const oldFindings = historyFindings(item, 'old');
       const newFindings = historyFindings(item, 'new');
-      if (JSON.stringify(oldFindings) !== JSON.stringify(newFindings)) {
+      if (JSON.stringify(item.oldConditions) !== JSON.stringify(item.newConditions)) {
+        changes.push(`Diagnostic/stare clinică: ${item.oldConditions.map(statusLabel).join(', ')} → ${item.newConditions.map(statusLabel).join(', ')}.`);
+      }
+      if (JSON.stringify(item.oldRestorations) !== JSON.stringify(item.newRestorations)) {
+        changes.push(`Restaurări existente: ${item.oldRestorations.map(statusLabel).join(', ') || '—'} → ${item.newRestorations.map(statusLabel).join(', ') || '—'}.`);
+      }
+      if (!changes.length && JSON.stringify(oldFindings) !== JSON.stringify(newFindings)) {
         changes.push(fill('findingsChange', {
           old: oldFindings.map(statusLabel).join(', '), new: newFindings.map(statusLabel).join(', '),
         }));
@@ -210,7 +248,13 @@ export class PatientMedicalRecordPdfService {
       const changes: string[] = [];
       const oldFindings = historyFindings(item, 'old');
       const newFindings = historyFindings(item, 'new');
-      if (JSON.stringify(oldFindings) !== JSON.stringify(newFindings)) {
+      if (JSON.stringify(item.oldConditions) !== JSON.stringify(item.newConditions)) {
+        changes.push(`Diagnostic/stare clinică: <strong>${safe(item.oldConditions.map(statusLabel).join(', '))}</strong> → <strong>${safe(item.newConditions.map(statusLabel).join(', '))}</strong>.`);
+      }
+      if (JSON.stringify(item.oldRestorations) !== JSON.stringify(item.newRestorations)) {
+        changes.push(`Restaurări existente: <strong>${safe(item.oldRestorations.map(statusLabel).join(', ') || '—')}</strong> → <strong>${safe(item.newRestorations.map(statusLabel).join(', ') || '—')}</strong>.`);
+      }
+      if (!changes.length && JSON.stringify(oldFindings) !== JSON.stringify(newFindings)) {
         changes.push(formatted('findingsChange', {
           old: oldFindings.map(statusLabel).join(', '),
           new: newFindings.map(statusLabel).join(', '),
@@ -226,12 +270,23 @@ export class PatientMedicalRecordPdfService {
     };
     const section = (title: string, content: string) => `<section><h2>${safe(title)}</h2>${content}</section>`;
     const empty = (message: string) => `<p class="muted">${safe(message)}</p>`;
+    const diagnosesByVisit = new Map<string, VisitDiagnosis[]>();
+    for (const diagnosis of diagnoses) {
+      if (!diagnosis.visitId) continue;
+      diagnosesByVisit.set(diagnosis.visitId, [...(diagnosesByVisit.get(diagnosis.visitId) ?? []), diagnosis]);
+    }
+    const proceduresByVisit = new Map<string, VisitProcedure[]>();
+    for (const procedure of procedures) {
+      proceduresByVisit.set(procedure.visitId, [...(proceduresByVisit.get(procedure.visitId) ?? []), procedure]);
+    }
     const visitHtml = visitList.length ? visitList.map((item) => `
       <article class="record">
         <div class="record-heading"><strong>${safe(date(item.visitDate))}</strong><span>${safe(statusLabel(item.status))}</span></div>
         <p>${safe(t('doctor'))}: ${safe(`${item.doctorName} ${item.doctorSurname}`)} · ${item.durationMinutes} ${safe(t('minutes'))}</p>
         ${item.description ? `<p><b>${safe(t('treatment'))}:</b> ${safe(item.description)}</p>` : ''}
         ${item.notes ? `<p><b>${safe(t('notes'))}:</b> ${safe(item.notes)}</p>` : ''}
+        ${(diagnosesByVisit.get(item.visitId) ?? []).map((diagnosis) => `<p><b>Diagnostic${diagnosis.toothNumber ? ` · dintele ${diagnosis.toothNumber}` : ''}:</b> ${safe(diagnosis.diagnosisName)}${diagnosis.diagnosisCode ? ` · ${safe(diagnosis.diagnosisCode)} ${safe(diagnosis.codeSystem || '')}` : ''}${diagnosis.classification ? ` · ${safe(diagnosis.classificationSystem || 'Clasificare')}: ${safe(diagnosis.classification)}` : ''}${diagnosis.affectedArea ? ` · ${safe(diagnosis.affectedArea)}` : ''}${diagnosis.toothCondition ? `<br>Starea odontogramei: ${safe(statusLabel(diagnosis.toothCondition))}` : ''}<br><small>Diagnosticat de ${safe(diagnosis.diagnosedByName)} · înregistrat de ${safe(diagnosis.recordedByName)} · ${safe(date(diagnosis.diagnosedAt))}${diagnosis.clinicalStatus === 'RESOLVED' ? ` · rezolvat de ${safe(diagnosis.resolvedByName || '—')} la ${safe(date(diagnosis.resolvedAt || ''))}` : ' · activ'}</small>${diagnosis.notes ? `<br>${safe(diagnosis.notes)}` : ''}</p>`).join('')}
+        ${(proceduresByVisit.get(item.visitId) ?? []).map((procedure) => `<p><b>Procedură${procedure.toothNumber ? ` · dintele ${procedure.toothNumber}` : ''}:</b> ${safe(procedure.procedureName)}${procedure.affectedArea ? ` · ${safe(procedure.affectedArea)}` : ''}${procedure.materials ? ` · materiale: ${safe(procedure.materials)}` : ''}${procedure.resultingRestoration ? `<br>Restaurarea curentă: ${safe(statusLabel(procedure.resultingRestoration))}` : ''}<br><small>Efectuată de ${safe(procedure.performedByName)} · înregistrată de ${safe(procedure.recordedByName)} · ${safe(date(procedure.performedAt))}</small>${procedure.outcome || procedure.notes ? `<br>${safe(procedure.outcome || procedure.notes)}` : ''}</p>`).join('')}
       </article>`).join('') : empty(t('noVisits'));
     const diseaseEvolutionText = visitList.slice(0, 2)
       .map((visit) => visit.notes || visit.description)
@@ -240,7 +295,9 @@ export class PatientMedicalRecordPdfService {
     const toothHtml = teeth.length ? `<p class="legend">${safe(t('legend'))}</p><div class="tooth-grid">${[...teeth].sort((a, b) => a.toothNumber - b.toothNumber).map((item) => {
       const findings = findingsForTooth(item);
       const indicator = toothIndicator(findings);
-      return `<div class="tooth"><strong>${indicator.mark ? `<span class="indicator ${indicator.kind}" aria-label="${safe(indicator.label)}">${indicator.mark}</span> ` : ''}${safe(t('tooth'))} ${item.toothNumber}</strong><span>${safe(findings.map(statusLabel).join(', '))}</span><small>${safe(statusLabel(item.toothType))}${item.mobilityGrade ? ` · ${['I', 'II', 'III'][item.mobilityGrade - 1]}` : ''}</small>${item.notes ? `<small>${safe(item.notes)}</small>` : ''}</div>`;
+      const state = item.conditions?.length ? item.conditions : findings.filter((finding) => !['FILLING', 'CROWN', 'IMPLANT'].includes(finding));
+      const restorations = item.restorations?.length ? item.restorations : findings.filter((finding) => ['FILLING', 'CROWN', 'IMPLANT'].includes(finding));
+      return `<div class="tooth"><strong>${indicator.mark ? `<span class="indicator ${indicator.kind}" aria-label="${safe(indicator.label)}">${indicator.mark}</span> ` : ''}${safe(t('tooth'))} ${item.toothNumber}</strong><span>Diagnostic / stare: ${safe(state.map(statusLabel).join(', ') || '—')}</span><span>Restaurări existente: ${safe(restorations.map(statusLabel).join(', ') || '—')}</span><small>${safe(statusLabel(item.toothType))}${item.mobilityGrade ? ` · ${['I', 'II', 'III'][item.mobilityGrade - 1]}` : ''}</small>${item.notes ? `<small>${safe(item.notes)}</small>` : ''}</div>`;
     }).join('')}</div>` : empty('—');
     const historyHtml = historyList.length ? historyList.map((item) => `
       <article class="record">

@@ -96,8 +96,16 @@
     [patientId]="currentPatient.patientId"
     [initialTeeth]="initialTeeth()"
     [initialToothHistory]="toothHistory()"
+    [visits]="visits()"
+    [activeDiagnoses]="activeDiagnoses()"
+    [treatmentPlan]="treatmentPlan()"
+    [toothAssessments]="toothAssessments()"
     [initialToothError]="toothError()"
     [initialToothHistoryError]="toothHistoryError()"
+    (openVisitRecord)="requestVisitRecord($event.visitId, $event.toothNumber)"
+    (createVisit)="openVisitForm()"
+    (createVisitForTooth)="openVisitForm($event)"
+    (openVisitForTooth)="requestVisitRecord($event.visitId, $event.toothNumber)"
   />
 
   @if (isPatientFormOpen()) {
@@ -120,19 +128,24 @@
   @if (isVisitFormOpen()) {
     <app-visit-form
       [patientId]="currentPatient.patientId"
-      (close)="isVisitFormOpen.set(false)"
+      [initialToothNumber]="pendingVisitToothNumber()"
+      (close)="closeVisitForm()"
       (saved)="onVisitSaved($event)"
     />
   }
 
-  @if (activeTab === 'visits') {
-    <app-visits
-      [visits]="visits()"
-      [isLoading]="isLoading()"
-      [errorMessage]="errorMessage()"
-      (create)="isVisitFormOpen.set(true)"
-    />
-  }
+  <app-visits
+    [patientId]="currentPatient.patientId"
+    [patient]="currentPatient"
+    [teeth]="initialTeeth()"
+    [visits]="visits()"
+    [isLoading]="isLoading()"
+    [errorMessage]="errorMessage()"
+    [isListVisible]="activeTab === 'visits'"
+    [openVisitRequest]="visitRecordRequest()"
+    (create)="openVisitForm()"
+    (clinicalRecordChanged)="refreshClinicalData()"
+  />
 
   @if (activeTab === 'appointments') {
     <app-appointments

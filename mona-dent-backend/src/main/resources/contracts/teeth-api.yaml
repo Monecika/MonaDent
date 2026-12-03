@@ -141,10 +141,31 @@ components:
         - PERIODONTITIS
         - PERIODONTAL_DISEASE
         - ROOT_PROBLEM
+        - TRAUMA
         - FILLING
         - CROWN
         - IMPLANT
         - MISSING
+      deprecated: true
+      description: Legacy combined field. Use conditions and restorations.
+    ToothCondition:
+      type: string
+      enum:
+        - NOT_ASSESSED
+        - HEALTHY
+        - CARIES
+        - PULPITIS
+        - PERIODONTITIS
+        - PERIODONTAL_DISEASE
+        - ROOT_PROBLEM
+        - TRAUMA
+        - MISSING
+    ToothRestoration:
+      type: string
+      enum:
+        - FILLING
+        - CROWN
+        - IMPLANT
     MobilityGrade:
       type: integer
       minimum: 1
@@ -169,8 +190,17 @@ components:
           $ref: '#/components/schemas/ToothType'
         findings:
           type: array
+          deprecated: true
           items:
             $ref: '#/components/schemas/ToothFinding'
+        conditions:
+          type: array
+          items:
+            $ref: '#/components/schemas/ToothCondition'
+        restorations:
+          type: array
+          items:
+            $ref: '#/components/schemas/ToothRestoration'
         mobilityGrade:
           $ref: '#/components/schemas/MobilityGrade'
         notes:
@@ -180,8 +210,17 @@ components:
       properties:
         findings:
           type: array
+          deprecated: true
           items:
             $ref: '#/components/schemas/ToothFinding'
+        conditions:
+          type: array
+          items:
+            $ref: '#/components/schemas/ToothCondition'
+        restorations:
+          type: array
+          items:
+            $ref: '#/components/schemas/ToothRestoration'
         mobilityGrade:
           allOf:
             - $ref: '#/components/schemas/MobilityGrade'
@@ -196,6 +235,8 @@ components:
         - toothNumber
         - toothType
         - findings
+        - conditions
+        - restorations
       properties:
         toothId:
           type: string
@@ -209,8 +250,17 @@ components:
           $ref: '#/components/schemas/ToothType'
         findings:
           type: array
+          deprecated: true
           items:
             $ref: '#/components/schemas/ToothFinding'
+        conditions:
+          type: array
+          items:
+            $ref: '#/components/schemas/ToothCondition'
+        restorations:
+          type: array
+          items:
+            $ref: '#/components/schemas/ToothRestoration'
         mobilityGrade:
           $ref: '#/components/schemas/MobilityGrade'
         notes:
@@ -231,6 +281,10 @@ components:
         - eventType
         - oldFindings
         - newFindings
+        - oldConditions
+        - newConditions
+        - oldRestorations
+        - newRestorations
         - description
         - changedBy
         - changedByName
@@ -239,6 +293,18 @@ components:
         historyId:
           type: string
           format: uuid
+        visitId:
+          type: string
+          format: uuid
+          nullable: true
+        clinicalActorId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Clinician responsible for the clinical action; changedBy is the user who recorded it.
+        clinicalActorName:
+          type: string
+          nullable: true
         patientToothId:
           type: string
           format: uuid
@@ -260,6 +326,22 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ToothFinding'
+        oldConditions:
+          type: array
+          items:
+            $ref: '#/components/schemas/ToothCondition'
+        newConditions:
+          type: array
+          items:
+            $ref: '#/components/schemas/ToothCondition'
+        oldRestorations:
+          type: array
+          items:
+            $ref: '#/components/schemas/ToothRestoration'
+        newRestorations:
+          type: array
+          items:
+            $ref: '#/components/schemas/ToothRestoration'
         oldMobilityGrade:
           $ref: '#/components/schemas/MobilityGrade'
         newMobilityGrade:

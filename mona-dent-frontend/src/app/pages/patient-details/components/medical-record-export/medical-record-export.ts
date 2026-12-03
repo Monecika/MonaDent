@@ -6,11 +6,12 @@ import { Button } from '../../../../components/custom-inputs/button/button';
 import { CustomCalendar } from '../../../../components/custom-inputs/custom-calendar/custom-calendar';
 import { OrganizationSettings } from '../../../../core/models/organization';
 import { PatientResponse } from '../../../../core/models/patient';
-import { VisitResponse } from '../../../../core/models/visit';
+import { VisitDiagnosis, VisitProcedure, VisitResponse } from '../../../../core/models/visit';
 import { HttpErrorService } from '../../../../core/services/http-error-service';
 import { OrganizationService } from '../../../../core/services/organization-service';
 import { PatientMedicalRecordPdfService } from '../../../../core/services/patient-medical-record-pdf-service';
 import { PatientToothService } from '../../../../core/services/patient-tooth-service';
+import { VisitService } from '../../../../core/services/visit-service';
 
 @Component({
   selector: 'app-medical-record-export',
@@ -28,6 +29,7 @@ export class MedicalRecordExport {
 
   private readonly organizationService = inject(OrganizationService);
   private readonly patientToothService = inject(PatientToothService);
+  private readonly visitService = inject(VisitService);
   private readonly pdfService = inject(PatientMedicalRecordPdfService);
   private readonly httpErrorService = inject(HttpErrorService);
   private readonly destroyRef = inject(DestroyRef);
@@ -68,10 +70,19 @@ export class MedicalRecordExport {
     this.isOpen.set(false);
     this.isGenerating.set(true);
     printWindow.document.write('<!doctype html><title>Se pregătește fișa medicală</title><p>Se pregătește fișa medicală…</p>');
+    const visitList = this.visits().filter((visit) => isWithinRange(visit.visitDate, from, to));
+    const diagnoses$ = visitList.length
+      ? forkJoin(visitList.map((visit) => this.visitService.getDiagnoses(visit.visitId)))
+      : of([] as VisitDiagnosis[][]);
+    const procedures$ = visitList.length
+      ? forkJoin(visitList.map((visit) => this.visitService.getProcedures(visit.visitId)))
+      : of([] as VisitProcedure[][]);
     forkJoin({
       organization: this.organizationService.getOrganization(),
       teeth: this.patientToothService.getPatientTeeth(patient.patientId),
       history: this.patientToothService.getPatientToothHistory(patient.patientId),
+      diagnoses: diagnoses$,
+      procedures: procedures$,
     }).pipe(
       catchError((error: unknown) => {
         printWindow.close();
@@ -98,6 +109,8 @@ export class MedicalRecordExport {
           patient,
           data.organization,
           this.visits(),
+          data.diagnoses.flat(),
+          data.procedures.flat(),
           data.teeth,
           data.history,
           from,
@@ -121,4 +134,11 @@ function toLocalDateString(date: Date): string {
 
 function hasOrganizationDetails(organization: OrganizationSettings): boolean {
   return Boolean(organization.name.trim() && organization.idno.trim());
+}
+
+function isWithinRange(value: string, from: string, to: string): boolean {
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return false;
+  const localDay = `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, '0')}-${String(parsed.getDate()).padStart(2, '0')}`;
+  return (!from || localDay >= from) && (!to || localDay <= to);
 }

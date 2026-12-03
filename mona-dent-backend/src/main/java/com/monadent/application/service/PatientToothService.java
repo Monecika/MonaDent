@@ -7,6 +7,8 @@ import com.monadent.contracts.teeth.PatientToothHistoryResponse;
 import com.monadent.contracts.teeth.PatientToothResponse;
 import com.monadent.contracts.teeth.UpdatePatientToothRequest;
 import com.monadent.domain.enums.ToothFinding;
+import com.monadent.domain.enums.ToothCondition;
+import com.monadent.domain.enums.ToothRestoration;
 import com.monadent.domain.enums.ToothType;
 import com.monadent.domain.exception.BaseException;
 import com.monadent.domain.exception.ErrorCode;
@@ -64,15 +66,15 @@ public class PatientToothService implements PatientToothManagement {
         }
         var history = toothHistoryJpaRepository.findAllByPatientToothIdInOrderByChangedAtDesc(toothIds);
         var userIds = history.stream()
-                .map(ToothHistory::getChangedBy)
+                .flatMap(event -> java.util.stream.Stream.of(event.getChangedBy(), event.getClinicalActorId()))
                 .filter(Objects::nonNull)
                 .distinct()
                 .toList();
-        var userNamesById = userJpaRepository.findAllById(userIds).stream()
-                .collect(Collectors.toMap(User::getId, this::userDisplayName));
+        var usersById = userJpaRepository.findAllById(userIds).stream()
+                .collect(Collectors.toMap(User::getId, user -> user));
 
         return history.stream()
-                .map(event -> toHistoryResponse(event, userNamesById.get(event.getChangedBy())))
+                .map(event -> toHistoryResponse(event, usersById))
                 .toList();
     }
 
@@ -81,8 +83,30 @@ public class PatientToothService implements PatientToothManagement {
         ensurePatientExists(patientId);
         var tooth = patientToothMapper.toPatientTooth(request);
         ToothClinicalRules.validateToothNumber(tooth.getToothNumber(), tooth.getToothType());
-        tooth.setFindings(ToothClinicalRules.normalizeFindings(tooth.getFindings()));
-        ToothClinicalRules.validateMobility(tooth.getFindings(), tooth.getMobilityGrade());
+        if (request.getConditions() != null || request.getRestorations() != null) {
+            tooth.setConditions(request.getConditions() == null
+                    ? List.of(ToothCondition.NOT_ASSESSED)
+                    : request.getConditions().stream()
+                            .map(value -> ToothCondition.valueOf(value.name()))
+                            .toList());
+            tooth.setRestorations(request.getRestorations() == null
+                    ? List.of()
+                    : request.getRestorations().stream()
+                            .map(value -> ToothRestoration.valueOf(value.name()))
+                            .toList());
+            tooth.setConditions(ToothClinicalRules.normalizeConditions(tooth.getConditions()));
+            tooth.setRestorations(ToothClinicalRules.normalizeRestorations(tooth.getRestorations()));
+            tooth.setFindings(ToothClinicalRules.toLegacyFindings(tooth.getConditions(), tooth.getRestorations()));
+        } else {
+            tooth.setFindings(ToothClinicalRules.normalizeFindings(request.getFindings() == null
+                    ? tooth.getFindings()
+                    : request.getFindings().stream()
+                            .map(value -> ToothFinding.valueOf(value.name()))
+                            .toList()));
+            tooth.setConditions(ToothClinicalRules.conditionsFromFindings(tooth.getFindings()));
+            tooth.setRestorations(ToothClinicalRules.restorationsFromFindings(tooth.getFindings()));
+        }
+        ToothClinicalRules.validateMobilityForConditions(tooth.getConditions(), tooth.getMobilityGrade());
         var updatedBy = authenticatedUserProvider.requireUserDetails().getId();
         var currentTeeth = patientToothJpaRepository
                 .findAllByPatientIdAndCurrentTrueOrderByToothNumber(patientId);
@@ -139,14 +163,34 @@ public class PatientToothService implements PatientToothManagement {
                         HttpStatus.NOT_FOUND.value(),
                         ErrorCode.PATIENT_TOOTH_NOT_FOUND));
         var oldFindings = List.copyOf(tooth.getFindings());
+        var oldConditions = List.copyOf(tooth.getConditions());
+        var oldRestorations = List.copyOf(tooth.getRestorations());
         var oldMobilityGrade = tooth.getMobilityGrade();
         var oldNotes = tooth.getNotes();
         patientToothMapper.updatePatientTooth(request, tooth);
-        if (request.getFindings() != null) {
-            tooth.setFindings(ToothClinicalRules.normalizeFindings(tooth.getFindings()));
+        if (request.getConditions() != null || request.getRestorations() != null) {
+            tooth.setConditions(request.getConditions() == null
+                    ? oldConditions
+                    : request.getConditions().stream()
+                            .map(value -> ToothCondition.valueOf(value.name()))
+                            .toList());
+            tooth.setRestorations(request.getRestorations() == null
+                    ? oldRestorations
+                    : request.getRestorations().stream()
+                            .map(value -> ToothRestoration.valueOf(value.name()))
+                            .toList());
+            tooth.setConditions(ToothClinicalRules.normalizeConditions(tooth.getConditions()));
+            tooth.setRestorations(ToothClinicalRules.normalizeRestorations(tooth.getRestorations()));
+            tooth.setFindings(ToothClinicalRules.toLegacyFindings(tooth.getConditions(), tooth.getRestorations()));
+        } else if (request.getFindings() != null) {
+            tooth.setFindings(ToothClinicalRules.normalizeFindings(request.getFindings().stream()
+                    .map(value -> ToothFinding.valueOf(value.name()))
+                    .toList()));
+            tooth.setConditions(ToothClinicalRules.conditionsFromFindings(tooth.getFindings()));
+            tooth.setRestorations(ToothClinicalRules.restorationsFromFindings(tooth.getFindings()));
         }
         tooth.setMobilityGrade(request.getMobilityGrade());
-        ToothClinicalRules.validateMobility(tooth.getFindings(), tooth.getMobilityGrade());
+        ToothClinicalRules.validateMobilityForConditions(tooth.getConditions(), tooth.getMobilityGrade());
         var updatedBy = authenticatedUserProvider.requireUserDetails().getId();
         tooth.setUpdatedBy(updatedBy);
         var savedTooth = patientToothJpaRepository.saveAndFlush(tooth);
@@ -193,6 +237,10 @@ public class PatientToothService implements PatientToothManagement {
         history.setPatientToothId(tooth.getId());
         history.setOldFindings(oldFindings);
         history.setNewFindings(newFindings);
+        history.setOldConditions(ToothClinicalRules.conditionsFromFindings(oldFindings));
+        history.setNewConditions(ToothClinicalRules.conditionsFromFindings(newFindings));
+        history.setOldRestorations(ToothClinicalRules.restorationsFromFindings(oldFindings));
+        history.setNewRestorations(ToothClinicalRules.restorationsFromFindings(newFindings));
         history.setOldMobilityGrade(oldMobilityGrade);
         history.setNewMobilityGrade(newMobilityGrade);
         history.setEventType(eventType);
@@ -206,9 +254,14 @@ public class PatientToothService implements PatientToothManagement {
         toothHistoryJpaRepository.save(history);
     }
 
-    private PatientToothHistoryResponse toHistoryResponse(ToothHistory history, String changedByName) {
+    private PatientToothHistoryResponse toHistoryResponse(ToothHistory history, java.util.Map<UUID, User> usersById) {
         return new PatientToothHistoryResponse()
                 .historyId(history.getId())
+                .visitId(history.getVisitId())
+                .clinicalActorId(history.getClinicalActorId())
+                .clinicalActorName(history.getClinicalActorId() == null
+                        ? null
+                        : displayNameOrUnknown(usersById.get(history.getClinicalActorId())))
                 .patientToothId(history.getPatientToothId())
                 .toothNumber(history.getNewToothNumber())
                 .toothType(com.monadent.contracts.teeth.ToothType.valueOf(history.getNewToothType().name()))
@@ -223,13 +276,114 @@ public class PatientToothService implements PatientToothManagement {
                 .newFindings(history.getNewFindings().stream()
                         .map(finding -> com.monadent.contracts.teeth.ToothFinding.valueOf(finding.name()))
                         .toList())
+                .oldConditions(history.getOldConditions().stream()
+                        .map(condition -> com.monadent.contracts.teeth.ToothCondition.valueOf(condition.name()))
+                        .toList())
+                .newConditions(history.getNewConditions().stream()
+                        .map(condition -> com.monadent.contracts.teeth.ToothCondition.valueOf(condition.name()))
+                        .toList())
+                .oldRestorations(history.getOldRestorations().stream()
+                        .map(restoration -> com.monadent.contracts.teeth.ToothRestoration.valueOf(restoration.name()))
+                        .toList())
+                .newRestorations(history.getNewRestorations().stream()
+                        .map(restoration -> com.monadent.contracts.teeth.ToothRestoration.valueOf(restoration.name()))
+                        .toList())
                 .oldMobilityGrade(history.getOldMobilityGrade())
                 .newMobilityGrade(history.getNewMobilityGrade())
-                .description(history.getDescription())
+                .description(localizedHistoryDescription(history))
                 .notes(history.getNotes())
                 .changedBy(history.getChangedBy())
-                .changedByName(changedByName == null ? "Utilizator necunoscut" : changedByName)
+                .changedByName(displayNameOrUnknown(usersById.get(history.getChangedBy())))
                 .changedAt(history.getChangedAt());
+    }
+
+    private String localizedHistoryDescription(ToothHistory history) {
+        if ("TOOTH_ADDED".equals(history.getEventType())) {
+            return "A fost adăugat dintele %d (%s).".formatted(
+                    history.getNewToothNumber(), toothTypeLabel(history.getNewToothType()));
+        }
+        if ("TOOTH_REPLACED".equals(history.getEventType())) {
+            return "Dintele %s a fost înlocuit cu dintele %d (%s).".formatted(
+                    history.getOldToothNumber() == null ? "anterior" : history.getOldToothNumber(),
+                    history.getNewToothNumber(), toothTypeLabel(history.getNewToothType()));
+        }
+
+        List<String> changes = new ArrayList<>();
+        if (!Objects.equals(history.getOldConditions(), history.getNewConditions())) {
+            changes.add("Starea clinică s-a schimbat din %s în %s.".formatted(
+                    conditionLabels(history.getOldConditions()), conditionLabels(history.getNewConditions())));
+        }
+        if (!Objects.equals(history.getOldRestorations(), history.getNewRestorations())) {
+            changes.add("Restaurările s-au schimbat din %s în %s.".formatted(
+                    restorationLabels(history.getOldRestorations()), restorationLabels(history.getNewRestorations())));
+        }
+        if (!Objects.equals(history.getOldFindings(), history.getNewFindings()) && changes.isEmpty()) {
+            changes.add("Constatările s-au schimbat din %s în %s.".formatted(
+                    findingLabels(history.getOldFindings()), findingLabels(history.getNewFindings())));
+        }
+        if (!Objects.equals(history.getOldMobilityGrade(), history.getNewMobilityGrade())) {
+            changes.add("Mobilitatea s-a schimbat din %s în %s.".formatted(
+                    mobilityLabel(history.getOldMobilityGrade()), mobilityLabel(history.getNewMobilityGrade())));
+        }
+        if (history.getDescription() != null && history.getDescription().toLowerCase().contains("notes updated")) {
+            changes.add("Nota clinică a fost actualizată.");
+        }
+        return changes.isEmpty() ? "Înregistrarea clinică a fost actualizată." : String.join(" ", changes);
+    }
+
+    private String conditionLabels(List<ToothCondition> conditions) {
+        return conditions.isEmpty() ? "—" : conditions.stream().map(this::conditionLabel).collect(Collectors.joining(", "));
+    }
+
+    private String conditionLabel(ToothCondition condition) {
+        return switch (condition) {
+            case NOT_ASSESSED -> "Neevaluat";
+            case HEALTHY -> "Sănătos";
+            case CARIES -> "Carie";
+            case PULPITIS -> "Pulpită";
+            case PERIODONTITIS -> "Periodontită";
+            case PERIODONTAL_DISEASE -> "Boală parodontală";
+            case ROOT_PROBLEM -> "Afectare radiculară (termen vechi)";
+            case TRAUMA -> "Traumă";
+            case MISSING -> "Lipsește";
+        };
+    }
+
+    private String restorationLabels(List<ToothRestoration> restorations) {
+        return restorations.isEmpty() ? "—" : restorations.stream().map(this::restorationLabel).collect(Collectors.joining(", "));
+    }
+
+    private String restorationLabel(ToothRestoration restoration) {
+        return switch (restoration) {
+            case FILLING -> "Plombă";
+            case CROWN -> "Coroană";
+            case IMPLANT -> "Implant";
+        };
+    }
+
+    private String findingLabels(List<ToothFinding> findings) {
+        return findings.isEmpty() ? "—" : findings.stream().map(finding -> switch (finding) {
+            case NOT_ASSESSED -> "Neevaluat";
+            case HEALTHY -> "Sănătos";
+            case CARIES -> "Carie";
+            case PULPITIS -> "Pulpită";
+            case PERIODONTITIS -> "Periodontită";
+            case PERIODONTAL_DISEASE -> "Boală parodontală";
+            case ROOT_PROBLEM -> "Afectare radiculară (termen vechi)";
+            case TRAUMA -> "Traumă";
+            case FILLING -> "Plombă";
+            case CROWN -> "Coroană";
+            case IMPLANT -> "Implant";
+            case MISSING -> "Lipsește";
+        }).collect(Collectors.joining(", "));
+    }
+
+    private String toothTypeLabel(ToothType toothType) {
+        return toothType == ToothType.PRIMARY ? "dinte temporar" : "dinte permanent";
+    }
+
+    private String displayNameOrUnknown(User user) {
+        return user == null ? "Utilizator necunoscut" : userDisplayName(user);
     }
 
     private String userDisplayName(User user) {

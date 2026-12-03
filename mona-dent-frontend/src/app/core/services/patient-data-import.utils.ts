@@ -32,7 +32,7 @@ export function toothHistoryKey(
 
 const TOOTH_FINDINGS = new Set<ToothFinding>([
   'NOT_ASSESSED', 'HEALTHY', 'CARIES', 'PULPITIS', 'PERIODONTITIS', 'PERIODONTAL_DISEASE',
-  'ROOT_PROBLEM', 'FILLING', 'CROWN', 'IMPLANT', 'MISSING',
+  'ROOT_PROBLEM', 'TRAUMA', 'FILLING', 'CROWN', 'IMPLANT', 'MISSING',
 ]);
 
 export function parseToothFindings(values: string[]): ToothFinding[] | null {
